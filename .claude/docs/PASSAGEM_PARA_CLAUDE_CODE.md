@@ -353,6 +353,7 @@ Portão em 12/11 com CP206 + CP207: 149/149 computador e celular; CI do GitHub v
 | CK CP277 (29/11, Chris) — uma demanda só por cliente e mês para o calendário (Stokki/VIP 2027-01: automática + Nova demanda da Amanda) | ✅ no ar (30/11, PR #253, merge ee421f7; Functions publicadas pela branch, run 46353877099, ok nominal do Chris). CI 305/305 + 184/184. A Amanda escolhe "É sobre o calendário de…" na Nova demanda para o Chris | J144 |
 | CL CP278 (30/11, Chris) — reabrir (V113) e devolver (I148) ainda prenderiam mês antigo em ajuste? | ✅ provado que não (J145 5/5 no código atual: LZ9 deixou a página do calendário só de leitura e a devolução abre a Central). Sem mudança de código, rules ou Functions; J145 vira guarda | J145 |
 | CM CP279 (30/11, Chris) — Gráfico de Capacidade: bônus de R$ 300/mês por pessoa, ciclo 15→14 (1º: 15/12/2026 → 14/01/2027), acertos sobem, erros descem (definitivos) | 🔄 em andamento (proposta aprovada pelo Chris em 30/11: "Aprovo como está"). Coleção nova imutável `capacidade_lancamentos_cp279`, aba Capacidade no Escritório, link `capacidade.html`. Rules: publicar só com ok nominal | J146 |
+| CN CP280 (30/11, Chris) — Gráfico de Capacidade: Yas fora (não está mais na equipe; resto do sistema intacto) + itens de qualidade da entrega para editores e filmmakers | 🔄 em andamento. Só o módulo; sem rules, Functions ou dados | J146 |
 
 Autorizações nominais do Chris (16/11): publicar Functions; Fior adiar para 30/11; Cookiery Recebi 10/04; Place e Mochi (lado do Chris). Aprovações e liberações continuam sendo da Amanda.
 

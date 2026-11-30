@@ -1,0 +1,162 @@
+// J146 — CP279 (30/11/2026, Chris aprovou a proposta: "Aprovo como está"). Gráfico de Capacidade: bônus de R$ 300/mês,
+// ciclo do dia 15 ao 14; acertos sobem, erros descem e são definitivos. Esperado, pelo clique real:
+//  1. Amanda abre "Capacidade": vê a equipe (sem o próprio cartão), lança um acerto para a Cecília → +5% / R$ 15 gravado.
+//  2. Amanda começa um acerto e toca "Cancelar" → nada é gravado.
+//  3. Amanda lança um erro (segurando o botão, com motivo) → gravado com o valor da tabela e o Chris recebe o aviso.
+//  4. Chris lança para a Amanda e escolhe outro valor de erro (só ele pode).
+//  5. Cecília vê só o próprio gráfico no Escritório: sem cartões, sem painel de lançar, com motivo e quem lançou.
+//  6. Rules: Cecília não lança; a Amanda não muda nem apaga um erro, não muda o valor, não lança para si e não volta a data.
+//  7. Link capacidade.html: a Cecília vê o mesmo gráfico; a Helo não lê os lançamentos da Cecília.
+import fs from 'node:fs';
+import path from 'node:path';
+import { RAIZ } from '../lib/emulador.mjs';
+import { entrarComo, foto, abrirMenuSeMovel, emailDe } from '../lib/navegador.mjs';
+export const id = 'J146';
+export const nome = 'Gráfico de Capacidade: lançar, cancelar, erro definitivo e cada um vê só o seu';
+const COL = 'capacidade_lancamentos_cp279';
+const hojeSP = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+const cicloDe = dia => { const [a, m, d] = dia.split('-').map(Number), mm = m + (d >= 15 ? 1 : 0); return (a + (mm > 12 ? 1 : 0)) + '-' + String(mm > 12 ? 1 : mm).padStart(2, '0'); };
+
+function linhasRegra() {
+  const L = fs.readFileSync(path.join(RAIZ, 'firestore.rules'), 'utf8').split('\n');
+  const a = L.findIndex(l => l.startsWith('match/capacidade_lancamentos_cp279/')); if (a < 0) return null;
+  let prof = 0; for (let i = a; i < L.length; i++) { prof += (L[i].match(/{/g) || []).length - (L[i].match(/}/g) || []).length; if (prof === 0) return [a + 1, i + 1]; }
+  return null;
+}
+
+function linhaGenerica() {
+  const L = fs.readFileSync(path.join(RAIZ, 'firestore.rules'), 'utf8').split('\n');
+  const a = L.findIndex(l => l.startsWith('match/{AC}/{AE}{')); return a < 0 ? null : a + 2;
+}
+
+export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNegacao }) {
+  const t0 = Date.now(), fim = (caso, ok, detalhe) => registrar({ jornada: id, caso, ok: !!ok, ms: Date.now() - t0, detalhe });
+  const ciclo = cicloDe(hojeSP());
+  const faixa = linhasRegra();
+  // Sem `allow update/delete` na coleção: o alterar é negado na linha do bloco genérico match/{AC}/{AE} (que não lista esta coleção)
+  // e o apagar não deixa linha no log. O caso 6 prova os dois pelo resultado (permission-denied + erro intacto).
+  if (faixa) { esperarNegacao(id, 'create', faixa, 4); const g = linhaGenerica(); if (g) esperarNegacao(id, 'update', [g, g + 1], 1); }
+  const lanc = async () => (await seed.listar(COL)).map(x => x.data || x);
+  const graves = [];
+  let aba = await nav.novaPagina();
+  const trocar = async () => { graves.push(...aba.erros.filter(erroGrave)); await aba.fechar(); aba = await nav.novaPagina(); };
+  const abrirCapacidade = async (pessoa) => {
+    const { page } = aba;
+    await entrarComo(page, amb.url(), pessoa); await page.waitForTimeout(1500);
+    await abrirMenuSeMovel(page);
+    await page.locator('#navCapacidade').click();
+    await page.waitForFunction(() => { const b = document.getElementById('capacidadeBoxCp279'); return b && /Bônus|gráfico/i.test(b.textContent) && !/Abrindo/.test(b.textContent); }, null, { timeout: 30000 });
+  };
+  const esperarGravado = async (antes, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms) { const l = await lanc(); if (l.length > antes) return l; await new Promise(r => setTimeout(r, 1000)); } return lanc(); };
+  try {
+    if (!faixa) { fim('regra da coleção existe', false, 'firestore.rules sem match/capacidade_lancamentos_cp279'); }
+    // 1. Amanda lança um acerto para a Cecília
+    await abrirCapacidade('Amanda');
+    const { page } = aba;
+    const cartoes = await page.$$eval('[data-cap="abrir"]', bs => bs.map(b => b.dataset.pessoa));
+    await page.locator('[data-cap="abrir"][data-pessoa="Cecília"]').click();
+    await page.locator('[data-cap="item"][data-item="ac_post_hora"]').click();
+    await page.locator('[data-cap="gravar"]').click();
+    const l1 = await esperarGravado(0);
+    const a1 = l1.find(x => x.tipo === 'acerto' && x.pessoa === 'Cecília');
+    await page.waitForFunction(() => /R\$ 15/.test(document.querySelector('[data-cap-reais]')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
+    const tela1 = await page.locator('[data-cap-pct]').textContent().catch(() => '');
+    fim('1 Amanda vê a equipe e lança um acerto para a Cecília', a1 && a1.pontos === 5 && a1.ciclo === ciclo && a1.lancadoPor === 'Amanda' && !cartoes.includes('Amanda') && cartoes.includes('Cecília') && /5%/.test(tela1),
+      `cartões: ${cartoes.join(', ')} · gravado: ${a1 ? a1.itemTexto + ' +' + a1.pontos + ' ciclo ' + a1.ciclo : 'nada'} · tela ${tela1}`);
+    // 2. Cancelar não grava
+    await page.locator('[data-cap="item"][data-item="ac_cal_conf"]').click();
+    await page.locator('[data-cap="gravar"]').click();
+    await page.locator('[data-cap="cancelar"]').click();
+    await page.waitForTimeout(7000);
+    const l2 = await lanc();
+    fim('2 "Cancelar" nos 5 segundos não grava nada', l2.length === 1 && /Cancelado/.test(await page.locator('[data-cap-msg]').textContent()), `lançamentos: ${l2.length}`);
+    // 3. Erro segurando o botão
+    await page.locator('[data-cap="tipo"][data-tipo="erro"]').click();
+    await page.locator('[data-cap="item"][data-item="er_story"]').click();
+    const segurar = page.locator('[data-cap="segurar"]');
+    await segurar.click({ trial: true }).catch(() => {});
+    await segurar.hover(); await page.mouse.down(); await page.waitForTimeout(400); await page.mouse.up();
+    const curto = (await lanc()).length;
+    const msgSemMotivo = await page.locator('[data-cap-msg]').textContent().catch(() => '');
+    await page.locator('#cap279motivo').fill('Story da Vitalle de terça ficou na fila (J146).');
+    await page.locator('[data-cap="segurar"]').hover(); await page.mouse.down(); await page.waitForTimeout(1900); await page.mouse.up();
+    const l3 = await esperarGravado(1);
+    const e1 = l3.find(x => x.tipo === 'erro' && x.pessoa === 'Cecília');
+    await page.waitForTimeout(2500);
+    const tela3 = await page.locator('[data-cap-pct]').textContent().catch(() => '');
+    const rq = await fetch(`http://127.0.0.1:${amb.portas.firestore}/v1/projects/get-started-4956d/databases/(default)/documents:runQuery`, { method: 'POST', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'demandas' }], where: { fieldFilter: { field: { fieldPath: 'destinatario' }, op: 'EQUAL', value: { stringValue: 'Chris' } } } } }) }).then(r => r.json());
+    const avisos = rq.filter(x => x.document).map(x => x.document.fields?.titulo?.stringValue || '').filter(t => /^Capacidade: erro lançado para Cecília/.test(t));
+    await foto(page, 'J146-amanda-erro');
+    fim('3 Erro só grava segurando o botão; vale a tabela e o Chris é avisado', curto === 1 && e1 && e1.pontos === 5 && /fila/.test(e1.motivo) && /0%/.test(tela3) && avisos.length === 1,
+      `toque curto: ${curto === 1 ? 'não gravou' : 'GRAVOU'} (${msgSemMotivo || '—'}) · erro: ${e1 ? '−' + e1.pontos + ' "' + e1.motivo.slice(0, 30) + '"' : 'nada'} · tela ${tela3} · avisos ao Chris: ${avisos.length}`);
+    // 4. Chris lança erro para a Amanda com outro valor
+    await trocar();
+    await abrirCapacidade('Chris');
+    const p4 = aba.page;
+    await p4.locator('[data-cap="abrir"][data-pessoa="Amanda"]').click();
+    await p4.locator('[data-cap="tipo"][data-tipo="erro"]').click();
+    await p4.locator('[data-cap="item"][data-item="er_cal_erro"]').click();
+    await p4.locator('#cap279valor').selectOption('50');
+    await p4.locator('#cap279motivo').fill('Calendário da Bluefit liberado com o mês errado (J146).');
+    await p4.locator('[data-cap="segurar"]').hover(); await p4.mouse.down(); await p4.waitForTimeout(1900); await p4.mouse.up();
+    const l4 = await esperarGravado(2);
+    const e2 = l4.find(x => x.tipo === 'erro' && x.pessoa === 'Amanda');
+    fim('4 Chris lança para a Amanda e muda o valor do erro (R$ 150)', e2 && e2.pontos === 50 && e2.lancadoPor === 'Chris', e2 ? `−${e2.pontos} por ${e2.lancadoPor}` : 'nada gravado');
+    // 5. Cecília vê só o seu
+    await trocar();
+    await abrirCapacidade('Cecília');
+    const p5 = aba.page;
+    const v5 = await p5.evaluate(() => ({ cartoes: document.querySelectorAll('[data-cap="abrir"]').length, painel: !!document.querySelector('[data-cap-lancar]'),
+      texto: document.getElementById('capacidadeBoxCp279').textContent, pct: document.querySelector('[data-cap-pct]')?.textContent || '' }));
+    await foto(p5, 'J146-cecilia');
+    fim('5 Cecília vê só o próprio gráfico, com motivo e quem lançou', v5.cartoes === 0 && !v5.painel && /Story da Vitalle/.test(v5.texto) && /lançado por Amanda/.test(v5.texto) && !/Bluefit liberado/.test(v5.texto) && /0%/.test(v5.pct),
+      `cartões ${v5.cartoes} · painel de lançar ${v5.painel ? 'PRESENTE' : 'ausente'} · ${v5.pct}`);
+    // 6. Rules
+    const tentar = async (pessoa, fn, arg) => {
+      await trocar();
+      const pg = aba.page;
+      await pg.goto(amb.url('capacidade.html'), { waitUntil: 'domcontentloaded' });
+      await pg.waitForFunction(() => typeof window.__ensaioLogin === 'function' && !!window.__capFbEnsaio, null, { timeout: 20000 });
+      await pg.evaluate(([e, n]) => window.__ensaioLogin(e, n), [emailDe(pessoa), pessoa]);
+      await pg.waitForFunction(e => window.__capacidadeEmailCp279 === e, emailDe(pessoa), { timeout: 20000 });
+      return pg.evaluate(fn, arg);
+    };
+    const base = (alvo, alvoEmail, autor, autorEmail, extra = {}) => {
+      const dia = hojeSP();
+      return { schema: 1, ciclo, dia, pessoa: alvo, pessoaEmail: alvoEmail, tipo: 'acerto', item: 'ac_semana', itemTexto: 'Semana em dia', pontos: 15, motivo: '', lancadoPor: autor, lancadoPorEmail: autorEmail, ...extra };
+    };
+    const rc = await tentar('Cecília', async ([reg]) => {
+      const f = window.__capFbEnsaio; const id = 'cap279_j146cecilia0001';
+      try { await f.setDoc(f.doc(f.db, 'capacidade_lancamentos_cp279', id), { ...reg, id, criadoEm: f.serverTimestamp() }); return 'permitido'; } catch (e) { return String(e.code || e.message); }
+    }, [base('Helo', emailDe('Helo'), 'Amanda', emailDe('Cecília'))]);
+    const passado = cicloDe(hojeSP()) === '2026-12' ? '2026-11' : '2026-12';
+    const ra = await tentar('Amanda', async ([erroId, regs]) => {
+      const f = window.__capFbEnsaio, out = {};
+      const r = async p => { try { await p; return 'permitido'; } catch (e) { return String(e.code || e.message); } };
+      out.mudar = await r(f.updateDoc(f.doc(f.db, 'capacidade_lancamentos_cp279', erroId), { pontos: 0 }));
+      out.apagar = await r(f.deleteDoc(f.doc(f.db, 'capacidade_lancamentos_cp279', erroId)));
+      for (const [k, reg] of Object.entries(regs)) { const id = 'cap279_j146' + k.padEnd(10, '0'); out[k] = await r(f.setDoc(f.doc(f.db, 'capacidade_lancamentos_cp279', id), { ...reg, id, criadoEm: f.serverTimestamp() })); }
+      return out;
+    }, [e1?.id || 'x', {
+      valor: base('Cecília', emailDe('Cecília'), 'Amanda', emailDe('Amanda'), { tipo: 'erro', item: 'er_story', itemTexto: 'Story', pontos: 50, motivo: 'tentativa J146' }),
+      propria: base('Amanda', emailDe('Amanda'), 'Amanda', emailDe('Amanda')),
+      passado: base('Cecília', emailDe('Cecília'), 'Amanda', emailDe('Amanda'), { ciclo: passado, dia: passado + '-10' }),
+    }]);
+    const depois = await lanc();
+    const erroIntacto = depois.find(x => x.id === e1?.id)?.pontos === 5;
+    const todasNegadas = [rc, ...Object.values(ra)].every(x => /permission/i.test(x));
+    fim('6 Rules: Cecília não lança; Amanda não muda/apaga erro, não muda valor, não lança para si nem no ciclo passado', todasNegadas && erroIntacto && depois.length === 3,
+      `Cecília→Helo ${rc} · ${Object.entries(ra).map(([k, v]) => k + ' ' + (/permission/i.test(v) ? 'negado' : v)).join(' · ')} · erro ${erroIntacto ? 'intacto' : 'ALTERADO'} · total ${depois.length}`);
+    // 7. Link: Cecília vê o seu; Helo não lê o da Cecília
+    const r7 = await tentar('Cecília', async () => { await new Promise(r => { const t = Date.now(); const i = setInterval(() => { if (document.querySelector('[data-cap-pct]') || Date.now() - t > 20000) { clearInterval(i); r(); } }, 300); });
+      return { pct: document.querySelector('[data-cap-pct]')?.textContent || '', painel: !!document.querySelector('[data-cap-lancar]'), motivo: /Story da Vitalle/.test(document.body.textContent), entrar: getComputedStyle(document.getElementById('entrar')).display !== 'none' }; });
+    await foto(aba.page, 'J146-link-cecilia');
+    const r8 = await tentar('Helo', async ([email]) => { const f = window.__capFbEnsaio;
+      try { const s = await f.getDocs(f.query(f.collection(f.db, 'capacidade_lancamentos_cp279'), f.where('pessoaEmail', '==', email))); return 'leu ' + s.size; } catch (e) { return String(e.code || e.message); } }, [emailDe('Cecília')]);
+    graves.push(...aba.erros.filter(erroGrave));
+    fim('7 Link capacidade.html: Cecília vê o seu (só leitura); Helo não lê o da Cecília', /0%/.test(r7.pct) && !r7.painel && r7.motivo && !r7.entrar && /permission/i.test(r8) && !graves.length,
+      `Cecília: ${r7.pct}, painel ${r7.painel ? 'PRESENTE' : 'ausente'}, quadro de entrar ${r7.entrar ? 'VISÍVEL' : 'escondido'} · Helo lendo a Cecília: ${r8}${graves.length ? ' · erro: ' + graves[0] : ''}`);
+  } catch (e) { await foto(aba.page, 'J146-falha').catch(() => {}); fim('Gráfico de Capacidade', false, String(e).replace(/\s+/g, ' ').slice(0, 300)); }
+  finally { await aba.fechar(); }
+}

@@ -7,6 +7,7 @@ import {ACOES_ENTRADA_PERFIL_CP126,operarEntradaPerfilCp126} from './entrada-per
 import {ACOES_DISPENSA_I118,operarDispensaRetroativaI118} from './dispensa-retroativa-i118.mjs';
 import {ACOES_AJUSTES_CP112,operarAjustesCalendariosCp112} from './ajustes-calendarios-cp112.mjs';
 import {ACOES_MES_ANTIGO_CP276,operarMesAntigoCp276} from './ajuste-mes-antigo-cp276.mjs';
+import {ACOES_AVISO_CALENDARIO_CP277,operarAvisoCalendarioCp277} from './aviso-calendario-amanda-cp277.mjs';
 import {ACOES_REUNIOES_MENSAIS_CP111,operarReunioesMensaisCp111} from './reunioes-mensais-cp111.mjs';
 import {ACOES_AJUSTES_CP109,operarAjustesClientesCp109} from './ajustes-clientes-cp109.mjs';
 import {ACOES_REFERENCIAS_CP109,operarReferenciasCp109} from './referencias-cp109.mjs';
@@ -53,6 +54,7 @@ export async function operarI165(db,auth,dados,{agora=new Date(),midia={}}={}){
  if(ACOES_DISPENSA_I118.includes(dados.acao))return operarDispensaRetroativaI118(db,auth,dados,{agora});
  if(ACOES_AJUSTES_CP112.includes(dados.acao))return operarAjustesCalendariosCp112(db,auth,dados,{agora,fontesEditorialTx:fontesTx});
  if(ACOES_MES_ANTIGO_CP276.includes(dados.acao))return operarMesAntigoCp276(db,auth,dados,{agora});
+ if(ACOES_AVISO_CALENDARIO_CP277.includes(dados.acao))return operarAvisoCalendarioCp277(db,auth,dados,{agora});
  if(ACOES_REUNIOES_MENSAIS_CP111.includes(dados.acao))return operarReunioesMensaisCp111(db,auth,dados,{agora});
  if(ACOES_AJUSTES_CP109.includes(dados.acao))return operarAjustesClientesCp109(db,auth,dados,{agora});
  if(ACOES_REFERENCIAS_CP109.includes(dados.acao))return operarReferenciasCp109(db,auth,dados,{agora});

@@ -4,21 +4,22 @@
 // Sem ouvinte em tempo real: lê ao abrir a tela (custo do Firebase).
 export const COLECAO = 'capacidade_lancamentos_cp279';
 export const REAIS_POR_PONTO = 3, BONUS = 300, MAX_SEMANAS = 4, PRIMEIRO_CICLO = '2027-01';
-export const EQUIPE = Object.freeze([
+export const EQUIPE = Object.freeze([ // CP280 (30/11, Chris): a Yas não está mais na equipe do gráfico (o resto do sistema não muda).
   { pessoa: 'Amanda', email: 'amandachamorrosm@gmail.com', funcao: 'Gestão', grupos: ['gestao'] },
   { pessoa: 'Cecília', email: 'vitoriaboaron215@gmail.com', funcao: 'Produção e postagens', grupos: ['prod'] },
-  { pessoa: 'Helo', email: 'heloisaksc@gmail.com', funcao: 'Edição', grupos: ['edit'] },
-  { pessoa: 'João Victor', email: 'victorvieiraj814@gmail.com', funcao: 'Edição', grupos: ['edit'] },
-  { pessoa: 'Nathan', email: 'nathanocosta652@gmail.com', funcao: 'Edição e filmagem', grupos: ['edit', 'film'] },
-  { pessoa: 'Luís', email: 'luissouza280507@gmail.com', funcao: 'Filmagem', grupos: ['film'] },
-  { pessoa: 'Yas', email: 'yasmocelin@gmail.com', funcao: 'Artes', grupos: ['arte'] },
+  { pessoa: 'Helo', email: 'heloisaksc@gmail.com', funcao: 'Edição', grupos: ['editq', 'edit'] },
+  { pessoa: 'João Victor', email: 'victorvieiraj814@gmail.com', funcao: 'Edição', grupos: ['editq', 'edit'] },
+  { pessoa: 'Nathan', email: 'nathanocosta652@gmail.com', funcao: 'Edição e filmagem', grupos: ['editq', 'filmq', 'edit', 'film'] },
+  { pessoa: 'Luís', email: 'luissouza280507@gmail.com', funcao: 'Filmagem', grupos: ['filmq', 'film'] },
 ]);
-export const GRUPOS = { todos: 'Todos', gestao: 'Gestão', prod: 'Produção e postagens', edit: 'Edição', film: 'Filmagem', arte: 'Artes' };
+export const GRUPOS = { todos: 'Todos', gestao: 'Gestão', prod: 'Produção e postagens', editq: 'Edição · qualidade da entrega', filmq: 'Filmagem · qualidade da entrega', edit: 'Edição', film: 'Filmagem', arte: 'Artes' };
 export const ITENS = Object.freeze({
   acerto: {
     todos: [['ac_semana', 'Semana em dia', 15], ['ac_alem', 'Foi além da função', 10]],
     gestao: [['ac_cal_prazo', 'Calendários liberados no prazo', 5], ['ac_dist_dia', 'Vídeos distribuídos no mesmo dia', 5], ['ac_rev_limpa', 'Revisão sem retrabalho', 5], ['ac_gestao_dest', 'Destaque de gestão', 10]],
     prod: [['ac_post_hora', 'Postagens do dia publicadas no horário', 5], ['ac_grav_ok', 'Gravação agendada e confirmada sem furo', 5], ['ac_cal_conf', 'Calendário conferido sem erro', 5], ['ac_cli_resolveu', 'Resolveu um problema de cliente sozinha', 10]],
+    editq: [['ac_ed_qualidade', 'Qualidade da entrega: corte, ritmo, cor, áudio e legendas no padrão do cliente', 5], ['ac_ed_conferido', 'Conferiu tudo antes de enviar: texto, nomes, logo e formato', 5]],
+    filmq: [['ac_fi_qualidade', 'Qualidade da captação: enquadramento, foco, luz e áudio limpos', 5], ['ac_fi_apoio', 'Takes de apoio suficientes para a edição', 5]],
     edit: [['ac_ed_prazo', 'Vídeo entregue no prazo', 5], ['ac_ed_primeira', 'Aprovado de primeira pelo cliente', 5], ['ac_ed_corr_dia', 'Correção entregue no mesmo dia', 5], ['ac_ed_dest', 'Edição destaque', 10]],
     film: [['ac_fi_completa', 'Gravação completa: todos os vídeos do roteiro', 5], ['ac_fi_mat_dia', 'Materiais enviados no mesmo dia', 5], ['ac_fi_hora', 'Chegou no horário e preparado', 5], ['ac_fi_dest', 'Take destaque', 10]],
     arte: [['ac_ar_prazo', 'Arte entregue no prazo', 5], ['ac_ar_primeira', 'Aprovada de primeira', 5], ['ac_ar_dest', 'Arte destaque', 10]],
@@ -27,6 +28,8 @@ export const ITENS = Object.freeze({
     todos: [['er_falta', 'Faltou sem avisar', 20], ['er_sem_resposta', 'Não respondeu a equipe no dia', 5]],
     gestao: [['er_cal_erro', 'Calendário liberado com erro', 10], ['er_prazo_cli', 'Prazo de cliente perdido', 10], ['er_cli_sem_resp', 'Cliente sem resposta no dia', 5]],
     prod: [['er_story', 'Story do dia não publicado', 5], ['er_post_atraso', 'Postagem atrasada ou esquecida', 10], ['er_grav_sem_conf', 'Gravação sem confirmar ou cliente não avisado', 10], ['er_post_errada', 'Postagem com erro: legenda, vídeo ou cliente trocado', 20]],
+    editq: [['er_ed_qualidade', 'Qualidade abaixo do padrão: corte, cor, áudio ou legenda', 10], ['er_ed_formato', 'Formato ou exportação errada: tamanho, resolução ou corte de tela', 5]],
+    filmq: [['er_fi_qualidade', 'Captação abaixo do padrão: tremido, enquadramento ou luz ruins', 10], ['er_fi_sem_apoio', 'Faltaram takes de apoio para a edição', 5]],
     edit: [['er_ed_atraso', 'Entrega atrasada', 5], ['er_ed_texto', 'Erro de texto, nome ou logo no vídeo', 10], ['er_ed_repetida', 'Mesma correção pedida de novo', 10], ['er_ed_grave', 'Vídeo foi ao cliente com erro grave', 20]],
     film: [['er_fi_atraso', 'Atraso na gravação', 5], ['er_fi_faltou_video', 'Vídeo do roteiro não gravado', 10], ['er_fi_tecnico', 'Áudio, foco ou luz inutilizável', 10], ['er_fi_material', 'Material não enviado ou perdido', 20]],
     arte: [['er_ar_atraso', 'Entrega atrasada', 5], ['er_ar_texto', 'Erro de texto, preço ou marca', 10], ['er_ar_refacao', 'Refação pelo mesmo motivo', 10]],
@@ -312,7 +315,7 @@ export function montarCapacidadeCp279(raiz, deps) {
     if (!vivo || !raiz.isConnected) return;
     const rascunho = { motivo: $('#cap279motivo')?.value, nota: $('#cap279nota')?.value };
     let corpo;
-    if (!gestao && !eu) corpo = '<p class="cap-sub">O seu gráfico ainda não foi criado. Fale com a Amanda.</p>';
+    if (!gestao && !eu) { raiz.innerHTML = '<div class="cap279"><h1>📈 Gráfico de <span class="y">Capacidade</span></h1><p class="cap-sub">Você não participa do Gráfico de Capacidade. Se isso estiver errado, fale com a Amanda.</p></div>'; return; }
     else if (s.erro) corpo = `<p class="cap-msg erro">${esc(s.erro)}</p><button type="button" class="cap-btn ghost" data-cap="recarregar"><span>Tentar de novo</span></button>`;
     else if (!s.carregado) corpo = '<p class="cap-sub">Abrindo o gráfico…</p>';
     else corpo = s.aberta ? detalhe(s.aberta) : cartoes();

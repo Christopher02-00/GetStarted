@@ -1,4 +1,5 @@
 // J01 — cada papel entra, a Início abre sem erro de página e o menu é o do papel (DOM, não CSS).
+// CP279 (30/11): "Capacidade" (gráfico do bônus) é universal — todo papel enxerga o item.
 import { entrarComo, foto, menuVisivel, idsNoDom } from '../lib/navegador.mjs';
 
 export const id = 'J01';
@@ -7,17 +8,17 @@ export const nome = 'Login de cada papel abre a Início; menu e DOM só do papel
 // Nota: 'navitemGerencia' (cadeado) existe para todos e é protegido por senha — não é vazamento.
 // O que cada papel DEVE ver e o que NÃO PODE existir no DOM (invariantes do AGENTS.md).
 const ESPERADO = {
-  'Chris':       { ve: ['navInicio', 'navitemGerencia', 'navFinanceiro', 'navMensalidades', 'navCentralVendas'], naoDom: [] },
-  'Amanda':      { ve: ['navInicio', 'navitemGerencia', 'navVideos', 'navContratosAmanda'], naoDom: ['navFinanceiro', 'navMensalidades', 'navCentralVendas', 'navCobranca'] },
+  'Chris':       { ve: ['navInicio', 'navCapacidade', 'navitemGerencia', 'navFinanceiro', 'navMensalidades', 'navCentralVendas'], naoDom: [] },
+  'Amanda':      { ve: ['navInicio', 'navCapacidade', 'navitemGerencia', 'navVideos', 'navContratosAmanda'], naoDom: ['navFinanceiro', 'navMensalidades', 'navCentralVendas', 'navCobranca'] },
   // Com o processo exclusivo ativo (processo_calendarios_i164/ativo → central_capacidades.processoExclusivoAtivo), a Central R87
   // tira "Gravações" (navAgendamento) e "Campanhas" da barra da Cecília e põe os atalhos amarelos "Nova gravação" / "Controle de gravações".
   // É o estado real da operação 4.0 (CP183). Se um dia o processo for desligado, navAgendamento volta — este caso precisa seguir o backend.
-  'Cecília':     { ve: ['navInicio', 'navPostagens', 'navCofreCecilia', 'navMinhasDemandasAtribuidas'], veTexto: ['Nova gravação', 'Controle de gravações'], naoDom: ['navFinanceiro', 'navCentralVendas', 'navMensalidades'] },
-  'Helo':        { ve: ['navInicio', 'navMinhasDemandasAtribuidas', 'navVideos'], naoDom: ['navFinanceiro', 'navAcompCampanhas', 'navCofreCecilia', 'navMensalidades'] },
-  'João Victor': { ve: ['navInicio', 'navMinhasDemandasAtribuidas'], naoDom: ['navFinanceiro', 'navAcompCampanhas', 'navCofreCecilia'] },
-  'Nathan':      { ve: ['navInicio', 'navMinhasDemandasAtribuidas'], naoDom: ['navFinanceiro', 'navAcompCampanhas', 'navCofreCecilia'] },
-  'Luís':        { ve: ['navInicio', 'navMinhasDemandasAtribuidas'], naoDom: ['navFinanceiro', 'navAcompCampanhas', 'navCofreCecilia'] },
-  'Yas':         { ve: ['navInicio', 'navMinhasDemandasAtribuidas'], naoDom: ['navFinanceiro', 'navAcompCampanhas', 'navCofreCecilia'] },
+  'Cecília':     { ve: ['navInicio', 'navCapacidade', 'navPostagens', 'navCofreCecilia', 'navMinhasDemandasAtribuidas'], veTexto: ['Nova gravação', 'Controle de gravações'], naoDom: ['navFinanceiro', 'navCentralVendas', 'navMensalidades'] },
+  'Helo':        { ve: ['navInicio', 'navCapacidade', 'navMinhasDemandasAtribuidas', 'navVideos'], naoDom: ['navFinanceiro', 'navAcompCampanhas', 'navCofreCecilia', 'navMensalidades'] },
+  'João Victor': { ve: ['navInicio', 'navCapacidade', 'navMinhasDemandasAtribuidas'], naoDom: ['navFinanceiro', 'navAcompCampanhas', 'navCofreCecilia'] },
+  'Nathan':      { ve: ['navInicio', 'navCapacidade', 'navMinhasDemandasAtribuidas'], naoDom: ['navFinanceiro', 'navAcompCampanhas', 'navCofreCecilia'] },
+  'Luís':        { ve: ['navInicio', 'navCapacidade', 'navMinhasDemandasAtribuidas'], naoDom: ['navFinanceiro', 'navAcompCampanhas', 'navCofreCecilia'] },
+  'Yas':         { ve: ['navInicio', 'navCapacidade', 'navMinhasDemandasAtribuidas'], naoDom: ['navFinanceiro', 'navAcompCampanhas', 'navCofreCecilia'] },
 };
 
 export async function executar({ amb, nav, erroGrave, registrar }) {

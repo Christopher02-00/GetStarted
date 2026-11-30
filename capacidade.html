@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Meu Gráfico de Capacidade · Get Started</title>
+<!-- CP279 (30/11/2026): link próprio do Gráfico de Capacidade. Entra com o Google da equipe e mostra só o gráfico de quem entrou.
+     Só leitura: lançamentos são feitos no Escritório. As rules garantem que cada pessoa só lê o que é dela. -->
+<style>
+  :root{
+    --graphite:#2C2D2F; --yellow:#FBBC19; --offwhite:#F0F1ED;
+    --deep:#212123; --line:#3A3A3D; --muted:#8a8a8d; --paper:#26272a;
+    --green:#4caf72; --greenbg:#1e3428; --red:#e07a7a; --redbg:#3a2323;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  [hidden]{display:none!important}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--graphite);color:var(--offwhite);min-height:100vh;}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px 16px 60px;}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;margin-bottom:18px;justify-content:space-between;flex-wrap:wrap}
+  .brand span{display:flex;align-items:center;gap:9px}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--yellow);flex-shrink:0;}
+  h1{font-size:24px;font-weight:800;line-height:1.2} h1 .y{color:var(--yellow)}
+  .entrar{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:26px;max-width:440px;margin:40px auto;display:flex;flex-direction:column;gap:14px;text-align:center}
+  .entrar p{color:var(--muted);font-size:14px;line-height:1.5}
+  button.g{background:var(--yellow);color:#1b1b1b;border:0;border-radius:10px;padding:13px;font:800 15px inherit;cursor:pointer}
+  button.sair{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+  .msg{color:var(--red);font-size:13.5px;min-height:1em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span><span class="dot"></span>Get Started</span><span id="quem"></span></div>
+  <div id="entrar" class="entrar" hidden>
+    <h1>Meu gráfico de <span class="y">capacidade</span></h1>
+    <p>Entre com o mesmo Google que você usa no Escritório. Você vê só o seu gráfico.</p>
+    <button class="g" id="btnEntrar" type="button">Entrar com Google</button>
+    <div class="msg" id="msgEntrar" aria-live="polite"></div>
+  </div>
+  <div id="capacidadeBoxCp279"></div>
+</div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { connectFirestoreEmulator, getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { connectAuthEmulator, signInWithCredential, initializeAuth, browserPopupRedirectResolver, browserLocalPersistence, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { montarCapacidadeCp279, pessoaPorEmail } from './gs-capacidade-cp279.mjs?v=775b277d90adcd9751df8db2ae111558bfc22bf7947e2434ac9a20eefc8326ed';
+  const app = initializeApp({
+    apiKey: "AIzaSyAyvxHHInEQMpcNHKY__lj3T2G5cikGoyw",
+    authDomain: "get-started-4956d.firebaseapp.com",
+    projectId: "get-started-4956d",
+    storageBucket: "get-started-4956d.firebasestorage.app",
+    messagingSenderId: "27813235721",
+    appId: "1:27813235721:web:38c8e840153e2ae3853cd8"
+  });
+  const db = getFirestore(app);
+  const auth = initializeAuth(app, { persistence: browserLocalPersistence, popupRedirectResolver: browserPopupRedirectResolver });
+  /* Gancho do ensaio: inerte em produção (só em 127.0.0.1/localhost com ?ensaio=1). */
+  const ensaio = (() => { try { if (!['127.0.0.1', 'localhost'].includes(location.hostname)) return null; const p = new URLSearchParams(location.search); if (!p.has('ensaio')) return null;
+    return { fs: Number(p.get('fsPort') || 8080), auth: Number(p.get('authPort') || 9099) }; } catch (e) { return null; } })();
+  if (ensaio) {
+    connectFirestoreEmulator(db, '127.0.0.1', ensaio.fs);
+    connectAuthEmulator(auth, 'http://127.0.0.1:' + ensaio.auth, { disableWarnings: true });
+    window.__capFbEnsaio = { db, collection, doc, getDocs, setDoc, updateDoc, deleteDoc, query, where, serverTimestamp }; // só no ensaio: a J146 tenta burlar as rules
+    window.__ensaioLogin = (email, nome) => signInWithCredential(auth, GoogleAuthProvider.credential(JSON.stringify({ sub: 'ensaio-' + String(email || '').replace(/[^a-z0-9]/gi, '-'), email: String(email || '').trim().toLowerCase(), email_verified: true, name: nome || '' })));
+  }
+  const box = document.getElementById('capacidadeBoxCp279'), entrar = document.getElementById('entrar'), quem = document.getElementById('quem'), msg = document.getElementById('msgEntrar');
+  let tela = null;
+  document.getElementById('btnEntrar').onclick = async () => {
+    msg.textContent = '';
+    const prov = new GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' });
+    try { await signInWithPopup(auth, prov); }
+    catch (e) {
+      if (/popup-blocked|operation-not-supported/.test(e?.code || '')) { try { await signInWithRedirect(auth, prov); return; } catch (_) {} }
+      if (!/popup-closed|cancelled-popup/.test(e?.code || '')) msg.textContent = 'Não consegui entrar agora. Tente de novo.';
+    }
+  };
+  onAuthStateChanged(auth, user => {
+    if (tela) { tela.destruir(); tela = null; }
+    const email = String(user?.email || '').trim().toLowerCase();
+    window.__capacidadeEmailCp279 = email;
+    if (!user) { entrar.hidden = false; quem.textContent = ''; box.replaceChildren(); return; }
+    entrar.hidden = true;
+    const gestao = ['christopherveloso0@gmail.com', 'amandachamorrosm@gmail.com'].includes(email);
+    if (!gestao && !pessoaPorEmail(email)) {
+      box.innerHTML = '<div class="entrar"><h1>Este Google não tem gráfico</h1><p>Entre com o e-mail que você usa no Escritório da Get.</p><button class="sair" type="button" id="trocar">Trocar de conta</button></div>';
+      document.getElementById('trocar').onclick = () => signOut(auth);
+      return;
+    }
+    quem.innerHTML = '';
+    const sair = document.createElement('button'); sair.className = 'sair'; sair.type = 'button'; sair.textContent = 'Sair (' + (gestao ? (email.startsWith('christopher') ? 'Chris' : 'Amanda') : pessoaPorEmail(email).pessoa) + ')';
+    sair.onclick = () => signOut(auth); quem.appendChild(sair);
+    tela = montarCapacidadeCp279(box, { somenteLeitura: true, db, fs: { collection, doc, getDocs, setDoc, query, where, serverTimestamp }, emailAtual: email });
+  });
+</script>
+</body>
+</html>

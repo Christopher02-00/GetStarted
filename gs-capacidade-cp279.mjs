@@ -9,27 +9,28 @@ export const EQUIPE = Object.freeze([ // CP280 (30/11, Chris): a Yas não está 
   { pessoa: 'Cecília', email: 'vitoriaboaron215@gmail.com', funcao: 'Produção e postagens', grupos: ['prod'] },
   { pessoa: 'Helo', email: 'heloisaksc@gmail.com', funcao: 'Edição', grupos: ['editq', 'edit'] },
   { pessoa: 'João Victor', email: 'victorvieiraj814@gmail.com', funcao: 'Edição', grupos: ['editq', 'edit'] },
-  { pessoa: 'Nathan', email: 'nathanocosta652@gmail.com', funcao: 'Edição e filmagem', grupos: ['editq', 'filmq', 'edit', 'film'] },
+  // CP281 (30/11, Chris): Nathan e Luís são filmmakers no gráfico (só os itens; o papel no resto do Escritório não muda).
+  { pessoa: 'Nathan', email: 'nathanocosta652@gmail.com', funcao: 'Filmagem', grupos: ['filmq', 'film'] },
   { pessoa: 'Luís', email: 'luissouza280507@gmail.com', funcao: 'Filmagem', grupos: ['filmq', 'film'] },
 ]);
 export const GRUPOS = { todos: 'Todos', gestao: 'Gestão', prod: 'Produção e postagens', editq: 'Edição · qualidade da entrega', filmq: 'Filmagem · qualidade da entrega', edit: 'Edição', film: 'Filmagem', arte: 'Artes' };
 export const ITENS = Object.freeze({
   acerto: {
     todos: [['ac_semana', 'Semana em dia', 15], ['ac_alem', 'Foi além da função', 10]],
-    gestao: [['ac_cal_prazo', 'Calendários liberados no prazo', 5], ['ac_dist_dia', 'Vídeos distribuídos no mesmo dia', 5], ['ac_rev_limpa', 'Revisão sem retrabalho', 5], ['ac_gestao_dest', 'Destaque de gestão', 10]],
-    prod: [['ac_post_hora', 'Postagens do dia publicadas no horário', 5], ['ac_grav_ok', 'Gravação agendada e confirmada sem furo', 5], ['ac_cal_conf', 'Calendário conferido sem erro', 5], ['ac_cli_resolveu', 'Resolveu um problema de cliente sozinha', 10]],
-    editq: [['ac_ed_qualidade', 'Qualidade da entrega: corte, ritmo, cor, áudio e legendas no padrão do cliente', 5], ['ac_ed_conferido', 'Conferiu tudo antes de enviar: texto, nomes, logo e formato', 5]],
-    filmq: [['ac_fi_qualidade', 'Qualidade da captação: enquadramento, foco, luz e áudio limpos', 5], ['ac_fi_apoio', 'Takes de apoio suficientes para a edição', 5]],
-    edit: [['ac_ed_prazo', 'Vídeo entregue no prazo', 5], ['ac_ed_primeira', 'Aprovado de primeira pelo cliente', 5], ['ac_ed_corr_dia', 'Correção entregue no mesmo dia', 5], ['ac_ed_dest', 'Edição destaque', 10]],
+    gestao: [['ac_cal_prazo', 'Calendários liberados no prazo', 5], ['ac_dist_dia', 'Vídeos distribuídos no mesmo dia', 5], ['ac_rev_limpa', 'Revisão sem retrabalho', 5], ['ac_gestao_dest', 'Destaque de gestão', 10], ['ac_gestao_sozinha', 'Resolveu o problema sozinha, sem o Chris operando junto', 10]],
+    prod: [['ac_post_hora', 'Postagens do dia publicadas no horário', 5], ['ac_grav_ok', 'Gravação agendada e confirmada sem furo', 5], ['ac_cal_conf', 'Calendário conferido sem erro', 5], ['ac_cli_resolveu', 'Resolveu um problema de cliente sozinha', 10], ['ac_avisos_cal', 'Organizou com a equipe e os clientes os avisos do calendário', 5]],
+    editq: [['ac_ed_qualidade', 'Qualidade da entrega: corte, ritmo, cor, áudio e legendas no padrão do cliente', 5], ['ac_ed_conferido', 'Conferiu tudo antes de enviar: texto, nomes, logo e formato', 5], ['ac_ed_seq_boa', 'Sequência de vídeos aprovados bons', 10]],
+    filmq: [['ac_fi_qualidade', 'Qualidade da captação: enquadramento, foco, luz e áudio limpos', 5], ['ac_fi_apoio', 'Takes de apoio suficientes para a edição', 5], ['ac_fi_seq_boa', 'Sequência de vídeos aprovados bons', 10], ['ac_fi_resultado', 'Vídeo com ótimo resultado: alcance ou engajamento acima da média do cliente', 10]],
+    edit: [['ac_ed_prazo', 'Vídeo entregue no prazo', 5], ['ac_ed_responde', 'Respondeu a equipe rápido', 5], ['ac_ed_primeira', 'Aprovado de primeira pelo cliente', 5], ['ac_ed_corr_dia', 'Correção entregue no mesmo dia', 5], ['ac_ed_dest', 'Edição destaque', 10]],
     film: [['ac_fi_completa', 'Gravação completa: todos os vídeos do roteiro', 5], ['ac_fi_mat_dia', 'Materiais enviados no mesmo dia', 5], ['ac_fi_hora', 'Chegou no horário e preparado', 5], ['ac_fi_dest', 'Take destaque', 10]],
     arte: [['ac_ar_prazo', 'Arte entregue no prazo', 5], ['ac_ar_primeira', 'Aprovada de primeira', 5], ['ac_ar_dest', 'Arte destaque', 10]],
   },
   erro: {
     todos: [['er_falta', 'Faltou sem avisar', 20], ['er_sem_resposta', 'Não respondeu a equipe no dia', 5]],
     gestao: [['er_cal_erro', 'Calendário liberado com erro', 10], ['er_prazo_cli', 'Prazo de cliente perdido', 10], ['er_cli_sem_resp', 'Cliente sem resposta no dia', 5]],
-    prod: [['er_story', 'Story do dia não publicado', 5], ['er_post_atraso', 'Postagem atrasada ou esquecida', 10], ['er_grav_sem_conf', 'Gravação sem confirmar ou cliente não avisado', 10], ['er_post_errada', 'Postagem com erro: legenda, vídeo ou cliente trocado', 20]],
-    editq: [['er_ed_qualidade', 'Qualidade abaixo do padrão: corte, cor, áudio ou legenda', 10], ['er_ed_formato', 'Formato ou exportação errada: tamanho, resolução ou corte de tela', 5]],
-    filmq: [['er_fi_qualidade', 'Captação abaixo do padrão: tremido, enquadramento ou luz ruins', 10], ['er_fi_sem_apoio', 'Faltaram takes de apoio para a edição', 5]],
+    prod: [['er_reuniao_data', 'Reunião ou data com cliente mal marcada ou esquecida', 10], ['er_avisos_cal', 'Aviso do calendário sem organizar com a equipe e o cliente', 10], ['er_post_atraso', 'Postagem atrasada ou esquecida', 10], ['er_grav_sem_conf', 'Gravação sem confirmar ou cliente não avisado', 10], ['er_post_errada', 'Postagem com erro: legenda, vídeo ou cliente trocado', 20]],
+    editq: [['er_ed_qualidade', 'Qualidade abaixo do padrão: corte, cor, áudio ou legenda', 10], ['er_ed_formato', 'Formato ou exportação errada: tamanho, resolução ou corte de tela', 5], ['er_ed_seq_ruim', 'Sequência de vídeos ruins, com várias correções do cliente ou do Chris', 20]],
+    filmq: [['er_fi_qualidade', 'Captação abaixo do padrão: tremido, enquadramento ou luz ruins', 10], ['er_fi_sem_apoio', 'Faltaram takes de apoio para a edição', 5], ['er_fi_seq_ruim', 'Sequência de vídeos ruins, com várias correções do cliente ou do Chris', 20]],
     edit: [['er_ed_atraso', 'Entrega atrasada', 5], ['er_ed_texto', 'Erro de texto, nome ou logo no vídeo', 10], ['er_ed_repetida', 'Mesma correção pedida de novo', 10], ['er_ed_grave', 'Vídeo foi ao cliente com erro grave', 20]],
     film: [['er_fi_atraso', 'Atraso na gravação', 5], ['er_fi_faltou_video', 'Vídeo do roteiro não gravado', 10], ['er_fi_tecnico', 'Áudio, foco ou luz inutilizável', 10], ['er_fi_material', 'Material não enviado ou perdido', 20]],
     arte: [['er_ar_atraso', 'Entrega atrasada', 5], ['er_ar_texto', 'Erro de texto, preço ou marca', 10], ['er_ar_refacao', 'Refação pelo mesmo motivo', 10]],
@@ -340,6 +341,7 @@ export function montarCapacidadeCp279(raiz, deps) {
     if (!el) return; const t0 = performance.now();
     const passo = t => { const k = Math.min(1, (t - t0) / 700); el.textContent = fmt(Math.round(de + (ate - de) * (1 - Math.pow(1 - k, 3)))); if (k < 1 && el.isConnected) requestAnimationFrame(passo); };
     requestAnimationFrame(passo);
+    setTimeout(() => { if (el.isConnected) el.textContent = fmt(ate); }, 800); // aba em segundo plano pausa a animação: o número final nunca fica para trás
   }
   function segurar(btn) {
     let raf = null; const fill = btn.querySelector('.fill'), D = 1400;

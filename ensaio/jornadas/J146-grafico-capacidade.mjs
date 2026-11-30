@@ -59,7 +59,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
     await page.locator('[data-cap="gravar"]').click();
     const l1 = await esperarGravado(0);
     const a1 = l1.find(x => x.tipo === 'acerto' && x.pessoa === 'Cecília');
-    await page.waitForFunction(() => /R\$ 15/.test(document.querySelector('[data-cap-reais]')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction(() => /R\$ 15/.test(document.querySelector('[data-cap-reais]')?.textContent || '') && /5%/.test(document.querySelector('[data-cap-pct]')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
     const tela1 = await page.locator('[data-cap-pct]').textContent().catch(() => '');
     fim('1 Amanda vê a equipe e lança um acerto para a Cecília', a1 && a1.pontos === 5 && a1.ciclo === ciclo && a1.lancadoPor === 'Amanda' && !cartoes.includes('Amanda') && cartoes.includes('Cecília') && /5%/.test(tela1),
       `cartões: ${cartoes.join(', ')} · gravado: ${a1 ? a1.itemTexto + ' +' + a1.pontos + ' ciclo ' + a1.ciclo : 'nada'} · tela ${tela1}`);
@@ -72,7 +72,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
     fim('2 "Cancelar" nos 5 segundos não grava nada', l2.length === 1 && /Cancelado/.test(await page.locator('[data-cap-msg]').textContent()), `lançamentos: ${l2.length}`);
     // 3. Erro segurando o botão
     await page.locator('[data-cap="tipo"][data-tipo="erro"]').click();
-    await page.locator('[data-cap="item"][data-item="er_story"]').click();
+    await page.locator('[data-cap="item"][data-item="er_sem_resposta"]').click(); // CP281: story saiu da Cecília
     const segurar = page.locator('[data-cap="segurar"]');
     await segurar.click({ trial: true }).catch(() => {});
     await segurar.hover(); await page.mouse.down(); await page.waitForTimeout(400); await page.mouse.up();
@@ -139,7 +139,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
       for (const [k, reg] of Object.entries(regs)) { const id = 'cap279_j146' + k.padEnd(10, '0'); out[k] = await r(f.setDoc(f.doc(f.db, 'capacidade_lancamentos_cp279', id), { ...reg, id, criadoEm: f.serverTimestamp() })); }
       return out;
     }, [e1?.id || 'x', {
-      valor: base('Cecília', emailDe('Cecília'), 'Amanda', emailDe('Amanda'), { tipo: 'erro', item: 'er_story', itemTexto: 'Story', pontos: 50, motivo: 'tentativa J146' }),
+      valor: base('Cecília', emailDe('Cecília'), 'Amanda', emailDe('Amanda'), { tipo: 'erro', item: 'er_sem_resposta', itemTexto: 'Não respondeu', pontos: 50, motivo: 'tentativa J146' }),
       propria: base('Amanda', emailDe('Amanda'), 'Amanda', emailDe('Amanda')),
       passado: base('Cecília', emailDe('Cecília'), 'Amanda', emailDe('Amanda'), { ciclo: passado, dia: passado + '-10' }),
     }]);
@@ -182,6 +182,25 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
     await abrirCapacidade('Yas').catch(() => {});
     const t9 = await aba.page.locator('#capacidadeBoxCp279').textContent().catch(() => '');
     fim('9 CP280: a Yas abre a aba e vê que não participa (nada quebra)', /não participa/i.test(t9) && !/R\$/.test(t9), t9.replace(/\s+/g, ' ').slice(0, 120));
+    // 10. CP281 (30/11, Chris): itens pela função real.
+    await trocar();
+    await abrirCapacidade('Chris');
+    const p10 = aba.page;
+    const itensDe = async pessoa => { await p10.locator(`[data-cap="abrir"][data-pessoa="${pessoa}"]`).click(); const r = [];
+      for (const t of ['acerto', 'erro']) { await p10.locator(`[data-cap="tipo"][data-tipo="${t}"]`).click();
+        r.push(...await p10.$$eval('[data-cap="item"]', bs => bs.map(b => b.dataset.item + '|' + (b.querySelector('small')?.textContent || '')))); }
+      await p10.locator('[data-cap="voltar"]').click(); return r; };
+    const ids = l => l.map(x => x.split('|')[0]);
+    const ama = ids(await itensDe('Amanda')), cec = ids(await itensDe('Cecília')), hel = ids(await itensDe('Helo'));
+    const nat = await itensDe('Nathan'), natIds = ids(nat), luiIds = ids(await itensDe('Luís'));
+    const natEdicao = nat.filter(x => /Edição/.test(x.split('|')[1] || ''));
+    const tem = (l, ...k) => k.every(x => l.includes(x));
+    const ok10 = tem(ama, 'ac_gestao_sozinha') && !cec.includes('er_story') && tem(cec, 'er_reuniao_data', 'er_avisos_cal', 'ac_avisos_cal')
+      && tem(hel, 'ac_ed_responde', 'ac_ed_seq_boa', 'er_ed_seq_ruim') && !natEdicao.length && tem(natIds, 'ac_fi_seq_boa', 'er_fi_seq_ruim', 'ac_fi_resultado', 'ac_fi_qualidade')
+      && tem(luiIds, 'ac_fi_seq_boa', 'er_fi_seq_ruim', 'ac_fi_resultado');
+    await foto(p10, 'J146-itens-cp281');
+    fim('10 CP281: Amanda resolve sozinha; Cecília sem story e com reuniões/avisos; editores respondem e têm sequência; Nathan e Luís só filmmakers', ok10,
+      `Amanda sozinha ${ama.includes('ac_gestao_sozinha')} · Cecília story ${cec.includes('er_story') ? 'AINDA' : 'fora'}, reunião ${cec.includes('er_reuniao_data')}, avisos ${cec.includes('er_avisos_cal')}/${cec.includes('ac_avisos_cal')} · Helo responde ${hel.includes('ac_ed_responde')}, sequência ${hel.includes('ac_ed_seq_boa')}/${hel.includes('er_ed_seq_ruim')} · Nathan itens de Edição ${natEdicao.length}, sequência ${natIds.includes('ac_fi_seq_boa')}, resultado ${natIds.includes('ac_fi_resultado')} · Luís resultado ${luiIds.includes('ac_fi_resultado')}`);
   } catch (e) { await foto(aba.page, 'J146-falha').catch(() => {}); fim('Gráfico de Capacidade', false, String(e).replace(/\s+/g, ' ').slice(0, 300)); }
   finally { await aba.fechar(); }
 }

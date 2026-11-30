@@ -157,6 +157,31 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
     graves.push(...aba.erros.filter(erroGrave));
     fim('7 Link capacidade.html: Cecília vê o seu (só leitura); Helo não lê o da Cecília', /0%/.test(r7.pct) && !r7.painel && r7.motivo && !r7.entrar && /permission/i.test(r8) && !graves.length,
       `Cecília: ${r7.pct}, painel ${r7.painel ? 'PRESENTE' : 'ausente'}, quadro de entrar ${r7.entrar ? 'VISÍVEL' : 'escondido'} · Helo lendo a Cecília: ${r8}${graves.length ? ' · erro: ' + graves[0] : ''}`);
+    // 8. CP280 (30/11, Chris): a Yas saiu da equipe do gráfico; editores e filmmakers têm "Qualidade da entrega".
+    await trocar();
+    await abrirCapacidade('Amanda');
+    const p8 = aba.page;
+    const cart8 = await p8.$$eval('[data-cap="abrir"]', bs => bs.map(b => b.dataset.pessoa));
+    const grupos = async pessoa => { await p8.locator(`[data-cap="abrir"][data-pessoa="${pessoa}"]`).click();
+      const r = {}; for (const t of ['acerto', 'erro']) { await p8.locator(`[data-cap="tipo"][data-tipo="${t}"]`).click();
+        r[t] = await p8.$$eval('[data-cap="item"]', bs => bs.map(b => b.dataset.item + '|' + (b.querySelector('small')?.textContent || ''))); }
+      return r; };
+    const helo = await grupos('Helo');
+    const qual = l => l.filter(x => /qualidade da entrega/i.test(x.split("|")[1] || "")).map(x => x.split('|')[0]);
+    await p8.locator('[data-cap="tipo"][data-tipo="acerto"]').click();
+    const antes8 = (await lanc()).length;
+    const temQual = (await p8.locator('[data-cap="item"][data-item="ac_ed_qualidade"]').count()) > 0;
+    if (temQual) { await p8.locator('[data-cap="item"][data-item="ac_ed_qualidade"]').click(); await p8.locator('[data-cap="gravar"]').click(); }
+    const l8 = temQual ? await esperarGravado(antes8) : await lanc();
+    const q8 = l8.find(x => x.pessoa === 'Helo' && x.item === 'ac_ed_qualidade');
+    await p8.locator('[data-cap="voltar"]').click();
+    const luis = await grupos('Luís');
+    fim('8 CP280: Yas fora; Helo e Luís com "Qualidade da entrega"; acerto de qualidade gravado', !cart8.includes('Yas') && qual(helo.acerto).length >= 2 && qual(helo.erro).length >= 2 && qual(luis.acerto).length >= 2 && qual(luis.erro).length >= 2 && q8?.pontos === 5,
+      `cartões: ${cart8.join(', ')} · Helo qualidade ${qual(helo.acerto).length}+${qual(helo.erro).length} · Luís qualidade ${qual(luis.acerto).length}+${qual(luis.erro).length} · gravado ${q8 ? '+' + q8.pontos : 'nada'}`);
+    await trocar();
+    await abrirCapacidade('Yas').catch(() => {});
+    const t9 = await aba.page.locator('#capacidadeBoxCp279').textContent().catch(() => '');
+    fim('9 CP280: a Yas abre a aba e vê que não participa (nada quebra)', /não participa/i.test(t9) && !/R\$/.test(t9), t9.replace(/\s+/g, ' ').slice(0, 120));
   } catch (e) { await foto(aba.page, 'J146-falha').catch(() => {}); fim('Gráfico de Capacidade', false, String(e).replace(/\s+/g, ' ').slice(0, 300)); }
   finally { await aba.fechar(); }
 }

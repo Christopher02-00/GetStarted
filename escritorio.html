@@ -44012,6 +44012,7 @@ ${podeConferirEntregaCp149(d,usuarioAtual)?`            <div class="btnrow" styl
       <div class="field"><label>Título</label><input type="text" id="novoTituloModal" placeholder="Ex: Enviar briefing atualizado"></div>
       <div class="field"><label>Descrição</label><textarea id="novaDescModal"></textarea></div>
       <div class="field"><label>Pra quem (essa é a tarefa principal)</label><select id="novoDestinatarioModal">${opcoesDestino.map(f=>'<option value="'+f+'">'+esc(nomeEquipeI126(f))+(f===usuarioAtual?' (você)':'')+'</option>').join('')}</select></div>
+      <div class="field" id="calendarioCp277Campo" hidden><label>🗓️ É sobre o calendário de um cliente?</label><select id="calendarioCp277Modal" data-operacao="cp277_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,9)}"><option value="">Não — é outra coisa</option></select><p class="meta" id="calendarioCp277Info">Se for, escolha o cliente e o mês: o texto e o link entram na demanda do calendário, sem criar outra.</p></div>
       <div class="row2">
         <div class="field"><label>Data prazo</label><input type="date" id="novoDataModal"></div>
         <div class="field"><label>Hora prazo</label><input type="time" id="novoHoraModal" value="19:00"></div>
@@ -44029,6 +44030,16 @@ ${podeConferirEntregaCp149(d,usuarioAtual)?`            <div class="btnrow" styl
     document.getElementById('overlayView').classList.add('show');
     const inputData = document.getElementById('novoDataModal');
     if(inputData) inputData.value = hojeLocal();
+    /* CP277 (29/11/2026, Chris: "uma demanda só por cliente e mês"): a Amanda, ao escrever para o Chris sobre o calendário de um cliente,
+       escolhe o cliente e o mês; o servidor junta a mensagem à demanda do calendário (ou cria a dela, que vira a oficial). */
+    const destinoCp277=document.getElementById('novoDestinatarioModal'),campoCp277=document.getElementById('calendarioCp277Campo'),selCp277=document.getElementById('calendarioCp277Modal');
+    let listaCp277=null;
+    const mostrarCp277=async()=>{const ok=usuarioAtual==='Amanda'&&destinoCp277?.value==='Chris';if(!campoCp277)return;campoCp277.hidden=!ok;if(!ok){selCp277.value='';return;}if(listaCp277)return;listaCp277=[];
+      try{const r=await chamarUiOperacionalI165('calendarios_preparacao_listar_cp277');if(r?.schema!==1||!Array.isArray(r.calendarios))throw Error('lista');listaCp277=r.calendarios;
+        for(const x of listaCp277){const o=document.createElement('option');o.value=x.ciclo;o.textContent=x.clienteNome+' · '+rotuloCompetenciaControleEditorial(x.competencia)+(x.obrigacao?' — entra em “'+x.obrigacao.titulo+'”':' — cria a demanda do calendário');selCp277.appendChild(o);}
+        if(!listaCp277.length)document.getElementById('calendarioCp277Info').textContent='Nenhum calendário em preparação agora. Crie a demanda normalmente.';}
+      catch(e){listaCp277=null;document.getElementById('calendarioCp277Info').textContent='Não consegui listar os calendários em preparação. Você pode criar a demanda normalmente ou tentar de novo.';}};
+    destinoCp277?.addEventListener('change',mostrarCp277);void mostrarCp277();
   };
 
   /* ===== DEMANDA EM COLABORAÇÃO (22/07/2026) =====
@@ -44129,6 +44140,17 @@ ${podeConferirEntregaCp149(d,usuarioAtual)?`            <div class="btnrow" styl
     const prazoHora = document.getElementById('novoHoraModal').value || '19:00';
     const linkAnexo = document.getElementById('novoLinkAnexoModal').value.trim();
     if(!titulo || !prazoData){ mostrarToast('Preenche título e data.', 'erro'); return; }
+    const selCp277=document.getElementById('calendarioCp277Modal');
+    if(selCp277?.value&&usuarioAtual==='Amanda'&&destinatario==='Chris'){
+      if(document.querySelectorAll('#colabRows_modal > div').length){mostrarToast('Mensagem do calendário vai só para o Chris. Tire as outras pessoas ou escolha “Não — é outra coisa”.','erro');return;}
+      const btnCp277=document.getElementById('btnCriarModal');btnCp277.disabled=true;btnCp277.textContent='Enviando e confirmando...';
+      try{const r=await chamarUiOperacionalI165('calendario_aviso_amanda_cp277',{ciclo:selCp277.value,titulo,descricao:desc,linkAnexo,prazoData,prazoHora,operacao:selCp277.dataset.operacao});
+        if(r?.schema!==1||!['juntada','criada'].includes(r.estado)||!r.demandaId)throw Error('O servidor não confirmou a mensagem.');
+        mostrarToast(r.estado==='juntada'?'Mensagem juntada à demanda “'+(r.titulo||'do calendário')+'” do Chris — nenhuma demanda nova foi criada.':'Demanda confirmada na fila do Chris · ela será a demanda oficial deste calendário.');
+        fecharModal();try{await carregarTodasDemandas();}catch(e){console.error('CP277: confirmada; falha só ao atualizar a tela:',e);}
+      }catch(err){mostrarToast('A mensagem não foi confirmada: '+err.message+' Tente de novo — a mesma tentativa não duplica.','erro');btnCp277.disabled=false;btnCp277.textContent='Criar demanda';}
+      return;
+    }
     const btn = document.getElementById('btnCriarModal');
     btn.disabled = true; btn.textContent = window.__criacaoDemandaPendente ? 'Confirmando os mesmos registros...' : 'Gravando e confirmando...';
     try {

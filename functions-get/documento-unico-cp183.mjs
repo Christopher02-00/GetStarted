@@ -38,6 +38,9 @@ export async function prepararDocumentoUnicoNaTxCp183(db,tx,ator,{pedido,writes,
  const origem=c.agenda?.criacao?.origemI167;
  if(origem){const s=await tx.get(db.doc('demandas/'+origem.demandaId)),d=s.data();ex(s.exists&&origem.cliente===c.cliente&&origem.competencia===c.competencia&&origem.etapa==='criacao'&&d.tipoEspecial==='organizacao_social_i167'&&d.cliente===c.cliente&&d.agendaOrganizacaoI167?.mes===c.competencia&&d.destinatario==='Chris','A origem da criação não corresponde à obrigação do Chris. Não será transferida por inferência.');if(!terminal(d)&&emExecucao(d))candidatas.set(s.id,s);}
  if(anterior?.id){const s=await tx.get(db.doc('demandas/'+anterior.id)),d=s.data();ex(s.exists&&d.destinatario==='Chris'&&d.documentoUnicoCp183?.ciclo===pedido.ciclo,'A obrigação anterior não foi localizada. Ela não será recriada com outro ID.');if(!terminal(d)&&emExecucao(d))candidatas.set(s.id,s);}
+ /* CP277 (29/11/2026, Chris: "uma demanda só por cliente e mês"): a demanda que a Amanda já abriu para o Chris sobre este calendário
+    (marcada `calendarioCp277.ciclo` pelo servidor) vira a obrigação de criação — a automática não nasce em paralelo. */
+ if(!candidatas.size){const avisos=await tx.get(db.collection('demandas').where('calendarioCp277.ciclo','==',pedido.ciclo).limit(21));for(const s of avisos.docs){const d=s.data();if(d.destinatario==='Chris'&&!terminal(d)&&emExecucao(d))candidatas.set(s.id,s);}}
  ex(candidatas.size<=1,'Há mais de uma obrigação de criação aberta para este cliente e mês. Elas foram preservadas; escolha a origem correta antes de confirmar.');
  let ds=[...candidatas.values()][0],rodada=anterior?.rodada||1,dr,d;
  if(ds){dr=ds.ref;d=ds.data();}

@@ -3,7 +3,7 @@
 // Bônus = R$ 3 × (acertos, no máximo 100) − erros, nunca abaixo de R$ 0. Acerto além de 100% não apaga erro.
 // Sem ouvinte em tempo real: lê ao abrir a tela (custo do Firebase).
 export const COLECAO = 'capacidade_lancamentos_cp279';
-export const REAIS_POR_PONTO = 3, BONUS = 300, MAX_SEMANAS = 4, PRIMEIRO_CICLO = '2027-01';
+export const REAIS_POR_PONTO = 3, BONUS = 300, MAX_SEMANAS = 4, PRIMEIRO_CICLO = '2027-01', CICLO_TREINO = '2026-12';
 export const EQUIPE = Object.freeze([ // CP280 (30/11, Chris): a Yas não está mais na equipe do gráfico (o resto do sistema não muda).
   { pessoa: 'Amanda', email: 'amandachamorrosm@gmail.com', funcao: 'Gestão', grupos: ['gestao'] },
   { pessoa: 'Cecília', email: 'vitoriaboaron215@gmail.com', funcao: 'Produção e postagens', grupos: ['prod'] },
@@ -237,9 +237,11 @@ export function montarCapacidadeCp279(raiz, deps) {
   const eu = pessoaPorEmail(email);
   const fx = efeitos();
   // CP282 (30/11, Chris): só ciclos de 15/12/2026 em diante; o treino de novembro some da tela (os dados ficam no banco).
-  const primeiro = /^\d{4}-\d{2}$/.test(deps.primeiroCiclo || '') ? deps.primeiroCiclo : PRIMEIRO_CICLO;
-  const cicloHoje = () => cicloDe(hojeSP()), ultimo = () => cicloHoje() > primeiro ? cicloHoje() : primeiro;
-  const s = { ciclo: ultimo(), lanc: [], carregado: false, erro: '', aberta: gestao ? '' : (eu?.pessoa || ''), tipo: 'acerto', escolha: null, pend: null, ultimo: {}, efeito: '' };
+  // CP283 (30/11, Chris: "Deixe livre agora pode liberar"): enquanto o ciclo de hoje for o treino (15/11 → 14/12), ele abre e aceita lançamentos.
+  const cicloHoje = () => cicloDe(hojeSP());
+  const primeiro = /^\d{4}-\d{2}$/.test(deps.primeiroCiclo || '') ? deps.primeiroCiclo : (cicloHoje() === CICLO_TREINO ? CICLO_TREINO : PRIMEIRO_CICLO);
+  const ultimo = () => { const h = cicloHoje(); return h > PRIMEIRO_CICLO ? h : PRIMEIRO_CICLO; };
+  const s = { ciclo: cicloHoje() >= primeiro ? cicloHoje() : ultimo(), lanc: [], carregado: false, erro: '', aberta: gestao ? '' : (eu?.pessoa || ''), tipo: 'acerto', escolha: null, pend: null, ultimo: {}, efeito: '' };
   const novoId = deps.novoId || (() => 'cap279_' + (crypto.randomUUID?.() || String(Math.random()).slice(2) + Date.now()).replace(/-/g, '').toLowerCase().slice(0, 32));
   let vivo = true;
   const $ = sel => raiz.querySelector(sel);

@@ -203,21 +203,28 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
     await foto(p10, 'J146-itens-cp281');
     fim('10 CP281: Amanda resolve sozinha; Cecília sem story e com reuniões/avisos; editores respondem e têm sequência; Nathan e Luís só filmmakers', ok10,
       `Amanda sozinha ${ama.includes('ac_gestao_sozinha')} · Cecília story ${cec.includes('er_story') ? 'AINDA' : 'fora'}, reunião ${cec.includes('er_reuniao_data')}, avisos ${cec.includes('er_avisos_cal')}/${cec.includes('ac_avisos_cal')} · Helo responde ${hel.includes('ac_ed_responde')}, sequência ${hel.includes('ac_ed_seq_boa')}/${hel.includes('er_ed_seq_ruim')} · Nathan itens de Edição ${natEdicao.length}, sequência ${natIds.includes('ac_fi_seq_boa')}, resultado ${natIds.includes('ac_fi_resultado')} · Luís resultado ${luiIds.includes('ac_fi_resultado')}`);
-    // 11. CP282 (30/11, Chris): "meses antigos como novembro para trás não precisam estar lá apenas dezembro pra frente".
-    const PRIMEIRO = '2027-01', atual11 = ciclo > PRIMEIRO ? ciclo : PRIMEIRO;
-    const rot = c => { const [a, m] = c.split('-').map(Number), t = a * 12 + m - 2, ini = `${String(t % 12 + 1).padStart(2, '0')}`; return `15/${ini} → 14/${String(m).padStart(2, '0')}`; };
+    // 11. CP282 + CP283 (30/11, Chris): só de dezembro em diante, mas o treino (15/11 → 14/12) fica aberto para lançar enquanto for o ciclo de hoje.
+    const PRIMEIRO = '2027-01', TREINO = '2026-12', emTreino = ciclo === TREINO;
+    const rot = c => { const [, m] = c.split('-').map(Number); return `15/${String((m + 10) % 12 + 1).padStart(2, '0')} → 14/${String(m).padStart(2, '0')}`; };
+    const abre = emTreino ? TREINO : (ciclo > PRIMEIRO ? ciclo : PRIMEIRO);
     await trocar();
     await abrirCapacidade('Chris', '');
     const p11 = aba.page;
-    const lerCiclo = pg => pg.evaluate(() => ({ txt: document.querySelector('[data-cap-ciclo]')?.textContent || '', ant: !!document.querySelector('[data-cap="ciclo-ant"]')?.disabled }));
+    const lerCiclo = pg => pg.evaluate(() => ({ txt: document.querySelector('[data-cap-ciclo]')?.textContent || '', ant: !!document.querySelector('[data-cap="ciclo-ant"]')?.disabled, prox: !!document.querySelector('[data-cap="ciclo-prox"]')?.disabled }));
     const c11a = await lerCiclo(p11);
-    await p11.locator('[data-cap="ciclo-ant"]').click({ force: true }).catch(() => {}); await p11.waitForTimeout(1500);
+    await p11.locator('[data-cap="abrir"][data-pessoa="Cecília"]').click();
+    const painel11 = await p11.locator('[data-cap-lancar]').count();
+    await p11.locator('[data-cap="voltar"]').click();
+    await p11.locator('[data-cap="ciclo-ant"]').click({ force: true }).catch(() => {}); await p11.waitForTimeout(1200);
     const c11b = await lerCiclo(p11);
+    let c11p = { txt: '' };
+    if (emTreino) { await p11.locator('[data-cap="ciclo-prox"]').click({ force: true, timeout: 5000 }).catch(() => {}); await p11.waitForTimeout(1500); c11p = await lerCiclo(p11); }
     const c11c = await tentar('Cecília', async () => { await new Promise(r => { const t = Date.now(); const i = setInterval(() => { if (document.querySelector('[data-cap-ciclo]') || Date.now() - t > 20000) { clearInterval(i); r(); } }, 300); });
-      return { txt: document.querySelector('[data-cap-ciclo]')?.textContent || '', ant: !!document.querySelector('[data-cap="ciclo-ant"]')?.disabled }; }, undefined, '');
-    const esperado = rot(atual11), naoTreino = c => c.txt.startsWith(esperado.slice(0, 5)) || atual11 > PRIMEIRO;
-    fim('11 CP282: só ciclos de 15/12/2026 em diante (Escritório e link); "‹" não volta para novembro', c11a.txt.startsWith(esperado) && c11b.txt.startsWith(esperado) && c11c.txt.startsWith(esperado) && !/treino/.test(c11a.txt + c11b.txt + c11c.txt) && (atual11 > PRIMEIRO || (c11a.ant && c11c.ant)) && naoTreino(c11a),
-      `esperado ${esperado} · Chris: "${c11a.txt}" (‹ ${c11a.ant ? 'desligada' : 'ligada'}) → depois do ‹ "${c11b.txt}" · Cecília no link: "${c11c.txt}"`);
+      return { txt: document.querySelector('[data-cap-ciclo]')?.textContent || '' }; }, undefined, '');
+    const ok11 = c11a.txt.startsWith(rot(abre)) && c11a.ant && c11b.txt.startsWith(rot(abre)) && c11c.txt.startsWith(rot(abre)) && painel11 === 1
+      && (emTreino ? /treino/.test(c11a.txt) && c11p.txt.startsWith(rot(PRIMEIRO)) : !/treino/.test(c11a.txt + c11c.txt));
+    fim('11 CP282/CP283: treino aberto para lançar até 14/12; nada antes dele; depois de 15/12 só dezembro em diante', ok11,
+      `hoje ${ciclo} · abre "${c11a.txt}" (‹ ${c11a.ant ? 'desligada' : 'ligada'}) · painel de lançar ${painel11 ? 'presente' : 'AUSENTE'} · depois do ‹ "${c11b.txt}"${emTreino ? ` · › "${c11p.txt}"` : ''} · Cecília no link "${c11c.txt}"`);
   } catch (e) { await foto(aba.page, 'J146-falha').catch(() => {}); fim('Gráfico de Capacidade', false, String(e).replace(/\s+/g, ' ').slice(0, 300)); }
   finally { await aba.fechar(); }
 }

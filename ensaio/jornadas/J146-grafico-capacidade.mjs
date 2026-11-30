@@ -40,9 +40,11 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
   const graves = [];
   let aba = await nav.novaPagina();
   const trocar = async () => { graves.push(...aba.erros.filter(erroGrave)); await aba.fechar(); aba = await nav.novaPagina(); };
-  const abrirCapacidade = async (pessoa) => {
+  // CP282: a tela só mostra de 15/12/2026 em diante; casos 1–10 usam o gancho de ensaio para lançar no ciclo de hoje.
+  const GANCHO = '&capPrimeiro=2026-12';
+  const abrirCapacidade = async (pessoa, extra = GANCHO) => {
     const { page } = aba;
-    await entrarComo(page, amb.url(), pessoa); await page.waitForTimeout(1500);
+    await entrarComo(page, amb.url('escritorio.html', extra), pessoa); await page.waitForTimeout(1500);
     await abrirMenuSeMovel(page);
     await page.locator('#navCapacidade').click();
     await page.waitForFunction(() => { const b = document.getElementById('capacidadeBoxCp279'); return b && /Bônus|gráfico/i.test(b.textContent) && !/Abrindo/.test(b.textContent); }, null, { timeout: 30000 });
@@ -113,10 +115,10 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
     fim('5 Cecília vê só o próprio gráfico, com motivo e quem lançou', v5.cartoes === 0 && !v5.painel && /Story da Vitalle/.test(v5.texto) && /lançado por Amanda/.test(v5.texto) && !/Bluefit liberado/.test(v5.texto) && /0%/.test(v5.pct),
       `cartões ${v5.cartoes} · painel de lançar ${v5.painel ? 'PRESENTE' : 'ausente'} · ${v5.pct}`);
     // 6. Rules
-    const tentar = async (pessoa, fn, arg) => {
+    const tentar = async (pessoa, fn, arg, extra = GANCHO) => {
       await trocar();
       const pg = aba.page;
-      await pg.goto(amb.url('capacidade.html'), { waitUntil: 'domcontentloaded' });
+      await pg.goto(amb.url('capacidade.html', extra), { waitUntil: 'domcontentloaded' });
       await pg.waitForFunction(() => typeof window.__ensaioLogin === 'function' && !!window.__capFbEnsaio, null, { timeout: 20000 });
       await pg.evaluate(([e, n]) => window.__ensaioLogin(e, n), [emailDe(pessoa), pessoa]);
       await pg.waitForFunction(e => window.__capacidadeEmailCp279 === e, emailDe(pessoa), { timeout: 20000 });
@@ -201,6 +203,21 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
     await foto(p10, 'J146-itens-cp281');
     fim('10 CP281: Amanda resolve sozinha; Cecília sem story e com reuniões/avisos; editores respondem e têm sequência; Nathan e Luís só filmmakers', ok10,
       `Amanda sozinha ${ama.includes('ac_gestao_sozinha')} · Cecília story ${cec.includes('er_story') ? 'AINDA' : 'fora'}, reunião ${cec.includes('er_reuniao_data')}, avisos ${cec.includes('er_avisos_cal')}/${cec.includes('ac_avisos_cal')} · Helo responde ${hel.includes('ac_ed_responde')}, sequência ${hel.includes('ac_ed_seq_boa')}/${hel.includes('er_ed_seq_ruim')} · Nathan itens de Edição ${natEdicao.length}, sequência ${natIds.includes('ac_fi_seq_boa')}, resultado ${natIds.includes('ac_fi_resultado')} · Luís resultado ${luiIds.includes('ac_fi_resultado')}`);
+    // 11. CP282 (30/11, Chris): "meses antigos como novembro para trás não precisam estar lá apenas dezembro pra frente".
+    const PRIMEIRO = '2027-01', atual11 = ciclo > PRIMEIRO ? ciclo : PRIMEIRO;
+    const rot = c => { const [a, m] = c.split('-').map(Number), t = a * 12 + m - 2, ini = `${String(t % 12 + 1).padStart(2, '0')}`; return `15/${ini} → 14/${String(m).padStart(2, '0')}`; };
+    await trocar();
+    await abrirCapacidade('Chris', '');
+    const p11 = aba.page;
+    const lerCiclo = pg => pg.evaluate(() => ({ txt: document.querySelector('[data-cap-ciclo]')?.textContent || '', ant: !!document.querySelector('[data-cap="ciclo-ant"]')?.disabled }));
+    const c11a = await lerCiclo(p11);
+    await p11.locator('[data-cap="ciclo-ant"]').click({ force: true }).catch(() => {}); await p11.waitForTimeout(1500);
+    const c11b = await lerCiclo(p11);
+    const c11c = await tentar('Cecília', async () => { await new Promise(r => { const t = Date.now(); const i = setInterval(() => { if (document.querySelector('[data-cap-ciclo]') || Date.now() - t > 20000) { clearInterval(i); r(); } }, 300); });
+      return { txt: document.querySelector('[data-cap-ciclo]')?.textContent || '', ant: !!document.querySelector('[data-cap="ciclo-ant"]')?.disabled }; }, undefined, '');
+    const esperado = rot(atual11), naoTreino = c => c.txt.startsWith(esperado.slice(0, 5)) || atual11 > PRIMEIRO;
+    fim('11 CP282: só ciclos de 15/12/2026 em diante (Escritório e link); "‹" não volta para novembro', c11a.txt.startsWith(esperado) && c11b.txt.startsWith(esperado) && c11c.txt.startsWith(esperado) && !/treino/.test(c11a.txt + c11b.txt + c11c.txt) && (atual11 > PRIMEIRO || (c11a.ant && c11c.ant)) && naoTreino(c11a),
+      `esperado ${esperado} · Chris: "${c11a.txt}" (‹ ${c11a.ant ? 'desligada' : 'ligada'}) → depois do ‹ "${c11b.txt}" · Cecília no link: "${c11c.txt}"`);
   } catch (e) { await foto(aba.page, 'J146-falha').catch(() => {}); fim('Gráfico de Capacidade', false, String(e).replace(/\s+/g, ' ').slice(0, 300)); }
   finally { await aba.fechar(); }
 }

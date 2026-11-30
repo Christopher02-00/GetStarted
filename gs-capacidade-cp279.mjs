@@ -236,7 +236,10 @@ export function montarCapacidadeCp279(raiz, deps) {
   const gestao = email === 'christopherveloso0@gmail.com' || email === 'amandachamorrosm@gmail.com';
   const eu = pessoaPorEmail(email);
   const fx = efeitos();
-  const s = { ciclo: cicloDe(hojeSP()), lanc: [], carregado: false, erro: '', aberta: gestao ? '' : (eu?.pessoa || ''), tipo: 'acerto', escolha: null, pend: null, ultimo: {}, efeito: '' };
+  // CP282 (30/11, Chris): só ciclos de 15/12/2026 em diante; o treino de novembro some da tela (os dados ficam no banco).
+  const primeiro = /^\d{4}-\d{2}$/.test(deps.primeiroCiclo || '') ? deps.primeiroCiclo : PRIMEIRO_CICLO;
+  const cicloHoje = () => cicloDe(hojeSP()), ultimo = () => cicloHoje() > primeiro ? cicloHoje() : primeiro;
+  const s = { ciclo: ultimo(), lanc: [], carregado: false, erro: '', aberta: gestao ? '' : (eu?.pessoa || ''), tipo: 'acerto', escolha: null, pend: null, ultimo: {}, efeito: '' };
   const novoId = deps.novoId || (() => 'cap279_' + (crypto.randomUUID?.() || String(Math.random()).slice(2) + Date.now()).replace(/-/g, '').toLowerCase().slice(0, 32));
   let vivo = true;
   const $ = sel => raiz.querySelector(sel);
@@ -256,9 +259,9 @@ export function montarCapacidadeCp279(raiz, deps) {
   const doPessoa = p => s.lanc.filter(l => l.pessoa === p);
   function topo() {
     return `<div class="cap-top"><div><h1>📈 Gráfico de <span class="y">Capacidade</span></h1><div class="cap-sub">Bônus de R$ ${BONUS} por mês. Acertos sobem, erros descem e o erro é definitivo.</div></div>
-      <div class="cap-ciclo"><button type="button" data-cap="ciclo-ant" aria-label="Ciclo anterior">‹</button><span data-cap-ciclo>${esc(textoCiclo(s.ciclo))}</span>
-      <button type="button" data-cap="ciclo-prox" aria-label="Próximo ciclo" ${s.ciclo >= cicloDe(hojeSP()) ? 'disabled' : ''}>›</button></div></div>
-      ${ehTreino(s.ciclo) ? `<div class="cap-treino">Treino: o que for lançado até 14/12 aparece aqui, mas não vale bônus. O primeiro ciclo de verdade começa em 15/12/2026 e é pago em 15/01/2027.</div>` : ''}`;
+      <div class="cap-ciclo"><button type="button" data-cap="ciclo-ant" aria-label="Ciclo anterior" ${s.ciclo <= primeiro ? 'disabled' : ''}>‹</button><span data-cap-ciclo>${esc(textoCiclo(s.ciclo))}</span>
+      <button type="button" data-cap="ciclo-prox" aria-label="Próximo ciclo" ${s.ciclo >= ultimo() ? 'disabled' : ''}>›</button></div></div>
+      ${cicloHoje() < s.ciclo ? `<div class="cap-treino">O primeiro ciclo começa em ${br(intervaloDo(s.ciclo).inicio)}/${intervaloDo(s.ciclo).inicio.slice(0, 4)}. Os lançamentos abrem nesse dia.</div>` : ehTreino(s.ciclo) ? `<div class="cap-treino">Treino: o que for lançado até 14/12 aparece aqui, mas não vale bônus. O primeiro ciclo de verdade começa em 15/12/2026 e é pago em 15/01/2027.</div>` : ''}`;
   }
   function cartoes() {
     const lista = EQUIPE.filter(p => p.email !== email);
@@ -390,7 +393,7 @@ export function montarCapacidadeCp279(raiz, deps) {
     const a = b.dataset.cap;
     if (a === 'abrir') { s.aberta = b.dataset.pessoa; s.tipo = 'acerto'; s.escolha = null; s.msg = ''; desenhar(); }
     else if (a === 'voltar') { if (s.pend) return; s.aberta = ''; s.msg = ''; desenhar(); }
-    else if (a === 'ciclo-ant' || a === 'ciclo-prox') { if (s.pend) return; s.ciclo = somarMes(s.ciclo, a === 'ciclo-ant' ? -1 : 1); s.ultimo = {}; s.escolha = null; carregar(); }
+    else if (a === 'ciclo-ant' || a === 'ciclo-prox') { if (s.pend) return; const novo = somarMes(s.ciclo, a === 'ciclo-ant' ? -1 : 1); if (novo < primeiro || novo > ultimo()) return; s.ciclo = novo; s.ultimo = {}; s.escolha = null; carregar(); }
     else if (a === 'recarregar') carregar();
     else if (a === 'tipo') { if (s.pend) return; s.tipo = b.dataset.tipo; s.escolha = null; s.msg = ''; desenhar(); }
     else if (a === 'item') { if (s.pend) return; const it = itensPara(s.aberta, s.tipo).find(x => x.id === b.dataset.item); s.escolha = it || null; s.valorErro = 0; s.msg = ''; desenhar(); }

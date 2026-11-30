@@ -18,6 +18,8 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   const ret = cal.aprovacaoMeses?.[MES]?.retratoLiberadoV115; // o cliente vê a versão publicada do mês
   if (ret?.items) ret.items = ret.items.map(i => i?.itemId === cal.items[idx].itemId ? { ...i, name: TITULO } : i);
   await seed.set('calendarios', CLIENTE, cal);
+  // CP276: como no ar (29/11), novembro da Zeiss tem preparação do processo novo; mês sem preparação nem continuidade não aceita pedido.
+  await seed.set('planejamento_social_i155', `${MES}__${CLIENTE}`, { schema: 1, cliente: CLIENTE, clienteNome: 'Zeiss', competencia: MES, incluido: true });
   const { page, erros, fechar } = await nav.novaPagina(); const t0 = Date.now();
   try {
     page.on('dialog', d => d.accept());

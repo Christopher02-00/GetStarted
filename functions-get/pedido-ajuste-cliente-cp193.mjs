@@ -4,6 +4,7 @@
 // Firestore recusava ("Não consegui confirmar o ajuste no servidor"). Aqui a MESMA conferência da regra roda em JS, sem
 // esse limite: sessão do cliente + token do link, item exato, mês liberado/em ajuste, item não agendado/postado, e a
 // mesma marca/pedido/aviso que o calendario.html montava. Idempotente por operationId.
+import {mesAbreNoEditorCp276} from './ajuste-mes-antigo-cp276.mjs';
 import {mesDoItemCalendario} from './lib/guardas-agendamento-cp101-i165.mjs';
 
 import {FieldValue} from 'firebase-admin/firestore';
@@ -82,6 +83,8 @@ export async function operarPedidoAjusteClienteCp193(db, auth, dados, { agora = 
     const publicadoUltimo = String(anterior.retratoLiberadoV115?.publicadoEm || anterior.liberadoEmAnterior || '');
     const jaAberto = Object.values(pedidos).some(p => p && p.competencia === competencia && String(p.itemId || '') === itemId && !p.cancelamentoCp143 && p.operationId !== operationId && status !== 'liberado' && (!publicadoUltimo || !p.criadoEm || String(p.criadoEm) > publicadoUltimo));
     exigir(!jaAberto, 'gs/ajuste-ja-aberto', 'Este conteúdo já está em ajuste. Você pode enviar pedidos nos outros conteúdos.');
+    // CP276: mês anterior ao processo atual (sem preparação nem continuidade) não abre no editor; marcar em ajuste o deixaria preso.
+    exigir(await mesAbreNoEditorCp276(db, tx, competencia + '__' + slug), 'cp193/mes-antigo', 'Este mês é anterior ao sistema atual. Fale com a equipe para pedir este ajuste.');
     const em = agora.toISOString(), itemNome = String(item.name || item.nome || '').trim();
     const liberadoEm = status === 'liberado' ? String(anterior.em || anterior.aprovadoEm || '') : String(anterior.liberadoEmAnterior || anterior.retratoLiberadoV115?.publicadoEm || '');
     const liberadoPor = status === 'liberado' ? String(anterior.por || anterior.enviadoPor || '') : String(anterior.liberadoPorAnterior || anterior.retratoLiberadoV115?.publicadoPor || '');

@@ -44,3 +44,10 @@ J143 nova (emulador): mês antigo preso → leitura devolve o erro → Chris enc
 
 ## O que NÃO muda
 Meses do processo novo e de continuidade, cancelamento CP143, CP274, liberação, rules.
+
+## Decisão e execução (29/11)
+Ok do Chris ("Sim, pode seguir") para o desenho e para publicar Functions.
+- C (guarda) ficou no servidor do Portal (CP193). `calendario.html` V113 e a devolução I148 do Escritório não conseguem conferir o mês no navegador (as rules não deixam ler `planejamento_social_i155`/`continuidade_calendarios_i164`); se um deles marcar um mês antigo, o botão da parte B é a saída. Mudar rules ficou fora desta unidade.
+- Arquivos: `functions-get/ajuste-mes-antigo-cp276.mjs` (novo), `functions-get/operacoes.mjs`, `functions-get/pedido-ajuste-cliente-cp193.mjs`, `gs-ajustes-calendarios-cp112.mjs`, `gs-central-preparacao-http-r80.mjs` (lista de ações do navegador), `gs-editor-calendario-central-i172.mjs` e `escritorio.html` (só `?v=`).
+- Provas no Mac: J143 7/7; contraprova no main 3/7 (o erro "Inclua a preparação…" sem saída; cliente prende mês antigo); vizinhas J06/J56/J60–J60k/J78/J84/J99/J143 85/85.
+- Depois de publicar: o Chris abre cada um dos 3 meses e clica "Encerrar ajuste deste mês antigo".

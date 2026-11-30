@@ -43,10 +43,13 @@ export function criarRepositorioCentralHttpR80({chamar,contexto,timestamp,ambien
   const ajusteCp112=['ajuste_calendario_cancelar_cp143','ajuste_calendario_ler_cp112','ajuste_calendario_salvar_cp112','ajuste_calendario_enviar_cp112','ajuste_calendario_adotar_cp112','ajuste_calendario_decidir_cp112','ajuste_calendario_iniciar_correcao_cp115','ajuste_calendario_salvar_conteudo_cp115'].includes(acao);
   let origem;
   try{
-   conferir();exigir(['Chris','Amanda'].includes(c.nome)&&(EDITORIAL.has(acao)||ajusteCp112),'Esta etapa pertence à criação do Chris e à revisão da Amanda.');
+   conferir();exigir(['Chris','Amanda'].includes(c.nome)&&(EDITORIAL.has(acao)||ajusteCp112||acao==='ajuste_mes_antigo_encerrar_cp276'),'Esta etapa pertence à criação do Chris e à revisão da Amanda.');
+   if(acao==='ajuste_mes_antigo_encerrar_cp276')exigir(c.nome==='Chris'&&c.atorReal==='Chris'&&!(dados?.origemEditorial),'Encerrar o ajuste de um mês antigo pertence somente ao Chris.');
    ciclo(dados?.ciclo);origem=dados?.origemEditorial||'';exigir(origem===''||origem==='continuar_legado'||origem==='estrategico_cp109','Origem editorial inválida.');
    if(acao==='central_editor_preparacao_cp140')exigir(c.nome==='Chris'&&c.atorReal==='Chris'&&origem!=='estrategico_cp109','Somente Chris pode complementar a preparação desta primeira revisão. A revisão e a liberação continuam com a Amanda.');
   }catch(erro){throw falhaEnvioCp144(erro,false);}
+  /* CP276: mês anterior ao processo atual preso em ajuste — o Chris encerra (arquiva o mês, cancela os pedidos abertos dele; nada é apagado). */
+  if(acao==='ajuste_mes_antigo_encerrar_cp276'){const r=await pedir(acao,{ciclo:dados.ciclo,operacao:dados.operacao});exigir(r?.schema===1&&r.ciclo===dados.ciclo&&['encerrado','ja_encerrado'].includes(r.estado)&&Array.isArray(r.pedidosCancelados)&&r.marca?.status==='arquivado','Não consegui confirmar o encerramento. Confira de novo antes de repetir.');return r;}
   if(ajusteCp112){const r=await pedir(acao,dados);exigir(r?.schema===1&&r.ciclo===dados.ciclo&&Array.isArray(r.ajustes)&&r.liberacaoMensal&&r.ajustes.every(x=>typeof x.demandaId==='string'&&typeof x.assinatura==='string'),'Não consegui confirmar a revisão dos pedidos. Preserve a mesma tentativa.');return r;}
   if(['central_editor_adocao_ler_cp129','central_editor_adotar_preparacao_cp129'].includes(acao)){const r=await pedir(acao,dados);exigir(r?.schema===1&&r.ciclo===dados.ciclo&&typeof r.necessaria==='boolean'&&typeof r.elegivel==='boolean'&&Array.isArray(r.motivos)&&/^[a-f0-9]{64}$/.test(r.assinatura||'')&&(acao==='central_editor_adocao_ler_cp129'||r.operacao?.id===dados.operacao&&r.operacao.confirmada===true&&r.operacao.calendarioAlterado===false),'Não consegui confirmar a adoção desta versão. Preserve a mesma tentativa.');return r;}
   if(acao==='central_editor_interno_conferir_cp142'){

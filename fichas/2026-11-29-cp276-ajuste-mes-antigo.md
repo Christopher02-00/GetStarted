@@ -51,3 +51,6 @@ Ok do Chris ("Sim, pode seguir") para o desenho e para publicar Functions.
 - Arquivos: `functions-get/ajuste-mes-antigo-cp276.mjs` (novo), `functions-get/operacoes.mjs`, `functions-get/pedido-ajuste-cliente-cp193.mjs`, `gs-ajustes-calendarios-cp112.mjs`, `gs-central-preparacao-http-r80.mjs` (lista de ações do navegador), `gs-editor-calendario-central-i172.mjs` e `escritorio.html` (só `?v=`).
 - Provas no Mac: J143 7/7; contraprova no main 3/7 (o erro "Inclua a preparação…" sem saída; cliente prende mês antigo); vizinhas J06/J56/J60–J60k/J78/J84/J99/J143 85/85.
 - Depois de publicar: o Chris abre cada um dos 3 meses e clica "Encerrar ajuste deste mês antigo".
+
+## Execução em produção (30/11)
+Encerrados pelo botão, logado como Chris: `2026-07__hitech` e `2026-08__zeiss` → "Mês encerrado: arquivado"; `2026-09__stokki` → "arquivado e 3 pedido(s) do cliente cancelado(s)". Nada apagado.

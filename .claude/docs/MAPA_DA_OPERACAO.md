@@ -39,6 +39,7 @@ Caminho sem prova ou sem vigia é um ponto cego: criar os dois antes de mexer ne
 | Agendamento | Cecília | publicação | J04, J25, J28, J88, J43, J63 | D4 |
 | Publicação real | Cecília confirma | Portal mostra publicado | J04, J33, J57 | D2 |
 | Vídeo para a Lixeira | qualquer caminho | postagem encerrada (CP244) | J96, J80 | D1 |
+| Base editada fora do editor (CP287) | Chris/Amanda registram → editor do vídeo pega e finaliza | final enviado pelo editor (nunca o link da base) | J149 | I1, I2, I3 |
 
 ## 4. Demandas e avisos da equipe
 | Caminho | Quem recebe | Saída | Prova | Vigia |

@@ -33,3 +33,6 @@ J147 (nova): no Mac 5/5; contraprova no main 2/5 (o pedido não dispara nada). V
 
 ## Depois de publicar
 Conferir no registro "CP285 volta Ns" e a queda do tempo cobrado de `acompanhamentooperacionalgeti165`. Próximo corte, separado: a callable `programacaoIndependenteGetI165` (~11 mil s/dia, mesmo motivo), que exige mudar a região no navegador.
+
+## No ar (02/12)
+Publicado em 02/12 às 02:11 (run 46815015882). Primeira volta em us-central1 às 02:41: "CP285 volta 47s" (28 processadas, 40 avisos, 29 erros de dados antigos já conhecidos, faxina pedida). Antes: 400–540 s. O fim do deploy acusou a política de limpeza em us-central1; o workflow passou a configurá-la (PR #269).

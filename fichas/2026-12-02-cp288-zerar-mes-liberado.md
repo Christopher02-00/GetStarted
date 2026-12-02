@@ -41,3 +41,11 @@ O mês pode ficar vazio somente quando os conteúdos saíram por retirada aprova
 
 ## Publicação
 Functions (`publicar-functions.yml`, modo publicar), com ok nominal do Chris (02/12: "mexer no código mudar a regra e deixar zerar calendários e pronto").
+
+## Complemento CP288b (02/12, no ar com a Zeiss)
+- O que aconteceu: a Zeiss 2026-12 é do processo novo (ciclo `planejamento_social_i155`). A liberação zerou o calendário e o Portal (0 conteúdos), mas a entrega do ciclo ainda exigia pelo menos 1 conteúdo, e a tela ficou em "Aguardando confirmação".
+- Mudança: aceitar o mês zerado pelas retiradas também
+  - na entrega do ciclo (`gs-planejamento-social-i155.mjs`, servidor e site);
+  - na projeção do Portal da preparação (`central-preparacao-r80.mjs`).
+- Prova: J06, J55, J56, J49, J49b, J60, J60b, J60c, J60d, J60h, J62, J84, J143, J144 e J150: 87/87.
+- A prova de ponta a ponta do processo novo é a própria Zeiss, ao reconfirmar a tentativa guardada depois da publicação. Um cenário de processo novo zerado na bateria pediria um mês próprio criado pela J06; fica registrado como pendência.

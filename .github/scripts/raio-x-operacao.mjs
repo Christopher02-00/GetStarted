@@ -165,13 +165,13 @@ export function raioXOperacao(dados, hoje = new Date().toISOString().slice(0, 10
     }
   }
 
-  // B (CP287) — base editada fora do editor: nenhuma pode se perder no caminho até o final do editor
+  // I (CP287) — base editada fora do editor: nenhuma pode se perder no caminho até o final do editor
   const linkSemQuery = l => String(l || '').trim().replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/\/(view|edit|preview)$/, '');
   for (const b of L('bases_edicao_cp287')) {
     const v = vidPorId.get(b.__id), quando = ts(b.registradoEm);
-    if (!v || v.excluido) { add('amarelo', 'B3 base editada de vídeo apagado', b.__id, `base de ${quando.slice(0, 10)} · o vídeo não existe mais ou foi para a lixeira`, 'Amanda (conferir se o vídeo saiu de propósito)'); continue; }
-    if (['aguardando_edicao', 'correcao'].includes(v.status) && !b.pegouEm) { const e = dias(quando); if (e !== null && e >= 1) add('amarelo', 'B1 base editada que o editor ainda não pegou', b.__id, `${v.editorAtribuido || 'sem editor'} · ${e} dia(s) · “${curto(v.titulo)}”`, (v.editorAtribuido || 'Amanda') + ' (Meus Vídeos → Peguei a base)', quando); }
-    if (v.linkFinalizado && linkSemQuery(v.linkFinalizado) === linkSemQuery(b.link)) add('vermelho', 'B2 vídeo com a base editada no lugar do final', b.__id, `${v.editorAtribuido || '?'} · ${v.status} · “${curto(v.titulo)}”`, 'Amanda (devolver para o editor finalizar)');
+    if (!v || v.excluido) { add('amarelo', 'I3 base editada de vídeo apagado', b.__id, `base de ${quando.slice(0, 10)} · o vídeo não existe mais ou foi para a lixeira`, 'Amanda (conferir se o vídeo saiu de propósito)'); continue; }
+    if (['aguardando_edicao', 'correcao'].includes(v.status) && !b.pegouEm) { const e = dias(quando); if (e !== null && e >= 1) add('amarelo', 'I1 base editada que o editor ainda não pegou', b.__id, `${v.editorAtribuido || 'sem editor'} · ${e} dia(s) · “${curto(v.titulo)}”`, (v.editorAtribuido || 'Amanda') + ' (Meus Vídeos → Peguei a base)', quando); }
+    if (v.linkFinalizado && linkSemQuery(v.linkFinalizado) === linkSemQuery(b.link)) add('vermelho', 'I2 vídeo com a base editada no lugar do final', b.__id, `${v.editorAtribuido || '?'} · ${v.status} · “${curto(v.titulo)}”`, 'Amanda (devolver para o editor finalizar)');
   }
 
   // G — avisos da operação: chegam a quem precisa?

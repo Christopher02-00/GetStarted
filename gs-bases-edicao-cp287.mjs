@@ -49,11 +49,14 @@ async function lerBase(deps, videoId) {
 }
 
 /** Antes do editor enviar o final: o link não pode ser a base; se ele ainda não marcou "peguei", marca agora (o envio prova que pegou). */
+// O envio do final nunca trava por causa da base: sem a regra publicada (permission-denied) não existe base gravada;
+// a marca "peguei" é só um registro (quem não é o editor do vídeo, como a gestão, envia sem marcar).
 export async function conferirEnvio(deps, videoId, linkFinal, pessoa) {
-  const base = await lerBase(deps, videoId);
+  let base;
+  try { base = await lerBase(deps, videoId); } catch (e) { if (e?.code === 'permission-denied') return null; throw e; }
   if (!base) return null;
   if (mesmoLink(base.link, linkFinal)) throw Object.assign(new Error('Esse é o link da base editada, não o vídeo final. Termine a edição (' + textoFalta(base) + ') e cole o link do vídeo final.'), { recusa: true });
-  if (!base.pegouEm) await deps.fs.updateDoc(deps.fs.doc(deps.db, COLECAO, videoId), { pegouPor: pessoa, pegouEmail: deps.emailAtual, pegouEm: deps.fs.serverTimestamp() });
+  if (!base.pegouEm) await deps.fs.updateDoc(deps.fs.doc(deps.db, COLECAO, videoId), { pegouPor: pessoa, pegouEmail: deps.emailAtual, pegouEm: deps.fs.serverTimestamp() }).catch(e => console.warn('base editada: marca de pegou não gravada', e?.code || e));
   return base;
 }
 

@@ -22,9 +22,9 @@ Unidade: U1 de 1 · Tipo: novo · Proposta aprovada pelo Chris (02/12, "Sim pode
   - finalizando;
   - final enviado.
 - **Raio-X:** 3 regras novas.
-  - B1: base que o editor não pegou há 1 dia ou mais (amarelo).
-  - B2: vídeo com a base no lugar do final (vermelho).
-  - B3: base de vídeo apagado (amarelo).
+  - I1: base que o editor não pegou há 1 dia ou mais (amarelo).
+  - I2: vídeo com a base no lugar do final (vermelho).
+  - I3: base de vídeo apagado (amarelo).
 
 ## Árvore
 - Escritores: Chris e Amanda (base), editor do vídeo (pegou).
@@ -45,3 +45,12 @@ Unidade: U1 de 1 · Tipo: novo · Proposta aprovada pelo Chris (02/12, "Sim pode
 - Papéis: Chris ✅, Amanda ✅, João ✅, Helo ✅.
 - Mensagem com saída ✅: o editor finaliza e cola o final.
 - Outros produtores: n.a.
+
+## No ar (02/12/2026)
+- Código: PR #274, merge às 17:00 UTC; `escritorio.html` e `gs-bases-edicao-cp287.mjs` iguais ao main no ar.
+- Rules: a publicação pelo workflow falhou (503 do Firebase) e o GitHub Actions entrou em pane.
+  - Causa: o Firebase estava no ar (regra mínima compila em 0,4 s); o nosso arquivo (~120 KB, até a versão anterior) estoura o tempo de compilação no `:test`.
+  - Saída: com o login do Chris no firebase-tools, ruleset criado direto pela API e release `cloud.firestore` apontada para ele às 18:40 UTC; conteúdo ativo idêntico ao main; leitura de `bases_edicao_cp287` conferida no ar.
+- Incidente: das 17:00 às 18:40 UTC o "Enviar pra aprovação" dos editores travava (a leitura da base era negada). Correção no PR #275: permission-denied = sem base; a marca "peguei" não trava o envio. Prova: J04 com as rules antigas, vermelho no código publicado e 10/10 com a correção.
+- Raio-X: os códigos do CP287 passaram de B1–B3 (já usados) para I1–I3.
+- Pendente: enxugar `firestore.rules` para compilar com folga.

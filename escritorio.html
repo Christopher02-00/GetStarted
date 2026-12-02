@@ -7093,6 +7093,7 @@ window.htmlVideosPorDia = function(lista, compacto, alvoId, mostrarEditor){
     }
     cont.innerHTML = html;
     void uiOperacionalI165.anexarEdicao(cont,[...meus,...correcoes].map(v=>v.id));
+    void moduloBasesCp287().then(m=>m.anexarEditor(cont,depsBasesCp287(),[...meus,...correcoes].map(v=>v.id))).catch(e=>console.error('base editada (Meus Vídeos):',e));
   };
 
   function linkEntregaFinalCp161(valor){
@@ -7109,6 +7110,7 @@ window.htmlVideosPorDia = function(lista, compacto, alvoId, mostrarEditor){
     const vSnapAntes = await getDoc(doc(db,'videos_producao', id));
     const vAntes = vSnapAntes.exists() ? vSnapAntes.data() : {};
     if(usuarioAtual!=='Chris' && vAntes.editorAtribuido!==usuarioAtual){ mostrarToast('Este vídeo não está atribuído a você.', 'erro'); return false; }
+    if(!await conferirBaseAntesDoEnvioCp287(id, novoLink)) return false;
     await updateDoc(doc(db,'videos_producao', id), {
       status: 'aguardando_aprovacao', linkFinalizado: novoLink,
       /* 01/08/2026 — o reenvio após correção não marcava data de entrega.
@@ -7168,12 +7170,26 @@ window.htmlVideosPorDia = function(lista, compacto, alvoId, mostrarEditor){
     renderAprovacaoVideos();
   };
 
+  /* CP287 (02/12, Chris) — Base editada: vídeo com base montada fora do editor; o editor do vídeo finaliza e sobe o final.
+     Módulo carregado só quando a tela precisa; a guarda real são as rules de bases_edicao_cp287. */
+  let modBasesCp287=null;
+  async function moduloBasesCp287(){ return modBasesCp287 || (modBasesCp287 = await import('./gs-bases-edicao-cp287.mjs?v=017a353c8effc4475ee0efecead39acfb2728bfc49e3c38c0ccd0013c8ae79d5')); }
+  function depsBasesCp287(extra={}){
+    return { db, fs:{doc,getDoc,getDocs,setDoc,updateDoc,collection,serverTimestamp}, pessoa:usuarioAtual,
+      emailAtual:String(auth.currentUser?.email||'').trim().toLowerCase(), avisar:(t,tipo)=>mostrarToast(t,tipo), hoje:hojeLocal(), ...extra };
+  }
+  async function conferirBaseAntesDoEnvioCp287(id, link){
+    try{ await (await moduloBasesCp287()).conferirEnvio(depsBasesCp287(), id, link, usuarioAtual); return true; }
+    catch(e){ if(!e?.recusa) console.error('base editada:', e); mostrarToast(e?.recusa?e.message:'Não consegui conferir a base editada deste vídeo. Recarregue e tente de novo.', 'erro'); return false; }
+  }
+
   window.enviarVideoParaAprovacao = async function(id){
     if(!papelPodeEditarVideos(usuarioAtual)){ mostrarToast('Essa ação pertence aos editores de vídeo.', 'erro'); return false; }
     let link;try{link=linkEntregaFinalCp161(document.getElementById('link_'+id).value);}catch(e){mostrarToast(e.message,'erro');return false;}
     const vSnapAntes = await getDoc(doc(db,'videos_producao', id));
     const vAntes = vSnapAntes.exists() ? vSnapAntes.data() : {};
     if(usuarioAtual!=='Chris' && vAntes.editorAtribuido!==usuarioAtual){ mostrarToast('Este vídeo não está atribuído a você.', 'erro'); return false; }
+    if(!await conferirBaseAntesDoEnvioCp287(id, link)) return false;
     await updateDoc(doc(db,'videos_producao', id), {
       status:'aguardando_aprovacao', linkFinalizado: link, enviadoEm: new Date().toISOString(),
       nivelEscalonamento: 0, alertaAtrasoCriado: false
@@ -36842,9 +36858,12 @@ window.setGerenciaSub = function(qual, el){
           <div class="meta" style="margin-top:4px;">Urgente e alta prioridade sobem pro topo da lista da pessoa, mesmo que o prazo seja o mesmo dos outros.</div>
           <button class="btn secondary" style="margin-top:8px;" onclick="salvarPrioridadeVideo('${id}')">🔺 Salvar prioridade</button>
         </div>
+        <div data-base287-modal></div>
         <button class="btn secondary" style="margin-top:12px;" onclick="fecharModal()">Fechar</button>
         ${renderLinhaDoTempo(v.historico)}`;
       document.getElementById('overlayView').classList.add('show');
+      const caixaBaseCp287=modal.querySelector('[data-base287-modal]');
+      if(caixaBaseCp287) void moduloBasesCp287().then(m=>m.montarNoModal(caixaBaseCp287,depsBasesCp287({videoId:id,video:v,gestao:['Chris','Amanda'].includes(usuarioAtual)}))).catch(e=>{console.error('base editada (ficha):',e);caixaBaseCp287.textContent='Não consegui abrir a base editada agora.';});
     }catch(e){ console.error('Falha ao abrir vídeo:', e); mostrarToast('Não consegui abrir agora.', 'erro'); }
   };
 
@@ -40049,6 +40068,10 @@ window.salvarPrazoVideo = async function(id){
        do hub faria os atalhos diretos do cockpit (que abrem 'videos',
        'aprovarVideos' e 'lixeiraVideos' sem passar por aqui) mostrarem uma
        tela dentro de um container escondido — ou seja, clique sem efeito. */
+    if(['Chris','Amanda'].includes(usuarioAtual)){
+      const caixaBases=document.createElement('div'); caixaBases.id='basesEdicaoCp287'; cont.appendChild(caixaBases);
+      void moduloBasesCp287().then(m=>m.montarPainel(caixaBases,depsBasesCp287({abrirVideo:id=>abrirVideoDeAtraso(id)}))).catch(e=>{console.error('base editada (painel):',e);caixaBases.textContent='Não consegui abrir as bases editadas agora.';});
+    }
     const mapa = { videos:'gerenciaVideos', lixeiraVideos:'gerenciaLixeiraVideos' };
     Object.entries(mapa).forEach(([chave, id]) => {
       const el = document.getElementById(id);

@@ -13,7 +13,7 @@ import { postagemDecidivelCp272, situacaoPostagemCp272 } from '../../functions-g
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const COLECOES_RAIO_X = ['usuarios_equipe', 'demandas', 'videos_producao', 'postagens', 'calendarios', 'calendarios_cliente', 'revisoes_ajustes_cp112',
-  'calendarios_ajustes_internos_cp123', 'avisos_do_cliente', 'notificacoes_operacionais_i165', 'notificacoes_dispositivos_i165', 'planejamento_social_i155', 'programacao_solicitacoes_i165'];
+  'calendarios_ajustes_internos_cp123', 'avisos_do_cliente', 'notificacoes_operacionais_i165', 'notificacoes_dispositivos_i165', 'planejamento_social_i155', 'programacao_solicitacoes_i165', 'bases_edicao_cp287'];
 export const EDITORES_RAIO_X = ['Helo', 'João Victor'];
 const GESTAO = ['Chris', 'Amanda'];
 const POST_FINAL = ['cancelada_manual', 'cancelada_video_trafego', 'arquivada_sem_postagem', 'postado', 'finalizado'];
@@ -163,6 +163,15 @@ export function raioXOperacao(dados, hoje = new Date().toISOString().slice(0, 10
         add('amarelo', 'H2 versão nova do documento guardada e não enviada', c.__id + '|' + k, `${c.clienteNome || c.cliente} · ${ext(c.competencia)} · o Chris continua vendo a versão anterior${idade !== null ? ` · há ${idade} dia(s)` : ''}`, 'Amanda (Confirmar e enviar documento, ou descartar a versão nova)', ev);
       }
     }
+  }
+
+  // B (CP287) — base editada fora do editor: nenhuma pode se perder no caminho até o final do editor
+  const linkSemQuery = l => String(l || '').trim().replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/\/(view|edit|preview)$/, '');
+  for (const b of L('bases_edicao_cp287')) {
+    const v = vidPorId.get(b.__id), quando = ts(b.registradoEm);
+    if (!v || v.excluido) { add('amarelo', 'B3 base editada de vídeo apagado', b.__id, `base de ${quando.slice(0, 10)} · o vídeo não existe mais ou foi para a lixeira`, 'Amanda (conferir se o vídeo saiu de propósito)'); continue; }
+    if (['aguardando_edicao', 'correcao'].includes(v.status) && !b.pegouEm) { const e = dias(quando); if (e !== null && e >= 1) add('amarelo', 'B1 base editada que o editor ainda não pegou', b.__id, `${v.editorAtribuido || 'sem editor'} · ${e} dia(s) · “${curto(v.titulo)}”`, (v.editorAtribuido || 'Amanda') + ' (Meus Vídeos → Peguei a base)', quando); }
+    if (v.linkFinalizado && linkSemQuery(v.linkFinalizado) === linkSemQuery(b.link)) add('vermelho', 'B2 vídeo com a base editada no lugar do final', b.__id, `${v.editorAtribuido || '?'} · ${v.status} · “${curto(v.titulo)}”`, 'Amanda (devolver para o editor finalizar)');
   }
 
   // G — avisos da operação: chegam a quem precisa?

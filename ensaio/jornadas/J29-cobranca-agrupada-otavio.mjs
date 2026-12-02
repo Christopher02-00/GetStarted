@@ -12,7 +12,8 @@ const contrato = (nome, valor) => ({ clienteNome: nome, plano: 'Intermediário',
 async function abrir(page, navId, boxId, texto) {
   await abrirMenuSeMovel(page);
   await page.evaluate(n => document.getElementById(n)?.click(), navId);
-  await page.waitForFunction(([b, t]) => (document.getElementById(b)?.innerText || '').includes(t), [boxId, texto], { timeout: 30000 });
+  // 02/12/2026: do dia 1 ao 10 (vencimento semeado no dia 10) a Zeiss fica no bloco fechado "ainda a vencer"; innerText não lê <details> fechado.
+  await page.waitForFunction(([b, t]) => (document.getElementById(b)?.textContent || '').includes(t), [boxId, texto], { timeout: 30000 });
 }
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
@@ -45,7 +46,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
     caso('2 empresas cobertas, sem botão de cobrança', cobertas === 2, `cobertas: ${cobertas}`);
     await foto(page, 'J29-mensalidades');
     await abrir(page, 'navCobranca', 'cobrancaBox', 'Zeiss');
-    const regua = await page.locator('#cobrancaBox').innerText();
+    const regua = await page.locator('#cobrancaBox').textContent(); // lê também o bloco fechado: as empresas cobertas não podem aparecer em nenhum lugar
     caso('Régua cobra só o pagador', /Zeiss/.test(regua) && !/J29 Ótica Hauer|J29 Clínica São José/.test(regua), regua.replace(/\s+/g, ' ').slice(0, 160));
     await foto(page, 'J29-regua');
     const graves = erros.filter(erroGrave);

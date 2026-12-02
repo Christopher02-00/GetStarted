@@ -7,7 +7,7 @@
 //  5. Chris (Gerência → Vídeos) vê o painel: João com o vídeo em "Final enviado"; Helo com o dela em "ainda não pegou";
 //  6. Chris troca a base da Helo → versão 2, a anterior no histórico, "pegou" volta a zero; Helo vê a versão nova;
 //  7. Helo não consegue marcar "peguei" na base do vídeo do João (rules) e ninguém apaga uma base;
-//  8. o Raio-X acusa um vídeo que ficou com o link da base no lugar do final (B2) e não acusa o do João, que seguiu o caminho.
+//  8. o Raio-X acusa um vídeo que ficou com o link da base no lugar do final (I2) e não acusa o do João, que seguiu o caminho.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -128,7 +128,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
       }, COL);
       fim('7b Helo não marca "peguei" na base do vídeo do João (rules)', r === 'permission-denied', r);
     });
-    // 8 — Raio-X: um vídeo antigo com o link da base no lugar do final é acusado (B2); o do João não
+    // 8 — Raio-X: um vídeo antigo com o link da base no lugar do final é acusado (I2); o do João não
     await seed.set('videos_producao', 'j149-errado', { ...base, titulo: 'Stokki — J149 base como final', editorAtribuido: 'Helo', status: 'aguardando_cliente', linkFinalizado: 'https://drive.google.com/file/d/ensaio-j149-errado/view?usp=sharing' });
     await seed.set(COL, 'j149-errado', { videoId: 'j149-errado', schema: 1, link: 'https://drive.google.com/file/d/ensaio-j149-errado/view', falta: ['musica'], faltaOutro: '', versao: 1,
       registradoPor: 'Chris', registradoPorEmail: 'christopherveloso0@gmail.com', registradoEm: new Date().toISOString(), anteriores: [] });
@@ -138,8 +138,8 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
     const app = getApps().find(a => a.name === 'ensaio-j149') || initializeApp({ projectId: PROJETO }, 'ensaio-j149');
     const rx = await import(pathToFileURL(path.join(RAIZ, '.github/scripts/raio-x-operacao.mjs')).href);
     const out = rx.raioXOperacao(await rx.lerDadosRaioX(getFirestore(app)), new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }));
-    const b2 = out.filter(o => o.regra.startsWith('B2')).map(o => o.ref);
-    fim('8 Raio-X acusa a base no lugar do final (B2) e não acusa o vídeo do João', b2.includes('j149-errado') && !b2.includes(VJ), `B2: ${b2.join(', ') || 'nenhum'}`);
+    const b2 = out.filter(o => o.regra.startsWith('I2')).map(o => o.ref);
+    fim('8 Raio-X acusa a base no lugar do final (I2) e não acusa o vídeo do João', b2.includes('j149-errado') && !b2.includes(VJ), `I2: ${b2.join(', ') || 'nenhum'}`);
     fim('sem erro grave nas telas', !graves.length, graves.slice(0, 3).join(' | ') || 'nenhum');
   } catch (e) {
     fim('execução', false, String(e).replace(/\s+/g, ' ').slice(0, 300));

@@ -22,9 +22,9 @@ Unidade: U1 de 1 · Tipo: novo · Proposta aprovada pelo Chris (02/12, "Sim pode
   - finalizando;
   - final enviado.
 - **Raio-X:** 3 regras novas.
-  - B1: base que o editor não pegou há 1 dia ou mais (amarelo).
-  - B2: vídeo com a base no lugar do final (vermelho).
-  - B3: base de vídeo apagado (amarelo).
+  - I1: base que o editor não pegou há 1 dia ou mais (amarelo).
+  - I2: vídeo com a base no lugar do final (vermelho).
+  - I3: base de vídeo apagado (amarelo).
 
 ## Árvore
 - Escritores: Chris e Amanda (base), editor do vídeo (pegou).

@@ -36773,7 +36773,8 @@ window.setGerenciaSub = function(qual, el){
       vidSnap.forEach(d => { const v=d.data();
         if(v.excluido || ['finalizado','arquivado'].includes(v.status)) return;
         if((v.editorAtribuido||v.editor) !== nome) return;
-        if((v.nivelEscalonamento||0) >= 1) itens.push({ txt:'Vídeo: ' + (v.clienteNome||'') + ' — ' + (v.titulo||''), dias:null });
+        if(!videoEstaAtrasado(v)) return; // CP286: a mesma regra do Agora (prazo gravado), não a marca de escalonamento
+        itens.push({ txt:'Vídeo: ' + (v.clienteNome||'') + ' — ' + (v.titulo||''), dias: Math.max(0, Math.round((new Date(hojeLocal()+'T12:00:00') - new Date(v.prazoEntrega+'T12:00:00')) / 86400000)) });
       });
       if(!itens.length){ mostrarToast(nome + ' não tem nada atrasado agora.'); return; }
       itens.sort((a,b)=>(b.dias||0)-(a.dias||0));
@@ -37125,8 +37126,13 @@ window.salvarPrazoVideo = async function(id){
     const atrasadas = demandasOperacionaisAgoraV135.filter(d => d.status === 'pendente' && calcularUrgencia(d) === 'atrasado');
     const porPessoa = {};
     atrasadas.forEach(d => { (porPessoa[d.destinatario||'?'] = porPessoa[d.destinatario||'?']||[]).push(d); });
-    videos.filter(v => (v.nivelEscalonamento||0) >= 1 && !['finalizado','arquivado'].includes(v.status))
-      .forEach(v => { const e = v.editorAtribuido||v.editor||'sem editor'; (porPessoa[e] = porPessoa[e]||[]).push({ titulo:'🎬 '+(v.titulo||''), ehVideo:true }); });
+    /* CP286 (02/12, Amanda): vídeo travado é o vídeo atrasado pela regra única (videoEstaAtrasado, LZ5c: prazo gravado pela Amanda),
+       não a marca nivelEscalonamento, que só nasce quando a automação do navegador passa — os atrasados do João ficavam de fora. */
+    const videosTravadosCp286 = videos.filter(v => videoEstaAtrasado(v));
+    const diasAtrasoVideoCp286 = v => Math.max(0, Math.round((new Date(hojeStr+'T12:00:00') - new Date(v.prazoEntrega+'T12:00:00')) / 86400000));
+    videosTravadosCp286.forEach(v => { const e = v.editorAtribuido||v.editor||'sem editor';
+      if(atrasadas.some(d => d.videoId === v.id && d.destinatario === e)) return; // o aviso "⚠️ Vídeo atrasado" já representa este vídeo
+      (porPessoa[e] = porPessoa[e]||[]).push({ titulo:'🎬 '+(String(v.titulo||'').includes(v.clienteNome||'\u0000')?(v.titulo||''):(v.clienteNome||'')+' — '+(v.titulo||'')), ehVideo:true, prazoData:v.prazoEntrega, diasAtraso:diasAtrasoVideoCp286(v) }); });
 
     // ---- BLOCO 4: risco ----
     const riscos = [];
@@ -37224,6 +37230,7 @@ window.salvarPrazoVideo = async function(id){
             <button class="btn secondary" style="width:auto;padding:6px 13px;font-size:11px;border-color:var(--yellow);margin:4px 0 8px;" onclick="event.stopPropagation();cobrarPessoaWhats('${escJs(nome)}')">📲 Cobrar ${esc(nome)}</button>
             ${porPessoa[nome].map(d => `<div class="item" ${d.id?`style="cursor:pointer;" onclick="abrirDemandaGerencia('${d.id}')"`:''}>
               <div class="top"><div class="nome">${esc(d.titulo||'')}</div>${d.prazoData?'<span class="selo atrasado">'+formatarDataBR(d.prazoData)+'</span>':''}</div>
+              ${d.ehVideo?'<div class="meta" data-video-travado-cp286>Vídeo atrasado há '+d.diasAtraso+' dia(s) — prazo de edição '+formatarDataBR(d.prazoData)+'</div>':''}
             </div>`).join('')}
           </div>
         </div>`).join('') : (travadosDisponiveisAgoraV135?'<div class="empty" style="color:var(--green);font-weight:700;">Ninguém com atraso. 🎉</div>':'')}
@@ -37233,7 +37240,7 @@ window.salvarPrazoVideo = async function(id){
     if(travadosDisponiveisAgoraV135){
       try{
         const pp = {}; Object.keys(porPessoa).forEach(n => pp[n] = porPessoa[n]);
-        html += await htmlResumoDoDia(atrasadas.length, pp, videos.filter(v=>(v.nivelEscalonamento||0)>=1 && !['finalizado','arquivado'].includes(v.status)).length);
+        html += await htmlResumoDoDia(atrasadas.length, pp, videosTravadosCp286.length);
       }catch(e){ console.error('Falha no resumo do dia dentro do Agora:', e); }
     }
 

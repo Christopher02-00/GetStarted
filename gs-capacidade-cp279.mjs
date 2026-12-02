@@ -17,19 +17,19 @@ export const GRUPOS = { todos: 'Todos', gestao: 'Gestão', prod: 'Produção e p
 export const ITENS = Object.freeze({
   acerto: {
     todos: [['ac_semana', 'Semana em dia', 15], ['ac_alem', 'Foi além da função', 10]],
-    gestao: [['ac_cal_prazo', 'Calendários liberados no prazo', 5], ['ac_dist_dia', 'Vídeos distribuídos no mesmo dia', 5], ['ac_rev_limpa', 'Revisão sem retrabalho', 5], ['ac_gestao_dest', 'Destaque de gestão', 10], ['ac_gestao_sozinha', 'Resolveu o problema sozinha, sem o Chris operando junto', 10]],
+    gestao: [['ac_cal_prazo', 'Calendários liberados no prazo', 5], ['ac_dist_dia', 'Vídeos distribuídos no mesmo dia', 5], ['ac_rev_limpa', 'Revisão sem retrabalho', 5], ['ac_gestao_dest', 'Destaque de gestão', 10], ['ac_gestao_sozinha', 'Resolveu o problema sozinha, sem o Chris operando junto', 10], ['ac_gestao_elogio', 'Cliente elogiou o trabalho ou o atendimento', 10], ['ac_gestao_equipe_org', 'Equipe organizada: tudo distribuído e cobrado no dia', 5], ['ac_gestao_destravou', 'Destravou alguém da equipe que estava parado', 5], ['ac_gestao_retorno', 'Deu retorno claro à equipe e acompanhou até resolver', 5], ['ac_gestao_antecipou', 'Antecipou um problema antes de virar atraso', 5]],
     prod: [['ac_post_hora', 'Postagens do dia publicadas no horário', 5], ['ac_grav_ok', 'Gravação agendada e confirmada sem furo', 5], ['ac_cal_conf', 'Calendário conferido sem erro', 5], ['ac_cli_resolveu', 'Resolveu um problema de cliente sozinha', 10], ['ac_avisos_cal', 'Organizou com a equipe e os clientes os avisos do calendário', 5]],
-    editq: [['ac_ed_qualidade', 'Qualidade da entrega: corte, ritmo, cor, áudio e legendas no padrão do cliente', 5], ['ac_ed_conferido', 'Conferiu tudo antes de enviar: texto, nomes, logo e formato', 5], ['ac_ed_seq_boa', 'Sequência de vídeos aprovados bons', 10]],
+    editq: [['ac_ed_qualidade', 'Qualidade da entrega: corte, ritmo, cor, áudio e legendas no padrão do cliente', 5], ['ac_ed_conferido', 'Conferiu tudo antes de enviar: texto, nomes, logo e formato', 5], ['ac_ed_seq_boa', 'Sequência de vídeos aprovados bons', 10], ['ac_ed_criatividade', 'Criatividade: música e textos interativos que fazem a virada do vídeo', 10], ['ac_ed_cor', 'Colorimetria caprichada: cor bonita e no padrão do cliente', 5]],
     filmq: [['ac_fi_qualidade', 'Qualidade da captação: enquadramento, foco, luz e áudio limpos', 5], ['ac_fi_apoio', 'Takes de apoio suficientes para a edição', 5], ['ac_fi_seq_boa', 'Sequência de vídeos aprovados bons', 10], ['ac_fi_resultado', 'Vídeo com ótimo resultado: alcance ou engajamento acima da média do cliente', 10]],
-    edit: [['ac_ed_prazo', 'Vídeo entregue no prazo', 5], ['ac_ed_responde', 'Respondeu a equipe rápido', 5], ['ac_ed_primeira', 'Aprovado de primeira pelo cliente', 5], ['ac_ed_corr_dia', 'Correção entregue no mesmo dia', 5], ['ac_ed_dest', 'Edição destaque', 10]],
+    edit: [['ac_ed_dificil', 'Material difícil: editou bem um vídeo que chegou complicado', 10], ['ac_ed_prazo', 'Vídeo entregue no prazo', 5], ['ac_ed_responde', 'Respondeu a equipe rápido', 5], ['ac_ed_primeira', 'Aprovado de primeira pelo cliente', 5], ['ac_ed_corr_dia', 'Correção entregue no mesmo dia', 5], ['ac_ed_dest', 'Edição destaque', 10]],
     film: [['ac_fi_completa', 'Gravação completa: todos os vídeos do roteiro', 5], ['ac_fi_mat_dia', 'Materiais enviados no mesmo dia', 5], ['ac_fi_hora', 'Chegou no horário e preparado', 5], ['ac_fi_dest', 'Take destaque', 10]],
     arte: [['ac_ar_prazo', 'Arte entregue no prazo', 5], ['ac_ar_primeira', 'Aprovada de primeira', 5], ['ac_ar_dest', 'Arte destaque', 10]],
   },
   erro: {
     todos: [['er_falta', 'Faltou sem avisar', 20], ['er_sem_resposta', 'Não respondeu a equipe no dia', 5]],
-    gestao: [['er_cal_erro', 'Calendário liberado com erro', 10], ['er_prazo_cli', 'Prazo de cliente perdido', 10], ['er_cli_sem_resp', 'Cliente sem resposta no dia', 5]],
+    gestao: [['er_cal_erro', 'Calendário liberado com erro', 10], ['er_prazo_cli', 'Prazo de cliente perdido', 10], ['er_cli_sem_resp', 'Cliente sem resposta no dia', 5], ['er_gestao_chris', 'Precisou do Chris para resolver algo da função dela', 5], ['er_gestao_sem_direcao', 'Equipe sem direção: tarefa parada sem dono ou sem prazo', 10], ['er_gestao_problema', 'Problema conhecido sem resolver nem avisar', 10]],
     prod: [['er_reuniao_data', 'Reunião ou data com cliente mal marcada ou esquecida', 10], ['er_avisos_cal', 'Aviso do calendário sem organizar com a equipe e o cliente', 10], ['er_post_atraso', 'Postagem atrasada ou esquecida', 10], ['er_grav_sem_conf', 'Gravação sem confirmar ou cliente não avisado', 10], ['er_post_errada', 'Postagem com erro: legenda, vídeo ou cliente trocado', 20]],
-    editq: [['er_ed_qualidade', 'Qualidade abaixo do padrão: corte, cor, áudio ou legenda', 10], ['er_ed_formato', 'Formato ou exportação errada: tamanho, resolução ou corte de tela', 5], ['er_ed_seq_ruim', 'Sequência de vídeos ruins, com várias correções do cliente ou do Chris', 20]],
+    editq: [['er_ed_cor', 'Colorimetria fraca: cor lavada, pele estranha ou sem padrão', 10], ['er_ed_qualidade', 'Qualidade abaixo do padrão: corte, cor, áudio ou legenda', 10], ['er_ed_formato', 'Formato ou exportação errada: tamanho, resolução ou corte de tela', 5], ['er_ed_seq_ruim', 'Sequência de vídeos ruins, com várias correções do cliente ou do Chris', 20]],
     filmq: [['er_fi_qualidade', 'Captação abaixo do padrão: tremido, enquadramento ou luz ruins', 10], ['er_fi_sem_apoio', 'Faltaram takes de apoio para a edição', 5], ['er_fi_seq_ruim', 'Sequência de vídeos ruins, com várias correções do cliente ou do Chris', 20]],
     edit: [['er_ed_atraso', 'Entrega atrasada', 5], ['er_ed_texto', 'Erro de texto, nome ou logo no vídeo', 10], ['er_ed_repetida', 'Mesma correção pedida de novo', 10], ['er_ed_grave', 'Vídeo foi ao cliente com erro grave', 20]],
     film: [['er_fi_atraso', 'Atraso na gravação', 5], ['er_fi_faltou_video', 'Vídeo do roteiro não gravado', 10], ['er_fi_tecnico', 'Áudio, foco ou luz inutilizável', 10], ['er_fi_material', 'Material não enviado ou perdido', 20]],
@@ -177,7 +177,8 @@ const CSS = `
 const C = 2 * Math.PI * 70;
 const cor = s => s >= 70 ? '#4caf72' : s >= 35 ? '#FBBC19' : '#e07a7a';
 const boca = (s, triste) => triste ? 'M11 28 Q25 16 39 28' : s >= 35 ? 'M9 20 Q25 32 41 20' : 'M11 24 L39 24';
-const valorTexto = l => l.tipo === 'acerto' ? '+' + l.pontos + '%' : l.tipo === 'erro' ? '−R$ ' + l.pontos * REAIS_POR_PONTO : 'nota';
+// CP284 (01/12, Chris): todo valor em % e R$.
+const valorTexto = l => l.tipo === 'acerto' ? `+${l.pontos}% (+R$ ${l.pontos * REAIS_POR_PONTO})` : l.tipo === 'erro' ? `−${l.pontos}% (−R$ ${l.pontos * REAIS_POR_PONTO})` : 'nota';
 function anel(saldo, teto, tam = 160, com = true) {
   return `<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="70" fill="none" stroke="#3A3A3D" stroke-width="14"/>
   <circle cx="80" cy="80" r="70" fill="none" stroke="#e07a7a" stroke-opacity=".35" stroke-width="14" transform="rotate(-90 80 80)" stroke-dasharray="0 ${C * teto / 100} ${C * (1 - teto / 100)} 0"/>
@@ -260,18 +261,19 @@ export function montarCapacidadeCp279(raiz, deps) {
   }
   const doPessoa = p => s.lanc.filter(l => l.pessoa === p);
   function topo() {
-    return `<div class="cap-top"><div><h1>📈 Gráfico de <span class="y">Capacidade</span></h1><div class="cap-sub">Bônus de R$ ${BONUS} por mês. Acertos sobem, erros descem e o erro é definitivo.</div></div>
+    return `<div class="cap-top"><div><h1>📈 Gráfico de <span class="y">Capacidade</span></h1><div class="cap-sub">Cada 1% = R$ ${REAIS_POR_PONTO}. Acertos somam até 100% (R$ ${BONUS}). Erro desconta e não volta.</div></div>
       <div class="cap-ciclo"><button type="button" data-cap="ciclo-ant" aria-label="Ciclo anterior" ${s.ciclo <= primeiro ? 'disabled' : ''}>‹</button><span data-cap-ciclo>${esc(textoCiclo(s.ciclo))}</span>
       <button type="button" data-cap="ciclo-prox" aria-label="Próximo ciclo" ${s.ciclo >= ultimo() ? 'disabled' : ''}>›</button></div></div>
       ${cicloHoje() < s.ciclo ? `<div class="cap-treino">O primeiro ciclo começa em ${br(intervaloDo(s.ciclo).inicio)}/${intervaloDo(s.ciclo).inicio.slice(0, 4)}. Os lançamentos abrem nesse dia.</div>` : ehTreino(s.ciclo) ? `<div class="cap-treino">Treino: o que for lançado até 14/12 aparece aqui, mas não vale bônus. O primeiro ciclo de verdade começa em 15/12/2026 e é pago em 15/01/2027.</div>` : ''}`;
   }
   function cartoes() {
-    const lista = EQUIPE.filter(p => p.email !== email);
+    // CP284: quem é da gestão e também tem gráfico (Amanda) vê o próprio cartão primeiro, só para ler.
+    const lista = [...EQUIPE.filter(p => p.email === email), ...EQUIPE.filter(p => p.email !== email)];
     const contas = lista.map(p => ({ p, c: calcular(doPessoa(p.pessoa)) }));
     const total = contas.reduce((a, x) => a + x.c.reais, 0);
-    return `<div class="cap-total"><span>${ehTreino(s.ciclo) ? 'Total do treino (não é pago)' : 'Total a pagar neste ciclo, até agora'}</span><b class="num" data-cap-total>R$ ${total}</b></div>
+    return `<div class="cap-total"><span>${ehTreino(s.ciclo) ? 'Total do treino (não é pago)' : 'Total de bônus da equipe neste ciclo (até agora)'}</span><b class="num" data-cap-total>R$ ${total}</b></div>
       <div class="cap-cards">${contas.map(({ p, c }) => `<button type="button" class="cap-card" data-cap="abrir" data-pessoa="${esc(p.pessoa)}">
-        <span class="cap-mini">${anel(c.saldo, c.teto, 62, false)}</span><span><b>${esc(p.pessoa)}</b><span class="cap-sub">${esc(p.funcao)}</span><br><span class="num">R$ ${c.reais}${c.erros ? ` · <span style="color:var(--red,#e07a7a)">−R$ ${c.perdidos}</span>` : ''}</span></span></button>`).join('')}</div>`;
+        <span class="cap-mini">${anel(c.saldo, c.teto, 62, false)}</span><span><b>${p.email === email ? 'Meu gráfico' : esc(p.pessoa)}</b><span class="cap-sub">${p.email === email ? esc(p.pessoa) + ' · ' : ''}${esc(p.funcao)}</span><br><span class="num">R$ ${c.reais}${c.erros ? ` · <span style="color:var(--red,#e07a7a)">−R$ ${c.perdidos}</span>` : ''}</span></span></button>`).join('')}</div>`;
   }
   function detalhe(pessoa) {
     const c = calcular(doPessoa(pessoa)), ant = s.ultimo[pessoa] ?? c.saldo, falta = c.teto - c.saldo;
@@ -285,10 +287,10 @@ export function montarCapacidadeCp279(raiz, deps) {
       <div class="cap-score"><div class="cap-ring" data-cap-anel>${anel(ant, c.teto)}<div class="cap-c">
         <svg class="cap-face" viewBox="0 0 50 32" aria-hidden="true"><circle cx="14" cy="8" r="4" fill="#F0F1ED"/><circle cx="36" cy="8" r="4" fill="#F0F1ED"/><path data-cap-boca d="${boca(c.saldo, s.efeito === 'erro')}" stroke="#F0F1ED" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
         <div class="cap-pct" data-cap-pct>${c.saldo}%</div></div></div>
-        <div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="cap-sub">Bônus garantido até agora</span><span class="cap-big" data-cap-reais>R$ ${c.reais}</span>
-        <span class="cap-sub">${falta > 0 ? `Faltam ${falta}% para chegar a ${c.teto}%` : c.teto > 0 ? 'Chegou no máximo do mês 🎉' : ''}</span>
-        <span class="cap-teto ${c.erros ? '' : 'ok'}" data-cap-teto>${c.erros ? `Teto do mês: ${c.teto}% (R$ ${c.teto * REAIS_POR_PONTO}) · erros −R$ ${c.perdidos}` : `Pode chegar a 100% (R$ ${BONUS})`}</span>
-        <span class="cap-sub">Semanas em dia: ${c.semanas} de ${MAX_SEMANAS}</span></div></div>
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="cap-sub">${p && p.email === email ? 'Seu bônus até agora' : `Bônus de ${esc(pessoa)} até agora`} (${c.saldo}%)</span><span class="cap-big" data-cap-reais>R$ ${c.reais}</span>
+        <span class="cap-sub">${falta > 0 ? `Faltam R$ ${falta * REAIS_POR_PONTO} para o máximo do mês` : c.teto > 0 ? 'Chegou no máximo do mês 🎉' : ''}</span>
+        <span class="cap-teto ${c.erros ? '' : 'ok'}" data-cap-teto>${c.erros ? `Máximo possível agora: R$ ${c.teto * REAIS_POR_PONTO} (perdeu R$ ${c.perdidos} em erros)` : `Máximo possível: R$ ${BONUS}`}</span>
+        <span class="cap-sub">Semanas em dia: ${c.semanas} de ${MAX_SEMANAS} (cada uma vale +15% = R$ 45)</span></div></div>
       ${grafico(s.ciclo, c.linha)}
       <div class="cap-sub" style="font-weight:700">Lançamentos</div>
       <div class="cap-feed">${feed || '<p class="cap-sub">Nenhum lançamento neste ciclo ainda. O gráfico começa em 0%.</p>'}</div>
@@ -302,16 +304,16 @@ export function montarCapacidadeCp279(raiz, deps) {
     if (t === 'anotacao') corpo = `<label class="cap-sub" for="cap279nota">Anotação sobre ${esc(pessoa)} (fora da função). Vale 0 ponto.</label><textarea id="cap279nota" maxlength="600" placeholder="Ex.: ficou até mais tarde para fechar a postagem da Stokki."></textarea>`;
     else corpo = `<div class="cap-itens">${itensPara(pessoa, t).map(it => {
       const semanaCheia = it.id === 'ac_semana' && c.semanas >= MAX_SEMANAS;
-      return `<button type="button" class="cap-item ${t}" data-cap="item" data-item="${it.id}" aria-pressed="${s.escolha?.id === it.id}" ${semanaCheia ? 'disabled title="Já tem 4 semanas em dia neste ciclo"' : ''}><span>${esc(it.texto)}<small>${esc(GRUPOS[it.grupo])}${semanaCheia ? ' · já tem 4 neste ciclo' : ''}</small></span><span class="p">${t === 'acerto' ? '+' + it.pontos + '%' : '−R$ ' + it.pontos * REAIS_POR_PONTO}</span></button>`;
+      return `<button type="button" class="cap-item ${t}" data-cap="item" data-item="${it.id}" aria-pressed="${s.escolha?.id === it.id}" ${semanaCheia ? 'disabled title="Já tem 4 semanas em dia neste ciclo"' : ''}><span>${esc(it.texto)}<small>${esc(GRUPOS[it.grupo])}${semanaCheia ? ' · já tem 4 neste ciclo' : ''}</small></span><span class="p">${valorTexto({ tipo: t, pontos: it.pontos })}</span></button>`;
     }).join('')}</div>`;
     let conf = '';
     const e = s.escolha;
     if (s.pend) conf = `<div class="cap-toast"><span data-cap-contagem>Gravando em ${s.pend.seg}s…</span><button type="button" class="cap-btn ghost" data-cap="cancelar"><span>Cancelar</span></button></div>`;
     else if (t === 'anotacao') conf = `<button type="button" class="cap-btn" data-cap="gravar"><span>Salvar anotação</span></button>`;
-    else if (e && t === 'acerto') conf = `<div class="cap-conf acerto"><b>${esc(pessoa)} ganha +${e.pontos}% (R$ ${e.pontos * REAIS_POR_PONTO})</b><span class="cap-sub">${esc(e.texto)}</span>
+    else if (e && t === 'acerto') conf = `<div class="cap-conf acerto"><b>${esc(pessoa)} ganha ${valorTexto({ tipo: 'acerto', pontos: e.pontos })}</b><span class="cap-sub">${esc(e.texto)}</span>
       <label class="cap-sub" for="cap279motivo">Comentário (opcional)</label><textarea id="cap279motivo" maxlength="600"></textarea>
       <button type="button" class="cap-btn acerto" data-cap="gravar"><span>Lançar acerto</span></button></div>`;
-    else if (e && t === 'erro') conf = `<div class="cap-conf erro"><b data-cap-resumo-erro>${esc(pessoa)} perde R$ ${(s.valorErro || e.pontos) * REAIS_POR_PONTO}. Definitivo: depois de gravado, não tem volta.</b><span class="cap-sub">${esc(e.texto)}</span>
+    else if (e && t === 'erro') conf = `<div class="cap-conf erro"><b data-cap-resumo-erro>${esc(pessoa)} perde ${valorTexto({ tipo: 'erro', pontos: s.valorErro || e.pontos })}. Definitivo: depois de gravado, não tem volta.</b><span class="cap-sub">${esc(e.texto)}</span>
       ${chris ? `<label class="cap-sub" for="cap279valor">Valor do desconto</label><select id="cap279valor">${[...new Set([e.pontos, ...VALORES_ERRO_CHRIS])].sort((a, b) => a - b).map(v => `<option value="${v}" ${v === (s.valorErro || e.pontos) ? 'selected' : ''}>R$ ${v * REAIS_POR_PONTO}${v === e.pontos ? ' (tabela)' : ''}</option>`).join('')}</select>` : ''}
       <label class="cap-sub" for="cap279motivo">Motivo que ${esc(pessoa)} vai ler (obrigatório)</label><textarea id="cap279motivo" maxlength="600" placeholder="Ex.: vídeo 2 da Vitalle saiu com o telefone errado."></textarea>
       <button type="button" class="cap-btn erro" data-cap="segurar"><span class="fill"></span><span>Segure para lançar o erro</span></button></div>`;
@@ -403,7 +405,7 @@ export function montarCapacidadeCp279(raiz, deps) {
     else if (a === 'cancelar') { if (s.pend) { clearInterval(s.pend.iv); s.pend = null; s.msg = 'Cancelado. Nada foi gravado.'; desenhar(); } }
   });
   raiz.addEventListener('change', ev => {
-    if (ev.target.id === 'cap279valor') { s.valorErro = Number(ev.target.value) || 0; const r = $('[data-cap-resumo-erro]'); if (r) r.textContent = `${s.aberta} perde R$ ${s.valorErro * REAIS_POR_PONTO}. Definitivo: depois de gravado, não tem volta.`; }
+    if (ev.target.id === 'cap279valor') { s.valorErro = Number(ev.target.value) || 0; const r = $('[data-cap-resumo-erro]'); if (r) r.textContent = `${s.aberta} perde ${valorTexto({ tipo: 'erro', pontos: s.valorErro })}. Definitivo: depois de gravado, não tem volta.`; }
   });
   carregar();
   return { recarregar: carregar, destruir() { vivo = false; if (s.pend) clearInterval(s.pend.iv); raiz.replaceChildren(); }, get estado() { return { ...s }; } };

@@ -63,7 +63,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
     const a1 = l1.find(x => x.tipo === 'acerto' && x.pessoa === 'Cecília');
     await page.waitForFunction(() => /R\$ 15/.test(document.querySelector('[data-cap-reais]')?.textContent || '') && /5%/.test(document.querySelector('[data-cap-pct]')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
     const tela1 = await page.locator('[data-cap-pct]').textContent().catch(() => '');
-    fim('1 Amanda vê a equipe e lança um acerto para a Cecília', a1 && a1.pontos === 5 && a1.ciclo === ciclo && a1.lancadoPor === 'Amanda' && !cartoes.includes('Amanda') && cartoes.includes('Cecília') && /5%/.test(tela1),
+    fim('1 Amanda vê a equipe (o próprio cartão primeiro, CP284) e lança um acerto para a Cecília', a1 && a1.pontos === 5 && a1.ciclo === ciclo && a1.lancadoPor === 'Amanda' && cartoes[0] === 'Amanda' && cartoes.includes('Cecília') && /5%/.test(tela1),
       `cartões: ${cartoes.join(', ')} · gravado: ${a1 ? a1.itemTexto + ' +' + a1.pontos + ' ciclo ' + a1.ciclo : 'nada'} · tela ${tela1}`);
     // 2. Cancelar não grava
     await page.locator('[data-cap="item"][data-item="ac_cal_conf"]').click();
@@ -225,6 +225,33 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
       && (emTreino ? /treino/.test(c11a.txt) && c11p.txt.startsWith(rot(PRIMEIRO)) : !/treino/.test(c11a.txt + c11c.txt));
     fim('11 CP282/CP283: treino aberto para lançar até 14/12; nada antes dele; depois de 15/12 só dezembro em diante', ok11,
       `hoje ${ciclo} · abre "${c11a.txt}" (‹ ${c11a.ant ? 'desligada' : 'ligada'}) · painel de lançar ${painel11 ? 'presente' : 'AUSENTE'} · depois do ‹ "${c11b.txt}"${emTreino ? ` · › "${c11p.txt}"` : ''} · Cecília no link "${c11c.txt}"`);
-  } catch (e) { await foto(aba.page, 'J146-falha').catch(() => {}); fim('Gráfico de Capacidade', false, String(e).replace(/\s+/g, ' ').slice(0, 300)); }
+    // 12. CP284 (01/12, Chris): valores claros em % e R$; a Amanda vê o próprio gráfico; itens novos da Amanda (gestão de equipe) e dos editores.
+    await trocar();
+    await abrirCapacidade('Amanda');
+    const p12 = aba.page;
+    const topo12 = await p12.locator('#capacidadeBoxCp279').textContent();
+    const ehTreino12 = ciclo < '2027-01';
+    const meu = await p12.locator('[data-cap="abrir"][data-pessoa="Amanda"]').first().textContent().catch(() => '');
+    await p12.locator('[data-cap="abrir"][data-pessoa="Amanda"]').click().catch(() => {});
+    await p12.waitForTimeout(800);
+    const v12 = await p12.evaluate(() => ({ txt: document.getElementById('capacidadeBoxCp279').textContent, painel: !!document.querySelector('[data-cap-lancar]') }));
+    await foto(p12, 'J146-amanda-meu-grafico');
+    await trocar();
+    await abrirCapacidade('Chris');
+    const p12c = aba.page;
+    const itensChris = async pessoa => { await p12c.locator(`[data-cap="abrir"][data-pessoa="${pessoa}"]`).click(); const r = [];
+      for (const t of ['acerto', 'erro']) { await p12c.locator(`[data-cap="tipo"][data-tipo="${t}"]`).click();
+        r.push(...await p12c.$$eval('[data-cap="item"]', bs => bs.map(b => b.dataset.item + '|' + b.textContent.replace(/\s+/g, ' ')))); }
+      await p12c.locator('[data-cap="voltar"]').click(); return r; };
+    const am = await itensChris('Amanda'), he = await itensChris('Helo');
+    const idsA = am.map(x => x.split('|')[0]), idsH = he.map(x => x.split('|')[0]);
+    const temA = ['ac_gestao_elogio', 'ac_gestao_equipe_org', 'ac_gestao_destravou', 'ac_gestao_retorno', 'ac_gestao_antecipou', 'ac_gestao_sozinha', 'er_gestao_chris', 'er_gestao_sem_direcao', 'er_gestao_problema'].every(k => idsA.includes(k));
+    const semCal = !am.some(x => /aprovado pelo cliente sem/i.test(x));
+    const temH = ['ac_ed_dificil', 'ac_ed_criatividade', 'ac_ed_cor', 'er_ed_cor'].every(k => idsH.includes(k)) && !idsH.includes('er_ed_criatividade');
+    const formato = am.some(x => /\+5% \(\+R\$ 15\)/.test(x)) && am.some(x => /−5% \(−R\$ 15\)/.test(x));
+    const textos = /Cada 1% = R\$ 3/.test(topo12) && /Meu gráfico/.test(meu) && /Seu bônus até agora/.test(v12.txt) && /Máximo possível agora: R\$ 150 \(perdeu R\$ 150 em erros\)/.test(v12.txt) && /cada uma vale \+15% = R\$ 45/.test(v12.txt) && (ehTreino12 ? /Total do treino \(não é pago\)/ : /Total de bônus da equipe neste ciclo/).test(topo12);
+    fim('12 CP284: textos em % e R$; Amanda vê "Meu gráfico" sem painel; itens novos da Amanda e dos editores; sem "calendário aprovado"', textos && !v12.painel && temA && semCal && temH && formato,
+      `textos ${textos} · cartão "${meu.replace(/\s+/g, ' ').slice(0, 40)}" · painel ${v12.painel ? 'PRESENTE' : 'ausente'} · Amanda itens ${temA} (sem calendário ${semCal}) · Helo itens ${temH} · formato % e R$ ${formato}`);
+  } catch (e) { await foto(aba.page, 'J146-falha').catch(() => {}); fim('Gráfico de Capacidade', false, (String(e) + (e?.cause ? ' · causa: ' + String(e.cause) : '') + ' · ' + String(e?.stack || '').split('\n').slice(1, 3).join(' ')).replace(/\s+/g, ' ').slice(0, 420)); }
   finally { await aba.fechar(); }
 }

@@ -45,3 +45,6 @@ Resultados: contraprova no código antigo 4/10 vermelho; com a correção, J133 
 - papéis: Chris ✅, Amanda ✅;
 - mensagem com saída ✅ (o botão Cobrar existe);
 - outros produtores n.a.
+
+## No ar (02/12)
+PR #272, merge d9ac9c2. A faixa do João no Travado agora (perfil do Chris) mostra os 4 vídeos atrasados, com dias de atraso. Antes mostrava 1.

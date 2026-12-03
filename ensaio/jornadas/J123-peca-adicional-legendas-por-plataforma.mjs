@@ -5,13 +5,13 @@
 //  2. a Amanda aprova e libera: a peça entra no calendário e na versão liberada com as quatro legendas por plataforma;
 //  3. o Portal (calendário do cliente Stokki) mostra as legendas por plataforma da peça nova;
 //  4. contraprova Mochi (só legenda principal): a peça adicional nasce com os campos de sempre, sem legendas por plataforma;
-//  5. Zeiss (empresas): a peça adicional continua fora, e o quadro diz o motivo.
+//  5. Zeiss (empresas): desde a CP289 (02/12, Chris) a peça adicional também vale para ela, sem o aviso antigo; corrigir continua disponível.
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { entrarComo, foto } from '../lib/navegador.mjs';
 export const id = 'J123';
-export const nome = 'Peça adicional da Stokki nasce com as legendas por plataforma (Mochi igual; Zeiss segue fora com o motivo)';
+export const nome = 'Peça adicional da Stokki nasce com as legendas por plataforma (Mochi igual; Zeiss também, com empresa — CP289)';
 const MES = '2027-03', EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const PECA = { name: 'Stokki — Peça nova J123', desc: 'Roteiro da peça nova J123.', legenda: 'Legenda principal da peça J123.', obs: 'Cortes rápidos.',
   legendaInstagram: 'Instagram J123: o pedido certo na hora certa.', legendaTiktok: 'TikTok J123: viralizar é sorte, entregar é sistema.',
@@ -128,7 +128,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   } catch (e) { fim('4 contraprova Mochi', false, String(e).replace(/\s+/g, ' ').slice(0, 300)); }
   try {
     const d = await chamar('Chris', 'zeiss', 'central_editor_ler');
-    fim('5 Zeiss: a peça adicional segue fora e o quadro diz o motivo', d.internosCp123?.adicionar !== true && /empresa/.test(d.internosCp123?.motivoAdicionarCp267 || '') && (d.internosCp123?.aptos || []).some(a => a.itemId === 'calitem_j123_z'),
+    fim('5 Zeiss: a peça adicional também vale (CP289), sem o aviso antigo; corrigir continua disponível', d.internosCp123?.adicionar === true && !d.internosCp123?.motivoAdicionarCp267 && (d.internosCp123?.aptos || []).some(a => a.itemId === 'calitem_j123_z'),
       `adicionar ${d.internosCp123?.adicionar === true ? 'SIM' : 'não'} · motivo: ${d.internosCp123?.motivoAdicionarCp267 || '(nenhum)'} · corrigir o conteúdo: ${(d.internosCp123?.aptos || []).some(a => a.itemId === 'calitem_j123_z') ? 'disponível' : 'NÃO'}`);
   } catch (e) { fim('5 Zeiss', false, String(e).replace(/\s+/g, ' ').slice(0, 300)); }
 }

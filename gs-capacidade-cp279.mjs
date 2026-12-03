@@ -26,7 +26,7 @@ export const ITENS = Object.freeze({
     arte: [['ac_ar_prazo', 'Arte entregue no prazo', 5], ['ac_ar_primeira', 'Aprovada de primeira', 5], ['ac_ar_dest', 'Arte destaque', 10]],
   },
   erro: {
-    todos: [['er_falta', 'Faltou sem avisar', 20], ['er_sem_resposta', 'Não respondeu a equipe no dia', 5]],
+    todos: [['er_falta', 'Faltou sem avisar', 20], ['er_sem_resposta', 'Não respondeu a equipe no dia', 5], ['er_checklist', 'Não entregou o checklist do dia', 5]], // CP293 (03/12, Amanda + Chris)
     gestao: [['er_cal_erro', 'Calendário liberado com erro', 10], ['er_prazo_cli', 'Prazo de cliente perdido', 10], ['er_cli_sem_resp', 'Cliente sem resposta no dia', 5], ['er_gestao_chris', 'Precisou do Chris para resolver algo da função dela', 5], ['er_gestao_sem_direcao', 'Equipe sem direção: tarefa parada sem dono ou sem prazo', 10], ['er_gestao_problema', 'Problema conhecido sem resolver nem avisar', 10]],
     prod: [['er_reuniao_data', 'Reunião ou data com cliente mal marcada ou esquecida', 10], ['er_avisos_cal', 'Aviso do calendário sem organizar com a equipe e o cliente', 10], ['er_post_atraso', 'Postagem atrasada ou esquecida', 10], ['er_grav_sem_conf', 'Gravação sem confirmar ou cliente não avisado', 10], ['er_post_errada', 'Postagem com erro: legenda, vídeo ou cliente trocado', 20]],
     editq: [['er_ed_cor', 'Colorimetria fraca: cor lavada, pele estranha ou sem padrão', 10], ['er_ed_qualidade', 'Qualidade abaixo do padrão: corte, cor, áudio ou legenda', 10], ['er_ed_formato', 'Formato ou exportação errada: tamanho, resolução ou corte de tela', 5], ['er_ed_seq_ruim', 'Sequência de vídeos ruins, com várias correções do cliente ou do Chris', 20]],

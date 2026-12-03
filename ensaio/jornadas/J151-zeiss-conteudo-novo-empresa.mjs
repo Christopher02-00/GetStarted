@@ -1,6 +1,6 @@
 // J151 — CP289 (02/12/2026, Chris: "do jeito mais completo … nunca mais volte essa trava"). A ZEISS (4 empresas do Otávio) não aceitava
 // conteúdo novo em mês liberado ("A peça adicional ainda não separa o conteúdo por empresa"), então um mês zerado (CP288) não tinha como
-// ser remontado. Agora o conteúdo novo da ZEISS nasce com o campo "Empresa" (vazio = Geral). Cenário próprio: ZEISS, out/2027.
+// ser remontado. Agora o conteúdo novo da ZEISS nasce com o campo "Empresa" (vazio = Geral). Cenário próprio: ZEISS, fev/2028 (meses só desta jornada: a J121/J124 usam a Hitech em 2027-10/11).
 //  1. Chris: o servidor oferece "conteúdo novo" para a ZEISS e o rascunho nasce com a empresa (Geral).
 //  2. Empresa inválida é recusada; empresa válida salva.
 //  3. Amanda aprova e libera: o conteúdo da Ótica Hauer entra com `empresaOtavio`, o "Geral" entra sem empresa; ambos no retrato e na cópia do cliente.
@@ -12,7 +12,7 @@ import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { foto, entrarComo, abrirMenuSeMovel } from '../lib/navegador.mjs';
 export const id = 'J151';
 export const nome = 'ZEISS aceita conteúdo novo em mês liberado, com a empresa escolhida (ou Geral)';
-const CLIENTE = 'zeiss', MES = '2027-10', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'zeiss', MES = '2028-02', CICLO = `${MES}__${CLIENTE}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const novoId = () => 'adicional_cp142_' + [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
 const texto = (dia, nome) => ({ day: dia, fmt: 'Reel', stage: 'Topo', name: nome, ref: '', referenciaDispensada: true, desc: 'Roteiro ' + nome, legenda: 'Legenda ' + nome, obs: 'Orientação ' + nome, preparacaoGravacao: '' });
@@ -46,14 +46,14 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   const montar = async (cliente, nomeCliente, mes, base) => {
     const ciclo = `${mes}__${cliente}`, cal0 = (await seed.get('calendarios', cliente)) || {}; const { id: _x, ...semId } = cal0;
     const cal = { cliente, client: nomeCliente, ...semId, items: [...(cal0.items || []).filter(i => i?.mes !== mes), ...base] };
-    const retrato = criarRetratoLiberadoV115(cal, mes, 'Amanda', '2027-09-20T12:00:00.000Z');
-    cal.aprovacaoMeses = mapaAprovacaoAposPublicar(cal.aprovacaoMeses || {}, mes, 'Amanda', '2027-09-20T12:00:00.000Z', [], retrato);
+    const retrato = criarRetratoLiberadoV115(cal, mes, 'Amanda', '2028-01-20T12:00:00.000Z');
+    cal.aprovacaoMeses = mapaAprovacaoAposPublicar(cal.aprovacaoMeses || {}, mes, 'Amanda', '2028-01-20T12:00:00.000Z', [], retrato);
     await seed.set('calendarios', cliente, cal);
     const proc = await seed.get('processo_calendarios_i164', 'ativo');
     await seed.set('continuidade_calendarios_i164', ciclo, { schema: 1, ativo: true, modo: 'continuar_legado', cliente, competencia: mes, ativacaoId: proc.ativacaoId, revisao: 1, editorialI172: { schema: 1, revisao: 1, fase: 'publicada', rodada: 0 } });
   };
   await montar(CLIENTE, 'Zeiss', MES, [{ itemId: 'calitem_j151_a', mes: MES, day: 3, name: 'ZEISS — Antigo (J151)', desc: 'Roteiro antigo J151.', legenda: 'Legenda J151.', obs: '', fmt: 'Reel', stage: 'Topo', ref: '', excluido: false, apr: true, empresaOtavio: 'otica_sao_jose' }]);
-  await montar('hitech', 'Hitech', '2027-11', [{ itemId: 'calitem_j151_h', mes: '2027-11', day: 3, name: 'Hitech — Antigo (J151)', desc: 'Roteiro H J151.', legenda: 'Legenda H J151.', obs: '', fmt: 'Reel', stage: 'Topo', ref: '', excluido: false, apr: true }]);
+  await montar('hitech', 'Hitech', '2028-03', [{ itemId: 'calitem_j151_h', mes: '2028-03', day: 3, name: 'Hitech — Antigo (J151)', desc: 'Roteiro H J151.', legenda: 'Legenda H J151.', obs: '', fmt: 'Reel', stage: 'Topo', ref: '', excluido: false, apr: true }]);
   await amb.aguardarFunctionsOciosas?.();
   const iniciar = async (itemId, motivo, ciclo = CICLO) => { const d0 = await chamar('Chris', 'central_editor_ler', {}, ciclo); return chamar('Chris', 'central_editor_interno_iniciar_cp123', { operacao: op(), assinaturaEsperada: d0.assinatura, itemId, motivo, esperadaRevisao: d0.ciclo.revisao, publicacaoHash: d0.internosCp123.publicacaoHash, tipoAjuste: 'adicao_cp142' }, ciclo); };
   const H = novoId(), G = novoId(), T = novoId();
@@ -89,7 +89,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   } catch (e) { fim('1–3 servidor', false, String(e).replace(/\s+/g, ' ').slice(0, 300) + ' · ' + etapas.join(' → ')); }
   // 5 Hitech continua sem o campo
   try {
-    const dh = await iniciar(novoId(), 'Conteúdo Hitech (J151).', '2027-11__hitech'); const h = dh.internosCp123.ajustes.find(x => x.tipoAjuste === 'adicao_cp142');
+    const dh = await iniciar(novoId(), 'Conteúdo Hitech (J151).', '2028-03__hitech'); const h = dh.internosCp123.ajustes.find(x => x.tipoAjuste === 'adicao_cp142');
     fim('5 cliente sem empresas (Hitech) continua sem o campo de empresa', h && !Object.hasOwn(h.conteudo, 'empresaOtavio'), h ? Object.keys(h.conteudo).join(',') : 'sem rascunho');
   } catch (e) { fim('5 Hitech', false, String(e).slice(0, 200)); }
   // 4 tela

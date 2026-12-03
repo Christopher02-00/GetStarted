@@ -37,3 +37,8 @@ Unidade: 1 de 1 (complementa a CP288) · Tipo: ajuste
 
 ## Publicação
 Functions e site, com ok nominal do Chris (02/12: "do jeito mais completo").
+
+## No ar (02/12/2026)
+- PR #278 com merge e Functions publicadas; o site no ar é igual ao main.
+- No ar, perfil Chris, Zeiss dez: o botão "+ Adicionar conteúdo interno a este mês" aparece e o aviso das empresas sumiu.
+- CI: a J17 caía porque a J151 montava a Hitech 2027-11, que a J124 usa. Movi a J150 e a J151 para meses de 2028 (combinação 23/23; CI verde).

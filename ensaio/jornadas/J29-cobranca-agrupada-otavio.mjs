@@ -1,6 +1,7 @@
 // J29 — Cobrança agrupada (empresas do Otávio, 09/11/2026): 1 cobrança no pagador (Zeiss, R$ 4.500) e as
 // empresas cobertas mostram a sua parte, sem cobrança própria. O Chris monta o grupo em Mensalidades; a conta
 // fecha (4.500 − 800 − 700 = 3.000 da Zeiss) e a Régua só mostra a Zeiss. Contraprova: no main não há editor.
+// CP292 (03/12): as empresas cobertas aparecem só dentro do card do grupo; a linha da Zeiss diz "Empresas do Otávio (grupo · N empresas)".
 import { entrarComo, foto, abrirMenuSeMovel } from '../lib/navegador.mjs';
 export const id = 'J29';
 export const nome = 'Cobrança agrupada: grupo salvo → empresas cobertas com a parte → Régua só cobra o pagador';
@@ -41,9 +42,13 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
     const gravou = doc?.revisao === 1 && doc?.grupos?.[0]?.pagador === 'zeiss' && doc.grupos[0].membros?.length === 2;
     caso('grupo gravado em config_financeiro', gravou, JSON.stringify(doc?.grupos?.[0] || null).slice(0, 160));
     const texto = await page.locator('#mensalidadesBox').innerText();
-    const cobertas = (texto.match(/Coberta pelo grupo/gi) || []).length;
+    const card = await page.locator('[data-cobranca-agrupada]').innerText();
+    const lista = await page.locator('#mensalidadesBox .faixaItens').allInnerTexts().then(t => t.join('\n'));
     caso('conta fecha: Zeiss fica com R$ 3.000', /Conta fechada/i.test(texto) && /3\.000,00/.test(texto), texto.match(/Zeiss \(restante\)[^\n]*/)?.[0] || 'sem restante');
-    caso('2 empresas cobertas, sem botão de cobrança', cobertas === 2, `cobertas: ${cobertas}`);
+    // CP292 (03/12, Chris): o grupo aparece numa linha só — as empresas cobertas ficam dentro do card e não se repetem soltas na lista
+    caso('grupo numa linha só: as 2 empresas só dentro do card; a linha da Zeiss diz que é o grupo',
+      /J29 Ótica Hauer/.test(card) && /J29 Clínica São José/.test(card) && !/J29 Ótica Hauer|J29 Clínica São José/.test(lista) && /Zeiss · Empresas do Otávio \(grupo · 3 empresas\)/.test(lista),
+      `card ${/J29 Ótica Hauer/.test(card) ? 'com as empresas' : 'SEM'} · lista ${/J29 Ótica Hauer|J29 Clínica São José/.test(lista) ? 'AINDA com as empresas soltas' : 'sem as empresas soltas'} · ${(lista.match(/Zeiss[^\n]*/) || ['sem Zeiss'])[0]}`);
     await foto(page, 'J29-mensalidades');
     await abrir(page, 'navCobranca', 'cobrancaBox', 'Zeiss');
     const regua = await page.locator('#cobrancaBox').textContent(); // lê também o bloco fechado: as empresas cobertas não podem aparecer em nenhum lugar

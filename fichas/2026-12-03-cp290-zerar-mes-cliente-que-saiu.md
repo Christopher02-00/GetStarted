@@ -31,3 +31,8 @@ Meses pagos, contrato, pagamentos, outros clientes.
 
 ## Publicação
 Functions, com ok do Chris (03/12). Depois, aplicar na dom-carv 2026-12 pelo próprio site (perfil Chris) e conferir: 0 conteúdos e o Portal sem dezembro.
+
+## No ar (03/12/2026)
+- PR #281 com merge e Functions publicadas.
+- Aplicada pelo site, no perfil do Chris: dom-carv 2026-12 com 7 retirados (dias 2, 4, 14, 16, 24, 28 e 31) e o texto preservado; retrato com 0; Portal com 0 conteúdos de dezembro.
+- Os 8 conteúdos de outros meses continuam intactos, no calendário e no Portal.

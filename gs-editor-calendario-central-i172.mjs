@@ -1,5 +1,5 @@
 import {montarPortaContinuidadeCp129} from './gs-adocao-continuidade-cp129.mjs?v=db5b1206a7bdb1929c6638d30645095fbfa8644335a1aa36d31ecb449132f5e0';
-import {montarAjustesInternosCp123} from './gs-ajustes-internos-cp123.mjs?v=1a4ea813a2c19104d81db60a641bcf9a0e8453ef3705a10226ea07b05d197b45';
+import {montarAjustesInternosCp123} from './gs-ajustes-internos-cp123.mjs?v=e8bcf79ef9fb0c2df5aaf841728e9161e07715786dc39130b8a5e1d1fd5c35b3';
 import {montarPainelAjustesCp112} from './gs-ajustes-calendarios-cp112.mjs?v=3e9bb54da05fbfb7f02a0d1f9050aaba6d6db6bea3e804d5fd62e6c747d9bb85';
 /* Editor humano; persistência editorial pertence exclusivamente às ações HTTP I172. */
 export const CAMPOS_EDITOR_I172=Object.freeze(['itemId','empresaOtavio','day','name','desc','roteiroDispensado','legenda','legendaInstagram','legendaTiktok','legendaYoutube','legendaLinkedin','ref','referenciaDispensada','obs','preparacaoGravacao','mes','stage','fmt','dataFlexivel','bloco','dataPostagem']);

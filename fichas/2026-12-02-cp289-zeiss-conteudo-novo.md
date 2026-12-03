@@ -42,3 +42,7 @@ Functions e site, com ok nominal do Chris (02/12: "do jeito mais completo").
 - PR #278 com merge e Functions publicadas; o site no ar é igual ao main.
 - No ar, perfil Chris, Zeiss dez: o botão "+ Adicionar conteúdo interno a este mês" aparece e o aviso das empresas sumiu.
 - CI: a J17 caía porque a J151 montava a Hitech 2027-11, que a J124 usa. Movi a J150 e a J151 para meses de 2028 (combinação 23/23; CI verde).
+
+## Corrigido pela CP291 (03/12/2026)
+- O campo "Empresa" contrariava a regra do Chris de 10/11: conteúdo de cada ótica ou clínica vai no próprio cliente, e a I144 está aposentada.
+- A CP291 tira o campo. A ZEISS continua aceitando conteúdo novo, agora sem etiqueta de empresa.

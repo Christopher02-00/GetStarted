@@ -1,17 +1,18 @@
-// J151 — CP289 (02/12/2026, Chris: "do jeito mais completo … nunca mais volte essa trava"). A ZEISS (4 empresas do Otávio) não aceitava
-// conteúdo novo em mês liberado ("A peça adicional ainda não separa o conteúdo por empresa"), então um mês zerado (CP288) não tinha como
-// ser remontado. Agora o conteúdo novo da ZEISS nasce com o campo "Empresa" (vazio = Geral). Cenário próprio: ZEISS, fev/2028 (meses só desta jornada: a J121/J124 usam a Hitech em 2027-10/11).
-//  1. Chris: o servidor oferece "conteúdo novo" para a ZEISS e o rascunho nasce com a empresa (Geral).
-//  2. Empresa inválida é recusada; empresa válida salva.
-//  3. Amanda aprova e libera: o conteúdo da Ótica Hauer entra com `empresaOtavio`, o "Geral" entra sem empresa; ambos no retrato e na cópia do cliente.
-//  4. Tela: o Chris vê o seletor "Empresa deste conteúdo" com Geral + as 4 empresas.
+// J151 — CP289 + CP291 (02–03/12/2026, Chris). A ZEISS não aceitava conteúdo novo em mês liberado ("A peça adicional ainda não separa o
+// conteúdo por empresa"), então um mês zerado (CP288) não tinha como ser remontado. CP291: a regra do Chris (10/11, AGENTS "Cobrança
+// agrupada"/I144 aposentada) diz que conteúdo de cada ótica/clínica vai no próprio cliente, nunca etiquetado na Zeiss — então o conteúdo
+// novo da ZEISS entra como qualquer outro, SEM campo de empresa. Cenário próprio: ZEISS, fev/2028 (meses só desta jornada: a J121/J124 usam a Hitech em 2027-10/11).
+//  1. Chris: o servidor oferece "conteúdo novo" para a ZEISS e o rascunho nasce SEM campo de empresa.
+//  2. Tentar gravar uma empresa no conteúdo novo é recusado.
+//  3. Amanda aprova e libera: os dois conteúdos novos entram sem empresa, no retrato e na cópia do cliente.
+//  4. Tela: o Chris vê "+ Adicionar conteúdo interno a este mês" e o rascunho sem seletor de empresa.
 //  5. Contraprova de alcance: cliente sem empresas (Hitech) continua sem o campo.
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { foto, entrarComo, abrirMenuSeMovel } from '../lib/navegador.mjs';
 export const id = 'J151';
-export const nome = 'ZEISS aceita conteúdo novo em mês liberado, com a empresa escolhida (ou Geral)';
+export const nome = 'ZEISS aceita conteúdo novo em mês liberado, sem etiqueta de empresa (regra do Chris de 10/11)';
 const CLIENTE = 'zeiss', MES = '2028-02', CICLO = `${MES}__${CLIENTE}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const novoId = () => 'adicional_cp142_' + [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -62,13 +63,13 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   try {
     const d0 = await chamar('Chris', 'central_editor_ler');
     let d = await iniciar(H, 'Conteúdo novo da Ótica Hauer (J151).'); let a = ajuste(d, x => x.itemId === H);
-    const nasceu = d0.internosCp123?.adicionar === true && a && Object.hasOwn(a.conteudo, 'empresaOtavio') && a.conteudo.empresaOtavio === '';
-    fim('1 a ZEISS oferece conteúdo novo e o rascunho nasce com a empresa (Geral)', nasceu, `adicionar ${d0.internosCp123?.adicionar} · empresa no rascunho ${a ? JSON.stringify(a.conteudo.empresaOtavio) : 'SEM RASCUNHO'}`);
-    let recusa = ''; try { await chamar('Chris', 'central_editor_interno_salvar_cp123', { operacao: op(), assinaturaEsperada: a.assinatura, ajusteId: a.id, conteudo: { ...a.conteudo, ...texto(10, 'ZEISS Hauer J151'), empresaOtavio: 'empresa_inventada' } }); } catch (e) { recusa = String(e.message || e); }
+    const nasceu = d0.internosCp123?.adicionar === true && a && !Object.hasOwn(a.conteudo, 'empresaOtavio');
+    fim('1 a ZEISS oferece conteúdo novo e o rascunho nasce sem campo de empresa', nasceu, `adicionar ${d0.internosCp123?.adicionar} · campos ${a ? Object.keys(a.conteudo).join(',') : 'SEM RASCUNHO'}`);
+    let recusa = ''; try { await chamar('Chris', 'central_editor_interno_salvar_cp123', { operacao: op(), assinaturaEsperada: a.assinatura, ajusteId: a.id, conteudo: { ...a.conteudo, ...texto(10, 'ZEISS Hauer J151'), empresaOtavio: 'otica_hauer' } }); } catch (e) { recusa = String(e.message || e); }
     d = await chamar('Chris', 'central_editor_ler'); a = ajuste(d, x => x.id === a.id);
-    d = await chamar('Chris', 'central_editor_interno_salvar_cp123', { operacao: op(), assinaturaEsperada: a.assinatura, ajusteId: a.id, conteudo: { ...a.conteudo, ...texto(10, 'ZEISS Hauer J151'), empresaOtavio: 'otica_hauer' } });
+    d = await chamar('Chris', 'central_editor_interno_salvar_cp123', { operacao: op(), assinaturaEsperada: a.assinatura, ajusteId: a.id, conteudo: { ...a.conteudo, ...texto(10, 'ZEISS Hauer J151') } });
     a = ajuste(d, x => x.id === a.id);
-    fim('2 empresa inválida é recusada; a Ótica Hauer salva', /empresa/i.test(recusa) && a?.conteudo?.empresaOtavio === 'otica_hauer', `recusa: ${recusa.slice(0, 100) || 'NENHUMA'} · salvo ${a?.conteudo?.empresaOtavio}`);
+    fim('2 gravar empresa no conteúdo novo é recusado; sem empresa salva', !!recusa && !Object.hasOwn(a?.conteudo || {}, 'empresaOtavio') && a?.conteudo?.name === 'ZEISS Hauer J151', `recusa: ${recusa.slice(0, 100) || 'NENHUMA'} · salvo ${a?.conteudo?.name}`);
     await chamar('Chris', 'central_editor_interno_enviar_cp123', { operacao: op(), assinaturaEsperada: a.assinatura, ajusteId: a.id });
     d = await iniciar(G, 'Conteúdo novo geral (J151).'); let g = ajuste(d, x => x.itemId === G);
     d = await chamar('Chris', 'central_editor_interno_salvar_cp123', { operacao: op(), assinaturaEsperada: g.assinatura, ajusteId: g.id, conteudo: { ...g.conteudo, ...texto(12, 'ZEISS Geral J151') } });
@@ -81,9 +82,9 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
     const ih = cal.items.find(i => i.itemId === H), ig = cal.items.find(i => i.itemId === G), ret = (m.retratoLiberadoV115?.items || []).map(i => i.itemId);
     const copia = await esperar(async () => { const c = await seed.get('calendarios_cliente', CLIENTE); const ids = (c?.items || []).filter(i => i && !i.excluido).map(i => i.itemId); return ids.includes(H) && ids.includes(G) ? c : null; });
     const hC = copia?.items?.find(i => i.itemId === H);
-    fim('3 Amanda libera: Hauer entra com a empresa, Geral entra sem empresa; no retrato e na cópia do cliente',
-      m.status === 'liberado' && ih?.empresaOtavio === 'otica_hauer' && ig && !Object.hasOwn(ig, 'empresaOtavio') && ret.includes(H) && ret.includes(G) && !!copia && hC?.empresaOtavio === 'otica_hauer',
-      `mês ${m.status} · Hauer ${ih?.empresaOtavio || 'SEM empresa'} · Geral ${ig ? (Object.hasOwn(ig, 'empresaOtavio') ? 'COM ' + ig.empresaOtavio : 'sem empresa') : 'AUSENTE'} · retrato ${ret.length} · cliente ${copia ? 'com os dois (Hauer ' + (hC?.empresaOtavio || '?') + ')' : 'SEM'}`);
+    fim('3 Amanda libera: os dois conteúdos novos entram sem empresa, no retrato e na cópia do cliente',
+      m.status === 'liberado' && ih && !Object.hasOwn(ih, 'empresaOtavio') && ig && !Object.hasOwn(ig, 'empresaOtavio') && ret.includes(H) && ret.includes(G) && !!copia && hC && !Object.hasOwn(hC, 'empresaOtavio'),
+      `mês ${m.status} · 1º ${ih ? (Object.hasOwn(ih, 'empresaOtavio') ? 'COM empresa' : 'sem empresa') : 'AUSENTE'} · 2º ${ig ? (Object.hasOwn(ig, 'empresaOtavio') ? 'COM empresa' : 'sem empresa') : 'AUSENTE'} · retrato ${ret.length} · cliente ${copia ? 'com os dois' : 'SEM'}`);
     // rascunho para a tela
     d = await iniciar(T, 'Conteúdo para a tela (J151).'); rascunhoTela = ajuste(d, x => x.itemId === T);
   } catch (e) { fim('1–3 servidor', false, String(e).replace(/\s+/g, ' ').slice(0, 300) + ' · ' + etapas.join(' → ')); }
@@ -107,16 +108,14 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
         const aba = page.getByRole('button', { name: /^Criar e aprovar$/ }).first(); if (await aba.isVisible().catch(() => false)) { await aba.click(); await page.waitForTimeout(2500); }
         const ed = page.getByRole('button', { name: /^Abrir editor oficial nesta competência$/ }).first(); await ed.evaluate(el => el.scrollIntoView({ block: 'center' })); await ed.click(); }
       const card = page.locator(`[data-interno-cp123="${rascunhoTela.id}"]`); await card.waitFor({ state: 'attached', timeout: 30000 });
-      const sel = card.locator('select[data-field="empresaOtavio"]'); await sel.waitFor({ state: 'attached', timeout: 15000 });
-      const opcoes = await sel.locator('option').evaluateAll(os => os.map(o => o.textContent.trim()));
-      await sel.selectOption('clinica_sao_jose');
-      const valor = await page.evaluate(id => document.querySelector(`[data-interno-cp123="${id}"] select[data-field="empresaOtavio"]`)?.value, rascunhoTela.id);
+      const semSeletor = await card.locator('select[data-field="empresaOtavio"]').count() === 0;
+      const botaoNovo = await page.locator('[data-action="preparar-adicional"]').count() > 0;
       const semAvisoAntigo = !/não separa o conteúdo por empresa/.test(await page.locator('.ai123').first().innerText().catch(() => ''));
-      await foto(page, 'J151-tela-empresa');
+      await foto(page, 'J151-tela');
       const graves = erros.filter(erroGrave);
-      fim('4 tela: o Chris vê "Empresa deste conteúdo" com Geral + 4 empresas e escolhe uma; o aviso antigo sumiu',
-        opcoes.length === 5 && /Geral/.test(opcoes[0]) && opcoes.includes('Ótica Hauer') && valor === 'clinica_sao_jose' && semAvisoAntigo && !graves.length,
-        `opções: ${opcoes.join(' | ')} · escolhido ${valor} · aviso antigo ${semAvisoAntigo ? 'fora' : 'AINDA'}${graves.length ? ' · erro: ' + graves[0] : ''}`);
+      fim('4 tela: "+ Adicionar conteúdo interno a este mês" aparece, sem seletor de empresa e sem o aviso antigo',
+        semSeletor && botaoNovo && semAvisoAntigo && !graves.length,
+        `seletor ${semSeletor ? 'fora' : 'AINDA'} · botão ${botaoNovo ? 'ok' : 'AUSENTE'} · aviso antigo ${semAvisoAntigo ? 'fora' : 'AINDA'}${graves.length ? ' · erro: ' + graves[0] : ''}`);
     } catch (e) { await foto(page, 'J151-tela-falha'); fim('4 tela', false, String(e).replace(/\s+/g, ' ').slice(0, 300)); } finally { await fechar(); }
   }
 }

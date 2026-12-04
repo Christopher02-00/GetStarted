@@ -10,27 +10,29 @@ const fonte = fs.readFileSync(arquivo, 'utf8');
 const sha = crypto.createHash('sha256').update(fonte).digest('hex');
 const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/firebase'] });
 const client = await auth.getClient();
-const token = (await client.getAccessToken()).token;
 const base = `https://firebaserules.googleapis.com/v1/projects/${projeto}`;
-const H = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+/* CP295 (03/12/2026): o arquivo (~121 KB) fica no limite do prazo de compilação do Google e o serviço devolve 503 em boa parte das
+   tentativas (medido: passa ~1 em cada 3). Em vez de desistir em 45 min, insiste até PRAZO_MS (padrão 4 h 30) com espera de 30 s a
+   3 min; o token é renovado a cada tentativa. Erro que não é transitório (ex.: 400 de compilação) para na hora. */
+const PRAZO_MS = Number(process.env.PRAZO_MS || 4.5 * 3600 * 1000), inicio = Date.now();
 async function chamada(metodo, caminho, corpo) {
-  // o serviço de Rules responde 503 UNAVAILABLE de forma transitória (em 09/11 por mais de 20 min) → até 10 tentativas,
-  // espera crescente de 20 s até no máximo 2 min por tentativa
-  let ultimo;
-  for (let tentativa = 1; tentativa <= 10; tentativa++) {
-    const r = await fetch(base + caminho, { method: metodo, headers: H, body: corpo ? JSON.stringify(corpo) : undefined });
+  let ultimo, tentativa = 0;
+  while (true) {
+    tentativa++;
+    const token = (await client.getAccessToken()).token;
+    const r = await fetch(base + caminho, { method: metodo, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined });
     const txt = await r.text();
-    if (r.ok) return txt ? JSON.parse(txt) : {};
+    if (r.ok) { if (tentativa > 1) console.log(`${metodo} ${caminho}: ok na tentativa ${tentativa}`); return txt ? JSON.parse(txt) : {}; }
     ultimo = `${metodo} ${caminho} → ${r.status} ${txt.replace(/\s+/g, ' ').slice(0, 400)}`;
     if (![500, 502, 503, 504, 429].includes(r.status)) break;
-    console.log(`tentativa ${tentativa} falhou (${r.status}); aguardando ${Math.min(tentativa * 20, 120)}s…`); await new Promise(res => setTimeout(res, Math.min(tentativa * 20, 120) * 1000));
+    const espera = Math.min(30 + tentativa * 15, 180);
+    if (Date.now() - inicio + espera * 1000 > PRAZO_MS) break;
+    console.log(`tentativa ${tentativa} falhou (${r.status}); aguardando ${espera}s…`); await new Promise(res => setTimeout(res, espera * 1000));
   }
   throw new Error(ultimo);
 }
-// 1. valida a fonte (o servidor compila e devolve issues)
-const teste = await chamada('POST', ':test', { source: { files: [{ name: 'firestore.rules', content: fonte }] } });
-const erros = (teste.issues || []).filter(i => i.severity === 'ERROR');
-if (erros.length) { console.error('Rules com erro de compilação:', JSON.stringify(erros, null, 1)); process.exit(1); }
+// 1. (CP295) sem o `:test` separado: criar o ruleset já compila e devolve 400 se houver erro, e o CI valida as rules no emulador.
+//    Uma porta a menos no Google que pode dar 503.
 // 2. ruleset novo
 const ruleset = await chamada('POST', '/rulesets', { source: { files: [{ name: 'firestore.rules', content: fonte }] } });
 console.log('ruleset criado:', ruleset.name);

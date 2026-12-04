@@ -14,7 +14,7 @@ const DIRETO = 'j156direto';
 export async function executar({ amb, seed, registrar }) {
   const p = amb.portas, t0 = Date.now(), fim = (caso, ok, detalhe) => registrar({ jornada: id, caso, ok: !!ok, ms: Date.now() - t0, detalhe });
   const agora = new Date().toISOString();
-  const contas = {};
+  const contas = {}, demandasCriadas = [];
   async function entrar(pessoa) {
     if (contas[pessoa]) return contas[pessoa];
     const email = EMAILS[pessoa], token = JSON.stringify({ sub: 'ensaio-' + email.replace(/[^a-z0-9]/gi, '-'), email, email_verified: true, name: pessoa });
@@ -56,6 +56,7 @@ export async function executar({ amb, seed, registrar }) {
 
     const r3 = await chamar('Chris', 'postagem_alerta_publicacao_cp297', { postagemId: 'j156-post-alerta' });
     const p3 = await seed.get('postagens', 'j156-post-alerta'), d3 = r3?.demandaId ? await seed.get('demandas', r3.demandaId) : null;
+    if (r3?.demandaId) demandasCriadas.push(r3.demandaId);
     const r3b = await chamar('Chris', 'postagem_alerta_publicacao_cp297', { postagemId: 'j156-post-alerta' });
     fim('3 confirmação de publicação vencida: demanda da Cecília e marca juntas; repetir não duplica',
       r3?.estado === 'gravado' && d3?.destinatario === 'Cecília' && d3?.tipoEspecial === 'confirmacao_publicacao_v135' && d3?.postagemId === 'j156-post-alerta' && /05\/10\/2026/.test(d3?.descricao || '') &&
@@ -73,4 +74,12 @@ export async function executar({ amb, seed, registrar }) {
     fim('5 sem o papel certo: recusado e nada muda', !!r5a?.erro && !!r5b?.erro && p5?.status === 'aguardando_agendamento' && v5?.status === 'aprovado',
       `Cecília: ${r5a?.erro || r5a?.estado} · Amanda: ${r5b?.erro || r5b?.estado} · postagem ${p5?.status}`);
   } catch (e) { fim('execução', false, String(e).replace(/\s+/g, ' ').slice(0, 300)); }
+  finally {
+    // Arquiva o que esta jornada criou: a postagem agendada e vencida apareceria primeiro na fila da Cecília de outras jornadas (J25).
+    for (const k of ['direto', 'trafego', 'alerta', 'sem', 'recusa']) {
+      const ps = await seed.get('postagens', `j156-post-${k}`); if (ps) { const { id: _p, ...d } = ps; await seed.set('postagens', `j156-post-${k}`, { ...d, excluido: true }); }
+      const vs = await seed.get('videos_producao', `j156-video-${k}`); if (vs) { const { id: _v, ...d } = vs; await seed.set('videos_producao', `j156-video-${k}`, { ...d, excluido: true }); }
+    }
+    for (const dm of demandasCriadas) { const x = await seed.get('demandas', dm); if (x) { const { id: _d, ...d } = x; await seed.set('demandas', dm, { ...d, excluido: true, status: 'cancelada_automaticamente' }); } }
+  }
 }

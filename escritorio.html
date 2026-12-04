@@ -15305,42 +15305,10 @@ ${envioI52&&['Chris','Amanda'].includes(usuarioAtual)?`          <div class="car
       return;
     }
     try{
-      const postagemRef=doc(db,'postagens',postagemId);
-      const postSnap=await getDoc(postagemRef);
-      if(!postSnap.exists()) throw new Error('A postagem não existe mais.');
-      const p={id:postSnap.id,...postSnap.data()};
-      const videoId=String(p.videoId||'').trim();
-      if(!videoId) throw new Error('Esta postagem não possui vídeo canônico.');
-      const videoRef=doc(db,'videos_producao',videoId);
-      const demandaId='pular_legenda_'+(usuarioAtual==='Fernanda'?String(postagemId):String(postagemId).replace(/[^a-zA-Z0-9_-]/g,'_'));
-      const demandaRef=doc(db,'demandas',demandaId);
-      const resultado=await runTransaction(db,async tx=>{
-        const [postagemAtualSnap,videoSnap,demandaSnap]=await Promise.all([
-          tx.get(postagemRef),tx.get(videoRef),tx.get(demandaRef)
-        ]);
-        if(!postagemAtualSnap.exists()||!videoSnap.exists()) throw new Error('A postagem ou o vídeo mudou antes da confirmação.');
-        const postagem={id:postagemAtualSnap.id,...postagemAtualSnap.data()};
-        const video={id:videoId,...videoSnap.data()};
-        if(video.excluido===true||video.status!=='aprovado'||video.clienteAprovou!==true) throw new Error('O vídeo não está mais aprovado ou foi arquivado.');
-        if(String(postagem.videoId||'')!==videoId||String(video.postagemId||'')!==String(postagemId)) throw new Error('Vídeo e postagem não confirmam a mesma identidade canônica.');
-        const resolucao=resolverPostagemCanonicaLegendaV118([postagem],video);
-        if(resolucao.estado!=='confirmado'||String(resolucao.postagem?.id||'')!==String(postagemId)) throw new Error('A postagem canônica não pôde ser confirmada.');
-        if(postagem.status!=='aguardando_legenda'||postagem.excluido===true) throw new Error('Esta postagem não está mais aguardando legenda.');
-        if(demandaSnap.exists()){
-          if(demandaSnap.data().status==='pendente') return 'idempotente';
-          throw new Error('Este pedido já foi decidido e permanece no histórico.');
-        }
-        tx.set(demandaRef,{
-          titulo:'🙋 Decisão sua: liberar pular a legenda? — '+(postagem.clienteNome||'')+': '+(postagem.titulo||''),
-          descricao:nomeEquipeI126(usuarioAtual)+' está pedindo pra pular a etapa de legenda desse conteúdo — provavelmente já tem uma pronta em outro lugar (ex: combinado no WhatsApp do cliente). Confere se é viável e decide. (Isso não é uma tarefa de escrever legenda — é uma aprovação sua.)',
-          origem:usuarioAtual==='Fernanda'?'fernanda':'gabrielle',...(usuarioAtual==='Fernanda'?{criadoPor:'Fernanda'}:{}),clienteNome:postagem.clienteNome||'',destinatario:'Amanda',
-          tipoEspecial:'pular_legenda',postagemId,
-          prazoData:hojeLocal(),prazoHora:'18:00',status:'pendente',
-          provaTexto:'',provaImagemUrl:'',criadoEm:serverTimestamp()
-        });
-        tx.update(postagemRef,{pedidoPularLegendaEm:new Date().toISOString()});
-        return 'gravado';
-      });
+      // CP294: grava pelo servidor (mesmas conferências); a regra de postagens fica mais leve.
+      const r=await chamarServicoI165('postagem_pular_legenda_pedir_cp294',{postagemId:String(postagemId)});
+      const resultado=r?.estado;
+      if(!['gravado','idempotente'].includes(resultado)) throw new Error('O servidor não confirmou o pedido.');
       mostrarToast(resultado==='idempotente'?'O pedido já estava aguardando Amanda.':'Pedido enviado — a Amanda vai decidir.');
       renderLegendasPendentes();
     }catch(e){
@@ -15355,44 +15323,10 @@ ${envioI52&&['Chris','Amanda'].includes(usuarioAtual)?`          <div class="car
       return;
     }
     try{
-      const postagemRef=doc(db,'postagens',postagemId);
-      const demandaRef=doc(db,'demandas',demandaId);
-      const postagemInicialSnap=await getDoc(postagemRef);
-      if(!postagemInicialSnap.exists()) throw new Error('A postagem não existe mais. Nada foi aprovado.');
-      const videoIdInicial=String(postagemInicialSnap.data().videoId||'').trim();
-      if(!videoIdInicial) throw new Error('A postagem não possui vídeo canônico. A decisão foi bloqueada.');
-      const videoRef=doc(db,'videos_producao',videoIdInicial);
-      const resultado=await runTransaction(db,async tx=>{
-        const [postagemSnap,demandaSnap,videoSnap]=await Promise.all([
-          tx.get(postagemRef),tx.get(demandaRef),tx.get(videoRef)
-        ]);
-        if(!postagemSnap.exists()||!demandaSnap.exists()||!videoSnap.exists()) throw new Error('O estado mudou antes da confirmação. Nada foi aprovado.');
-        const postagem={id:postagemSnap.id,...postagemSnap.data()};
-        const demanda=demandaSnap.data()||{};
-        const video={id:videoIdInicial,...videoSnap.data()};
-        if(video.excluido===true||video.status!=='aprovado'||video.clienteAprovou!==true) throw new Error('O vídeo não está mais aprovado ou foi arquivado.');
-        if(String(postagem.videoId||'')!==videoIdInicial||String(demanda.postagemId||'')!==String(postagemId)||demanda.tipoEspecial!=='pular_legenda'){
-          throw new Error('Demanda, vídeo e postagem não confirmam a mesma identidade.');
-        }
-        if(String(video.postagemId||'')!==String(postagemId)) throw new Error('O vídeo aponta para outra postagem canônica.');
-        const resolucao=resolverPostagemCanonicaLegendaV118([postagem],video);
-        if(resolucao.estado!=='confirmado'||String(resolucao.postagem?.id||'')!==String(postagemId)) throw new Error('A postagem canônica não pôde ser confirmada.');
-        const legendaPulo='[Legenda já definida fora do site — combinado com o cliente]';
-        if(demanda.status==='aprovada'&&postagem.status==='aguardando_agendamento'&&postagem.legenda===legendaPulo) return 'idempotente';
-        if(demanda.status!=='pendente'||postagem.status!=='aguardando_legenda'||postagem.excluido===true){
-          throw new Error('A solicitação ou a postagem mudou de etapa. Nada foi regredido.');
-        }
-        tx.update(postagemRef,{
-          status:'aguardando_agendamento',legenda:legendaPulo,
-          legendaPor:'sistema (pulado por decisão da Amanda)',legendaEm:new Date().toISOString(),
-          legendaOrigem:'pulo_aprovado_amanda_v118',pedidoPularLegendaEm:''
-        });
-        tx.update(demandaRef,{
-          status:'aprovada',concluidoPor:atorRealDaSessao(),concluidoEm:serverTimestamp(),
-          notaConclusao:'Aprovado pular a legenda.'
-        });
-        return 'gravado';
-      });
+      // CP294: grava pelo servidor (mesmas conferências).
+      const r=await chamarServicoI165('postagem_pular_legenda_aprovar_cp294',{demandaId:String(demandaId),postagemId:String(postagemId)});
+      const resultado=r?.estado;
+      if(!['gravado','idempotente'].includes(resultado)) throw new Error('O servidor não confirmou esta decisão.');
       registrarHistorico('demandas',demandaId,'Aprovado pular legenda por '+atorRealDaSessao());
       darBaixaDemandaLegenda(postagemId).catch(()=>{});
       criarDemandaAgendamentoAutomatica(postagemId).catch(e=>console.error('Fase 6: falha ao criar demanda automática de agendamento',e));
@@ -15410,19 +15344,10 @@ ${envioI52&&['Chris','Amanda'].includes(usuarioAtual)?`          <div class="car
       return;
     }
     try{
-      const postagemRef=doc(db,'postagens',postagemId),demandaRef=doc(db,'demandas',demandaId);
-      const resultado=await runTransaction(db,async tx=>{
-        const [postagemSnap,demandaSnap]=await Promise.all([tx.get(postagemRef),tx.get(demandaRef)]);
-        if(!postagemSnap.exists()||!demandaSnap.exists()) throw new Error('A solicitação não existe mais.');
-        const demanda=demandaSnap.data()||{};
-        if(String(demanda.postagemId||'')!==String(postagemId)||demanda.tipoEspecial!=='pular_legenda') throw new Error('A solicitação aponta para outra postagem.');
-        if(demanda.status==='aprovada'&&String(demanda.notaConclusao||'').startsWith('Recusado')) return 'idempotente';
-        if(demanda.status!=='pendente') throw new Error('A solicitação já foi decidida em outra aba.');
-        if(postagemSnap.data().excluido===true||postagemSnap.data().status!=='aguardando_legenda') throw new Error('A postagem não está mais ativa na fila de legendas.');
-        tx.update(postagemRef,{pedidoPularLegendaEm:''});
-        tx.update(demandaRef,{status:'aprovada',concluidoPor:atorRealDaSessao(),concluidoEm:serverTimestamp(),notaConclusao:'Recusado — precisa escrever legenda normalmente.'});
-        return 'gravado';
-      });
+      // CP294: grava pelo servidor (mesmas conferências).
+      const r=await chamarServicoI165('postagem_pular_legenda_recusar_cp294',{demandaId:String(demandaId),postagemId:String(postagemId)});
+      const resultado=r?.estado;
+      if(!['gravado','idempotente'].includes(resultado)) throw new Error('O servidor não confirmou esta decisão.');
       registrarHistorico('demandas',demandaId,'Pedido de pular legenda recusado por '+atorRealDaSessao());
       mostrarToast(resultado==='idempotente'?'Este pedido já estava recusado.':'Recusado — volta pro fluxo normal de legenda.');
       renderGerenciaAmanda();

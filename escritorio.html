@@ -16204,23 +16204,8 @@ ${envioI52&&['Chris','Amanda'].includes(usuarioAtual)?`          <div class="car
     if(usaPublicacaoStokkiI30(p)){await window.abrirStokkiI30();return;}
 
     try{
-      await runTransaction(db,async tx=>{
-        const postSnap=await tx.get(confirmada.postagemRef);
-        const videoSnap=confirmada.videoRef?await tx.get(confirmada.videoRef):null;
-        if(!postSnap.exists()||postSnap.data().status!=='aguardando_agendamento') throw new Error('A postagem mudou de etapa em outra aba.');
-        if(postSnap.data().excluido===true) throw new Error('A postagem foi arquivada em outra aba. Nada foi alterado.');
-        if(confirmada.videoRef&&(!videoSnap?.exists()||String(videoSnap.data().postagemId||'')!==String(id))){
-          throw new Error('O vídeo deixou de apontar para esta postagem.');
-        }
-        if(confirmada.videoRef&&(videoSnap.data().excluido===true||String(videoSnap.data().status||'')!=='aprovado'||videoSnap.data().clienteAprovou!==true)){
-          throw new Error('O vídeo não está mais ativo e aprovado. Nada foi finalizado.');
-        }
-        if(!confirmada.videoRef&&postSnap.data().origemManual!==true) throw new Error('A origem manual deixou de ser confirmada.');
-        tx.update(confirmada.postagemRef,{status:'cancelada_manual',canceladaPor:atorRealDaSessao(),canceladaEm:new Date().toISOString(),notaCorrecao:motivo||'(sem motivo informado)'});
-        if(confirmada.videoRef&&videoSnap.data().status!=='finalizado') tx.update(confirmada.videoRef,{
-          status:'finalizado',clienteAprovou:true,finalizadoEm:new Date().toISOString(),finalizadoVia:'marcado_manual_sem_agendamento'
-        });
-      });
+      /* CP297: grava pelo servidor (mesmas conferências, dentro de uma transação). */
+      await chamarServicoI165('postagem_sem_agendamento_cp297',{postagemId:id,motivo});
     }catch(e){ mostrarToast(e?.message||'Não foi possível concluir esta decisão.','erro'); return; }
     registrarHistorico('postagens', id, 'Marcada manualmente como "não precisa agendar" por ' + atorRealDaSessao() + (motivo ? ' — Motivo: ' + motivo : ''));
 
@@ -36074,35 +36059,11 @@ window.setGerenciaSub = function(qual, el){
       // Etapa 3 — identidade determinística + revalidação na mesma transação.
       const estadoPublicacao=classificarAlertaFonteCanonicaV135('postagem',copiarProjecaoDispensaI118(p,{id:docSnap.id,...p}),hojeStr);
       if(estadoPublicacao.estado==='aberto'){
-        const postagemRef=doc(db,'postagens',docSnap.id);
-        const criada=await runTransaction(db,async tx=>{
-          const postAtualSnap=await tx.get(postagemRef);
-          if(!postAtualSnap.exists()) return false;
-          validarSessaoI89();
-          const [postAtual]=await projetarCobrancasRetroativasI118([{...postAtualSnap.data(),id:postAtualSnap.id}]);validarSessaoI89();
-          const estadoAtual=classificarAlertaFonteCanonicaV135('postagem',postAtual,hojeLocal());
-          if(estadoAtual.estado!=='aberto') return false;
-          const ciclo=cicloFonteAlertaCanonicoV135('postagem',postAtual);
-          const usaIdLegado=ciclo==='legado';
-          const demandaId=idDemandaAlertaCanonicoV135('postagem',docSnap.id,usaIdLegado?'':ciclo);
-          const demandaRef=doc(db,'demandas',demandaId);
-          const demandaAtualSnap=await tx.get(demandaRef);
-          /* Existência, não apenas visibilidade, é o recibo deste ciclo. Uma
-             demanda terminal permanece histórico e nunca é sobrescrita. */
-          validarSessaoI89();
-          if(demandaAtualSnap.exists()) return false;
-          tx.set(demandaRef,{
-            titulo:'📲 Confirmar publicação — '+(postAtual.clienteNome||'')+': '+(postAtual.titulo||''),
-            descricao:`Essa postagem estava agendada pra ${formatarDataBR(postAtual.dataAgendada)} às ${postAtual.horaAgendada||'?'} e a data já passou. Confirme pela ação abaixo; ela dá baixa na postagem canônica e fecha a demanda no mesmo fluxo. Se não foi ao ar, reagende na fila de postagens.`,
-            origem:'sistema',clienteNome:postAtual.clienteNome||'',destinatario:'Cecília',
-            postagemId:docSnap.id,tipoEspecial:'confirmacao_publicacao_v135',
-            alertaCicloV135:ciclo,dataFonteV135:postAtual.dataAgendada||'',horaFonteV135:postAtual.horaAgendada||'',
-            prazoData:hojeStr,prazoHora:'18:00',status:'pendente',
-            provaTexto:'',provaImagemUrl:'',criadoEm:serverTimestamp(),excluido:false
-          });
-          tx.update(postagemRef,{confirmacaoPostagemCriada:ciclo});
-          return true;
-        });
+        /* CP297: a demanda de confirmação e a marca na postagem são gravadas juntas pelo servidor, que confere
+           de novo status, data vencida e o ciclo; id da demanda idêntico ao de antes (idempotente). */
+        const rAlerta=await chamarServicoI165('postagem_alerta_publicacao_cp297',{postagemId:docSnap.id});
+        validarSessaoI89();
+        const criada=rAlerta?.estado==='gravado';
         if(criada){
           registrarLogAutomacao('confirmacao_publicacao',docSnap.id,'Data agendada passou — confirmação V135 criada por ID exato');
           novasDemandas++;
@@ -36377,35 +36338,9 @@ window.setGerenciaSub = function(qual, el){
       }
       if(cfg.tipoEntrega !== 'entrega_direta') continue;
 
-      const postagemRef=doc(db,'postagens',p.id);
-      const configRef=doc(db,'clientes_config',p.cliente);
-      const videoRef=p.videoId?doc(db,'videos_producao',p.videoId):null;
-      const arquivadaEm=new Date().toISOString();
       try{
-        await runTransaction(db,async tx=>{
-          const leituras=await Promise.all([
-            tx.get(postagemRef),tx.get(configRef),videoRef?tx.get(videoRef):Promise.resolve(null)
-          ]);
-          const postagemAtual=leituras[0],configAtual=leituras[1],videoAtual=leituras[2];
-          if(!postagemAtual.exists()) throw new Error('A postagem deixou de existir.');
-          const dadosPostagem=postagemAtual.data()||{};
-          if(dadosPostagem.excluido===true||!['aguardando_legenda','aguardando_agendamento'].includes(String(dadosPostagem.status||''))) throw new Error('A postagem já avançou em outra aba.');
-          if(String(dadosPostagem.cliente||'')!==String(p.cliente||'')) throw new Error('O cliente da postagem mudou em outra aba.');
-          if(!configAtual.exists()||configAtual.data().tipoEntrega!=='entrega_direta') throw new Error('A configuração de entrega direta não está mais confirmada.');
-          if(videoRef){
-            if(!videoAtual?.exists()) throw new Error('O vídeo canônico não existe mais.');
-            const dadosVideo=videoAtual.data()||{};
-            if(String(dadosPostagem.videoId||'')!==String(p.videoId)||String(dadosVideo.postagemId||'')!==String(p.id)) throw new Error('O vínculo vídeo/postagem mudou em outra aba.');
-            if(String(dadosVideo.status||'')!=='aprovado'||dadosVideo.clienteAprovou!==true) throw new Error('O vídeo ainda não possui aprovação canônica do cliente.');
-            tx.update(videoRef,{status:'finalizado',clienteAprovou:true,finalizadoEm:arquivadaEm,finalizadoVia:'entrega_direta (conciliador retroativo)'});
-          }else if(dadosPostagem.origemManual!==true){
-            throw new Error('A postagem não possui vídeo nem origem manual confirmada.');
-          }
-          tx.update(postagemRef,{
-            status:'arquivada_sem_postagem',arquivadaPor:'sistema (conciliador — cliente virou entrega direta)',arquivadaEm,
-            notaCorrecao:'Cliente configurado como entrega direta depois dessa postagem já existir — reciclado automaticamente, sem precisar de legenda/agendamento.'
-          });
-        });
+        /* CP297: grava pelo servidor (mesmas conferências, dentro de uma transação). */
+        await chamarServicoI165('postagem_conciliar_entrega_direta_cp297',{postagemId:p.id});
       }catch(e){
         console.error('Entrega direta retroativa preservada para nova tentativa:',p.id,e);
         registrarLogAutomacao('entrega_direta_conciliacao_bloqueada',p.id,e?.code||e?.message||'conflito');
@@ -36452,23 +36387,9 @@ window.setGerenciaSub = function(qual, el){
         registrarLogAutomacao('video_trafego_conciliacao_bloqueada',p.id,'sem_video_canonico');
         continue;
       }
-      const postagemRef=doc(db,'postagens',p.id),videoRef=doc(db,'videos_producao',p.videoId);
-      const arquivadaEm=new Date().toISOString();
       try{
-        await runTransaction(db,async tx=>{
-          const [postagemAtual,videoAtual]=await Promise.all([tx.get(postagemRef),tx.get(videoRef)]);
-          if(!postagemAtual.exists()||!videoAtual.exists()) throw new Error('O vídeo ou a postagem canônica deixou de existir.');
-          const dadosPostagem=postagemAtual.data()||{},dadosVideo=videoAtual.data()||{};
-          if(dadosPostagem.excluido===true||!['aguardando_legenda','aguardando_agendamento'].includes(String(dadosPostagem.status||''))) throw new Error('A postagem já avançou em outra aba.');
-          if(!ehVideoDeTrafego(dadosPostagem.titulo)) throw new Error('O título deixou de identificar um vídeo de tráfego.');
-          if(String(dadosPostagem.videoId||'')!==String(p.videoId)||String(dadosVideo.postagemId||'')!==String(p.id)) throw new Error('O vínculo vídeo/postagem mudou em outra aba.');
-          if(String(dadosVideo.status||'')!=='aprovado'||dadosVideo.clienteAprovou!==true) throw new Error('O vídeo ainda não possui aprovação canônica do cliente.');
-          tx.update(videoRef,{status:'finalizado',clienteAprovou:true,finalizadoEm:arquivadaEm,finalizadoVia:'video_trafego (conciliador retroativo)'});
-          tx.update(postagemRef,{
-            status:'cancelada_video_trafego',arquivadaPor:'sistema (conciliador — vídeo de tráfego)',arquivadaEm,
-            notaCorrecao:'Vídeo de tráfego — a agência não posta, só entrega pro cliente usar como anúncio. Cancelado da fila de legenda/agendamento automaticamente.'
-          });
-        });
+        /* CP297: grava pelo servidor (mesmas conferências, dentro de uma transação). */
+        await chamarServicoI165('postagem_conciliar_trafego_cp297',{postagemId:p.id});
       }catch(e){
         console.error('Vídeo de tráfego retroativo preservado para nova tentativa:',p.id,e);
         registrarLogAutomacao('video_trafego_conciliacao_bloqueada',p.id,e?.code||e?.message||'conflito');

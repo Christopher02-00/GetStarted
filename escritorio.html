@@ -7537,40 +7537,9 @@ window.htmlVideosPorDia = function(lista, compacto, alvoId, mostrarEditor){
     if(!['Amanda','Chris'].includes(usuarioAtual)){ mostrarToast('Essa ação é da Amanda; Chris mantém a contingência administrativa.', 'erro'); return; }
     if(!confirm('Desfazer a confirmação de que o cliente aprovou? O vídeo volta a aguardar o cliente e a mesma postagem fica pausada, sem ser apagada.')) return;
     try{
-      const videoRef=doc(db,'videos_producao',id);
-      const [videoSnap,postSnap]=await Promise.all([
-        getDoc(videoRef),getDocs(query(collection(db,'postagens'),where('videoId','==',id)))
-      ]);
-      if(!videoSnap.exists()) throw new Error('O vídeo não existe mais.');
-      const registros=postSnap.docs.map(d=>({id:d.id,...d.data()}));
-      const resolucao=resolverPostagemCanonicaLegendaV118(registros,{id,...videoSnap.data()});
-      if(resolucao.estado!=='confirmado'||!resolucao.postagem) throw new Error('A postagem canônica não pôde ser confirmada; nada foi desfeito por suposição.');
-      const postagemRef=doc(db,'postagens',String(resolucao.postagem.id));
-      await runTransaction(db,async tx=>{
-        const [videoAtualSnap,postagemAtualSnap]=await Promise.all([tx.get(videoRef),tx.get(postagemRef)]);
-        if(!videoAtualSnap.exists()||!postagemAtualSnap.exists()) throw new Error('O estado mudou durante a confirmação.');
-        const videoAtual=videoAtualSnap.data()||{};
-        const postagemAtual=postagemAtualSnap.data()||{};
-        if(videoAtual.excluido===true||postagemAtual.excluido===true){
-          throw new Error('O vídeo ou a postagem foi arquivado; nada foi reaberto.');
-        }
-        if(videoAtual.status!=='aprovado'||videoAtual.clienteAprovou!==true){
-          throw new Error('A aprovação do cliente mudou em outra aba; nada foi alterado.');
-        }
-        if(!['aguardando_legenda','aguardando_agendamento'].includes(String(postagemAtual.status||''))){
-          throw new Error('Esta confirmação já avançou. Desfaça primeiro o agendamento; conteúdo publicado não pode ser reaberto aqui.');
-        }
-        if(String(videoAtual.postagemId||'')!==postagemRef.id||String(postagemAtual.videoId||'')!==id){
-          throw new Error('A identidade canônica mudou em outra aba; recarregue antes de tentar novamente.');
-        }
-        tx.update(postagemRef,{
-          status:'aguardando_reconfirmacao_cliente',excluido:false,
-          estadoAntesDesfazer:String(postagemAtual.status||''),
-          confirmacaoClienteDesfeitaEm:new Date().toISOString(),
-          confirmacaoClienteDesfeitaPor:atorRealDaSessao()
-        });
-        tx.update(videoRef,{status:'aguardando_cliente',clienteAprovou:false,clienteAprovouEm:'',clienteAprovouPor:'',postagemId:postagemRef.id});
-      });
+      // CP296: grava pelo servidor (mesmas conferências e campos).
+      const r=await chamarServicoI165('postagem_desfazer_aprovacao_cp296',{videoId:String(id)});
+      if(r?.estado!=='gravado') throw new Error('O servidor não confirmou o desfazer.');
       registrarHistorico('videos_producao',id,'Confirmação do cliente desfeita — postagem canônica preservada');
       mostrarToast('Confirmação desfeita — a mesma postagem ficou pausada e será reativada no próximo aceite.');
     }catch(e){
@@ -7626,59 +7595,9 @@ window.htmlVideosPorDia = function(lista, compacto, alvoId, mostrarEditor){
     if(!motivo) return;
     try{
       const videoRef=doc(db,'videos_producao',id);
-      const [videoInicialSnap,postSnap]=await Promise.all([
-        getDoc(videoRef),getDocs(query(collection(db,'postagens'),where('videoId','==',id)))
-      ]);
-      if(!videoInicialSnap.exists()) throw new Error('O vídeo não existe mais. Nada foi alterado.');
-      const registros=postSnap.docs.map(d=>({id:d.id,...d.data()}));
-      const videoInicial={id,...videoInicialSnap.data()};
-      const resolucao=resolverPostagemCanonicaLegendaV118(registros,videoInicial);
-      if(resolucao.estado!=='confirmado'||!resolucao.postagem){
-        throw new Error('A postagem canônica deste vídeo não pôde ser confirmada. Nenhuma cópia foi escolhida e o ajuste foi bloqueado.');
-      }
-      const canonicaId=String(resolucao.postagem.id);
-      const referencias=registros.map(p=>doc(db,'postagens',String(p.id)));
-      await runTransaction(db,async tx=>{
-        const leituras=await Promise.all([tx.get(videoRef),...referencias.map(ref=>tx.get(ref))]);
-        const videoAtualSnap=leituras[0];
-        if(!videoAtualSnap.exists()) throw new Error('O vídeo deixou de existir durante o ajuste.');
-        const videoAtual={id,...videoAtualSnap.data()};
-        const postagensAtuais=leituras.slice(1).filter(s=>s.exists()).map(s=>({id:s.id,...s.data()}));
-        const resolucaoAtual=resolverPostagemCanonicaLegendaV118(postagensAtuais,videoAtual);
-        if(resolucaoAtual.estado!=='confirmado'||String(resolucaoAtual.postagem?.id||'')!==canonicaId){
-          throw new Error('A postagem canônica mudou em outra aba; o ajuste não foi aplicado.');
-        }
-        const postagemAtual=resolucaoAtual.postagem;
-        if(!['aguardando_legenda','aguardando_agendamento'].includes(String(postagemAtual.status||''))){
-          throw new Error('Antes de pedir correção, desfaça o agendamento na fila da Cecília. Conteúdo agendado, em publicação ou encerrado não é reaberto silenciosamente.');
-        }
-        const canonicaRef=doc(db,'postagens',canonicaId);
-        tx.update(canonicaRef,{
-          status:'em_correcao',excluido:false,
-          estadoAntesCorrecao:{
-            status:String(postagemAtual.status||''),
-            dataAgendada:String(postagemAtual.dataAgendada||''),
-            horaAgendada:String(postagemAtual.horaAgendada||''),
-            agendadoPor:String(postagemAtual.agendadoPor||''),
-            legenda:String(postagemAtual.legenda||''),
-            legendaYoutube:String(postagemAtual.legendaYoutube||''),
-            legendaLinkedin:String(postagemAtual.legendaLinkedin||''),
-            legendaInstagram:String(postagemAtual.legendaInstagram||''),
-            legendaTiktok:String(postagemAtual.legendaTiktok||''),
-            legendaPor:String(postagemAtual.legendaPor||''),
-            legendaEm:String(postagemAtual.legendaEm||''),
-            legendaOrigem:String(postagemAtual.legendaOrigem||'')
-          },
-          dataAgendada:'',horaAgendada:'',agendadoPor:'',agendadoEm:'',
-          correcaoSolicitadaEm:new Date().toISOString(),correcaoSolicitadaPor:usuarioAtual||'Amanda'
-        });
-        tx.update(videoRef,{
-          status:'correcao', correcao:'[Cliente pediu depois de já aprovado] '+motivo,
-          clienteAprovou:false,clienteAprovouEm:'',clienteAprovouPor:'',
-          correcaoSolicitadaEm:new Date().toISOString(),enviadoParaCliente:false,
-          postagemId:canonicaId
-        });
-      });
+      // CP296: grava pelo servidor (mesmas conferências e campos).
+      const r=await chamarServicoI165('postagem_ajuste_pos_aprovado_cp296',{videoId:String(id),motivo:String(motivo)});
+      if(r?.estado!=='gravado') throw new Error('O servidor não confirmou o ajuste.');
       await reiniciarPrazoPorAjuste(id,usuarioAtual);
       registrarHistorico('videos_producao',id,'Cliente pediu ajuste após já ter aprovado — postagem canônica preservada',motivo);
       const vSnap=await getDoc(videoRef);
@@ -35591,7 +35510,9 @@ window.setGerenciaSub = function(qual, el){
     /* 29/07/2026 — mesmo caminho da legenda: não vira mais demanda.
        A postagem entra na fila de agendamento da Cecília, que ela abre
        pelo botão amarelo com o número do lado. */
-    await updateDoc(doc(db,'postagens', postagemId), { demandaAgendamentoCriada: true });
+    // CP296: grava pelo servidor (mesma conferência: aguardando agendamento, sem marca ainda).
+    const r = await chamarServicoI165('postagem_fila_agendamento_cp296', { postagemId: String(postagemId) });
+    if(r?.estado!=='gravado') return;
     registrarLogAutomacao('postagem_pronta_pra_agendar', postagemId, 'Entrou na fila da Cecília (sem demanda)');
   }
 

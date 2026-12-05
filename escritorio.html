@@ -14223,44 +14223,9 @@ ${envioI52&&['Chris','Amanda'].includes(usuarioAtual)?`          <div class="car
       if(!['Amanda','Cecília','Chris'].includes(usuarioAtual))throw new Error('Papel sem acesso a esta operação.');
     };
     conferirSessao();
-    await runTransaction(db,async tx=>{
-      conferirSessao();
-      const ps=await tx.get(ref);if(!ps.exists())throw new Error('A postagem não existe mais.');
-      const p={...ps.data(),id:ps.id};
-      if(p.publicacaoStokki?.operacaoId===acao.operacaoId)return;
-      if(m.assinatura(p)!==m.assinatura(inicial))throw new Error('A publicação mudou em outra aba. Reabra para conferir os dados atuais; nada foi sobrescrito.');
-      const vr=p.videoId?doc(db,'videos_producao',String(p.videoId)):null;
-      const vs=vr?await tx.get(vr):null,v=vs?.exists()?vs.data():null;
-      if(vr&&(!v||v.excluido===true||v.cliente!=='stokki'||v.postagemId!==p.id||v.clienteAprovou!==true||!['aprovado','finalizado'].includes(v.status)))throw new Error('O vídeo não está mais aprovado e vinculado a esta postagem.');
-      if(!vr&&p.origemManual!==true)throw new Error('Origem da postagem não confirmada.');
-      const identidade=v?confirmarIdentidadeCalendarioVideoPostagemV118(p,v):{estado:'manual',moderna:false,slug:'stokki'};
-      if(v&&!['moderna','legado'].includes(identidade.estado))throw new Error('A identidade do calendário mudou; nada foi associado por título.');
-      if(identidade.moderna&&identidade.slug!=='stokki')throw new Error('O vínculo aponta para outro cliente. Nenhum calendário foi alterado.');
-      if(['agendar','restaurar','desfazer_publicacao','adicionar','definir_redes'].includes(acao.tipo)){
-        const cfg=await tx.get(doc(db,'clientes_config','stokki'));
-        if(!cfg.exists()||!clientePermiteReagendarR5(cfg.data(),m.horarioBrasilia().slice(0,10),'stokki'))throw new Error('O cadastro operacional da Stokki precisa de conferência. Amanda ou Chris pode conferir em Central de Clientes → Confirmar cadastro operacional. Sua data digitada foi preservada.');
-      }
-      const resultado=m.alterar(p,acao,{...contexto,em:new Date().toISOString()});
-      const mudaConclusao=['postado','cancelada_manual'].includes(p.status)!==resultado.concluiu||
-        (p.status==='postado')!==resultado.publicado;
-      let cr=null,items=null;
-      if(mudaConclusao&&identidade.moderna){
-        cr=doc(db,'calendarios',identidade.slug);
-        const ocupacao=await tx.get(doc(db,'calendarios_ocupacao',identidade.slug,'competencias',identidade.competencia,'itens',identidade.itemId));
-        if(!ocupacao.exists()||ocupacao.data().videoId!==p.videoId)throw new Error('O vínculo preparado não confirma este vídeo como dono do item. Nenhum item foi escolhido por aproximação.');
-        const cs=await tx.get(cr);
-        if(!cs.exists())throw new Error('O calendário canônico não existe mais.');
-        const cal=cs.data();items=(cal.items||[]).map(it=>it?{...it}:it);
-        const indices=items.map((it,i)=>({it,i})).filter(({it})=>it&&it.excluido!==true&&it.itemId===identidade.itemId&&mesDoItemCalendario(cal,it)===identidade.competencia);
-        if(indices.length!==1||(indices[0].it.postagemId&&String(indices[0].it.postagemId)!==p.id))throw new Error('O item exato do calendário está ausente, duplicado ou vinculado a outra postagem.');
-        const {it,i}=indices[0];items[i]={...it,postagemId:p.id,posted:resultado.publicado,agendado:false};
-      }
-      conferirSessao();
-      tx.update(ref,{...resultado.patch,historico:arrayUnion(resultado.historico)});
-      if(cr)tx.update(cr,{items,updatedAt:new Date().toISOString()});
-      if(vr&&mudaConclusao)tx.update(vr,{status:resultado.concluiu?'finalizado':'aprovado',
-        finalizadoEm:resultado.concluiu?new Date().toISOString():'',finalizadoVia:resultado.concluiu?'publicacao_stokki_i30':''});
-    });
+    /* CP302 (enxugar rules, parte 6b): a ação é gravada pelo servidor, com as mesmas conferências (assinatura, vídeo, identidade,
+       cadastro operacional, item exato do calendário). */
+    await chamarServicoI165('postagem_acao_stokki_cp302',{postagemId:inicial.id,assinaturaInicial:m.assinatura(inicial),acaoStokki:acao});
     conferirSessao();
     let recibo;
     try{recibo=await comTimeoutCalendarioOperacional(_getDocFromServerFB(ref),'Recibo da publicação Stokki',12000);}

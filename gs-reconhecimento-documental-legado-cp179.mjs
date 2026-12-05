@@ -1,6 +1,6 @@
 /* CP179: reconhecer uma entrega documental já confirmada pelo serviço vigente.
  * Não reconfirma arquivo, não aprova pessoa e não modifica calendário. */
-import{assinaturaOrigemDemandaCp138,hashPedidoDocumentoCp138,identidadeOrigemCompativelCp138}from'./gs-planejamento-social-i155.mjs?v=562c1190f069527e64205bfe5879b420adc5a2a1ce5a937d10055e8b4e81cb68';
+import{assinaturaOrigemDemandaCp138,hashPedidoDocumentoCp138,identidadeOrigemCompativelCp138}from'./gs-planejamento-social-i155.mjs?v=f45ef8e0787974184f5fcde19c623711a6468a9814ec19f83e94f4181c0b844c';
 const camposContexto=['uid','nome','atorReal','sessao','geracao'],ocupadas=new Set();
 const idValido=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,180}$/.test(x),hashValido=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const exigir=(ok,msg)=>{if(!ok)throw Error(msg);};

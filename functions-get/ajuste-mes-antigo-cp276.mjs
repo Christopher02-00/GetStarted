@@ -5,14 +5,20 @@
 // 1) `ajuste_mes_antigo_encerrar_cp276` (só o Chris): no mesmo formato do CP274/CP143, cancela os pedidos do mês ainda abertos, cancela o
 //    aviso do cliente e o atalho, e arquiva a marca do mês guardando a anterior em `anteriorCp276`. Nada é apagado. Idempotente.
 // 2) `mesAbreNoEditorCp276` é a guarda que os escritores usam antes de marcar um mês como em ajuste.
+// CP304 (05/12/2026, Chris: Divina 2027-01): mês COM preparação que ficou sem nenhum conteúdo ativo (todos retirados/excluídos com
+//    histórico) e a Amanda devolveu pedindo para excluir o mês inteiro. Não há o que ajustar nem reenviar, e a preparação com documento
+//    único não pode ser retirada do ciclo. A mesma ação passa a encerrar esse mês (arquivado, motivo próprio, `mesVazioCp304`).
 import {validarContaEsperadaI165} from './intencao-operacao.mjs';
 import {exigirI165,idFisicoI165} from './lib/gs-contexto-operacional-i165.mjs';
 import {envelopeCentralR80} from './codec-central-r80.mjs';
+import {mesDoItemCalendario} from './lib/guardas-stokki-i165.mjs';
 
 export const ACAO_ENCERRAR_MES_ANTIGO_CP276 = 'ajuste_mes_antigo_encerrar_cp276';
 export const ACOES_MES_ANTIGO_CP276 = Object.freeze([ACAO_ENCERRAR_MES_ANTIGO_CP276]);
 export const ESTADOS_AJUSTE_CP276 = Object.freeze(['ajuste_interno', 'aguardando_interna', 'aprovado_interno']);
 export const MOTIVO_CP276 = 'Mês anterior ao processo atual (sem preparação nem continuidade); ajuste encerrado pelo Chris.';
+export const MOTIVO_VAZIO_CP304 = 'Mês sem nenhum conteúdo ativo (todos retirados com histórico); encerrado pelo Chris.';
+export const ativosNoMesCp304 = (cal, competencia) => ((cal && cal.items) || []).filter(it => it && it.excluido !== true && it.retirado !== true && mesDoItemCalendario(cal, it) === competencia).length;
 const CICLO = /^(20\d{2}-(0[1-9]|1[0-2]))__([a-z0-9][a-z0-9._-]{0,119})$/;
 const e = (ok, msg) => exigirI165(ok, 'cp276', msg);
 
@@ -36,12 +42,13 @@ export async function operarMesAntigoCp276(db, auth, d, {agora = new Date()} = {
   return envelopeCentralR80(await db.runTransaction(async tx => {
     const [cs, abre] = await Promise.all([tx.get(calRef), mesAbreNoEditorCp276(db, tx, ciclo)]);
     e(cs.exists, 'Calendário não encontrado.');
-    e(!abre, 'Este mês tem preparação ou continuidade: abra e resolva o ajuste no editor.');
     const cal = cs.data() || {}, marca = (cal.aprovacaoMeses || {})[competencia] || null, em = agora.toISOString();
+    const vazioCp304 = abre && ativosNoMesCp304(cal, competencia) === 0;
+    e(!abre || vazioCp304, 'Este mês tem conteúdos: abra e resolva o ajuste no editor.');
     if (marca?.status === 'arquivado' && marca.anteriorCp276) return {schema: 1, estado: 'ja_encerrado', ciclo, pedidosCancelados: [], marca};
     e(marca && ESTADOS_AJUSTE_CP276.includes(marca.status), 'Este mês não está em ajuste. Nada foi alterado.');
     const meta = p => ({schema: 1, estado: 'cancelado', ciclo, demandaId: String(p.demandaId || ''), operationId: String(p.operationId || ''), itemId: String(p.itemId || ''),
-      motivo: MOTIVO_CP276, por: 'Chris', atorReal: ator.real, uid: ator.uid, em, operacao: d.operacao, cp276: true});
+      motivo: vazioCp304 ? MOTIVO_VAZIO_CP304 : MOTIVO_CP276, por: 'Chris', atorReal: ator.real, uid: ator.uid, em, operacao: d.operacao, cp276: true});
     const mapa = {...(cal.pedidosAjusteClienteI71 || {})}, cancelados = [];
     for (const [k, p] of Object.entries(mapa)) {
       if (!p || p.competencia !== competencia || p.cancelamentoCp143) continue;
@@ -52,7 +59,7 @@ export async function operarMesAntigoCp276(db, auth, d, {agora = new Date()} = {
     if (cancelados.length) patch.pedidosAjusteClienteI71 = mapa;
     const atalho = cal.pedidoAjusteCliente;
     if (atalho && atalho.competencia === competencia && !atalho.cancelamentoCp143) patch.pedidoAjusteCliente = {...atalho, cancelamentoCp143: meta(atalho)};
-    patch['aprovacaoMeses.' + competencia] = {...marca, status: 'arquivado', arquivamentoManual: true, por: 'Chris', em, motivoArquivamento: MOTIVO_CP276,
+    patch['aprovacaoMeses.' + competencia] = {...marca, status: 'arquivado', arquivamentoManual: true, por: 'Chris', em, motivoArquivamento: vazioCp304 ? MOTIVO_VAZIO_CP304 : MOTIVO_CP276, ...(vazioCp304 ? {mesVazioCp304: true} : {}),
       anteriorCp276: {status: marca.status, por: marca.por || '', em: marca.em || '', motivoAjuste: marca.motivoAjuste || '', pedidoAjusteOperationId: marca.pedidoAjusteOperationId || ''}};
     avisos.forEach((a, i) => { if (a.exists && a.data().cancelado !== true) tx.update(a.ref, {cancelado: true, cancelamentoCp143: meta(mapa[cancelados[i]])}); });
     tx.update(calRef, patch);

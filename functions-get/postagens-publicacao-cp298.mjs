@@ -33,7 +33,7 @@ export function identidadePostagemR5Cp298(post) {
   return JSON.stringify(['videoId', 'cliente', 'calendarClienteSlug', 'calendarItemId', 'calendarCompetencia', 'calendarItemIdx', 'origemManual', 'vinculoSessao', 'dataAgendada', 'horaAgendada', 'agendadoEm', 'reagendadoEm', 'confirmacaoPostagemCriada']
     .map(k => ['agendadoEm', 'reagendadoEm'].includes(k) ? marcadorTemporalAlertaV135(post[k]) : post[k] ?? null));
 }
-function clientePermiteReagendarR5(config, hoje, slug = '') {
+export function clientePermiteReagendarR5Cp298(config, hoje, slug = '') {
   if (!config || !(config.ativo === true || config.clienteInativo === false)) return false;
   if (['zeens', 'otica-visao-araucaria'].includes(slug.toLowerCase())) return false;
   if (config.clienteInativo === true || config.ativo === false || config.excluido === true || config.arquivado === true || config.arquivadoEm || config.unificadoEm || config.unificadoPara ||
@@ -208,7 +208,7 @@ export async function operarPublicacaoCp298(db, auth, dados, { agora = new Date(
         const slug = s(post.cliente).trim();
         if (!slug || s(post.calendarClienteSlug || slug) !== slug) throw falha('O cliente físico do agendamento não é inequívoco.');
         const config = await tx.get(db.doc('clientes_config/' + slug));
-        if (!config.exists || !clientePermiteReagendarR5(config.data(), hojeBR(agora), slug)) throw falha('A atividade e o serviço de postagem deste cliente não estão comprovados. O histórico ainda pode ser encerrado sem reativá-lo.');
+        if (!config.exists || !clientePermiteReagendarR5Cp298(config.data(), hojeBR(agora), slug)) throw falha('A atividade e o serviço de postagem deste cliente não estão comprovados. O histórico ainda pode ser encerrado sem reativá-lo.');
       }
       const em = agora.toISOString(), por = ator.real;
       let patchPost = null;

@@ -15310,12 +15310,13 @@ ${envioI52&&['Chris','Amanda'].includes(usuarioAtual)?`          <div class="car
       }
       validarFormularioI84();
       const dadosLegenda={legendaPor:atorRealDaSessao(),legendaEm:new Date().toISOString(),status:'aguardando_agendamento'};
+      let entradaStokkiCp299=null;
 
       if(ehClienteMultiPlataforma(cliente)){
         const m=await carregarModuloStokkiI30();
         const form=Array.from(document.querySelectorAll('[data-stokki-legendas]')).find(el=>el.dataset.stokkiLegendas===id);
         if(!form)throw new Error('Reabra os campos da Stokki antes de salvar.');
-        const entrada=m.lerLegendas(form);
+        const entrada=m.lerLegendas(form);entradaStokkiCp299=entrada;
         Object.assign(dadosLegenda,m.prepararLegendas(postagemInicial,entrada.selecionadas,entrada.textos,atorRealDaSessao(),dadosLegenda.legendaEm));
         /* Ponteiro legado ausente usa o corredor V123 já existente. Não
            migrar esse vídeo nem alargar Rules por causa de campos novos. */
@@ -15342,61 +15343,21 @@ ${envioI52&&['Chris','Amanda'].includes(usuarioAtual)?`          <div class="car
       }
 
       const camposConteudo=Object.keys(dadosLegenda).filter(k=>!['legendaPor','legendaEm','status'].includes(k));
-      await runTransaction(db,async tx=>{
-        const atualSnap=await tx.get(postagemRef);
-        if(!atualSnap.exists()) throw new Error('Esta postagem não existe mais.');
-        const atual=atualSnap.data()||{},videoId=atual.videoId||'';
-        if(jsonEstavel(atual.referenciaLegendaI78||null)!==jsonEstavel(postagemInicial.referenciaLegendaI78||null))throw Error('A identificação deste conteúdo mudou. Seu texto foi preservado para conferir.');
-        if(atual.excluido===true) throw new Error('A postagem foi arquivada em outra aba; a legenda não foi salva.');
-        const videoRef=videoId?doc(db,'videos_producao',videoId):null;
-        const videoSnap=videoRef?await tx.get(videoRef):null;
-        const postagemPreferida=videoSnap?.exists()?String(videoSnap.data().postagemId||''):'';
-        if(postagemPreferida&&postagemPreferida!==id) throw new Error('Existe outra postagem canônica para este vídeo. Esta cópia não será movimentada.');
-        if(videoRef){
-          if(!videoSnap?.exists()) throw new Error('O vídeo de origem não existe mais.');
-          if(videoSnap.data().excluido===true) throw new Error('O vídeo foi arquivado em outra aba; a legenda não foi salva.');
-          if(videoSnap.data().clienteAprovou!==true||String(videoSnap.data().status||'')!=='aprovado'){
-            throw new Error('A aprovação do vídeo mudou em outra aba; a legenda não foi avançada.');
-          }
-          if(String(videoId)!==String(videoIdInicial)) throw new Error('A postagem mudou de vídeo em outra aba.');
-          const resolucaoAtual=resolverPostagemCanonicaLegendaV118([{
-            id,...atual
-          }],{id:videoId,...videoSnap.data()});
-          if(postagemPreferida){
-            if(resolucaoAtual.estado!=='confirmado'||String(resolucaoAtual.postagem?.id||'')!==String(id)) throw new Error('O vínculo canônico mudou em outra aba.');
-          }else if(resolucaoAtual.estado==='confirmacao_manual'){
-            if(!confirmouCanonicaManual) throw new Error('A confirmação manual expirou; reabra a fila antes de salvar.');
-          }else if(resolucaoAtual.estado!=='confirmado'||String(resolucaoAtual.postagem?.id||'')!==String(id)){
-            throw new Error('A identidade moderna não pôde ser confirmada. Nada foi salvo.');
-          }
-        }
-        if(escolha){
-          const referenciaAtualI106=referenciaI106(atual);
-          if(!referenciaAtualI106||referenciaAtualI106.itemId!==escolha.itemId||referenciaAtualI106.competencia!==escolha.calendarCompetencia||referenciaAtualI106.calendarId!==escolha.clienteSlug||
-             (escolha.manual&&jsonEstavel(atual.referenciaLegendaI78)!==jsonEstavel(escolha.referencia)))throw Error('O conteúdo identificado mudou em outra aba. Seu texto foi preservado.');
-          const calI106=await tx.get(doc(db,'calendarios',escolha.clienteSlug));
-          const itensI106=calI106.exists()?(calI106.data().items||[]).filter(i=>i.excluido!==true&&i.itemId===escolha.itemId&&mesDoItemCalendario(calI106.data(),i)===escolha.calendarCompetencia):[];
-          if(itensI106.length!==1||(escolha.assinaturaLinhaI106?linhasReferenciaI78([{id:escolha.clienteSlug,data:calI106.data()}],slugClienteCanonico(cliente)).find(l=>l.itemId===escolha.itemId&&l.competencia===escolha.calendarCompetencia)?.assinatura!==escolha.assinaturaLinhaI106:jsonEstavel({...itensI106[0],calendarCompetencia:escolha.calendarCompetencia})!==escolha.assinatura))throw Error('O conteúdo do calendário mudou após você trazer a legenda. Confira a versão atual; seu texto foi preservado.');
-        }
-        /* A aprovação já grava postagemId no vídeo. A Gabi precisa apenas
-           avançar a postagem; tentar "reforçar" o vínculo no vídeo fazia a
-           transação inteira ser negada pelas regras do papel dela. A leitura
-           acima continua protegendo contra uma cópia não canônica. */
-        const conteudoIgual=camposConteudo.every(campo=>campo==='publicacaoStokki'
-          ? JSON.stringify(atual[campo]?.selecionadas)===JSON.stringify(dadosLegenda[campo]?.selecionadas)
-          : String(atual[campo]||'')===String(dadosLegenda[campo]||''));
-        if(atual.status!=='aguardando_legenda'){
-          const etapasPosteriores=['aguardando_agendamento','agendado','confirmando_postagem','postado','finalizado',
-            'cancelada_manual','arquivada_sem_postagem','cancelada_video_trafego'];
-          if(etapasPosteriores.includes(String(atual.status||''))&&conteudoIgual){
-            return;
-          }
-          throw new Error('A postagem já avançou para '+String(atual.status||'outra etapa')+' e não será regredida.');
-        }
-        if(cliente==='stokki'&&JSON.stringify(sessaoLegendaI30)!==JSON.stringify(contextoStokkiI30()))throw new Error('O perfil mudou; reabra a fila para confirmar a legenda.');
-        validarFormularioI84();
-        tx.update(postagemRef,dadosLegenda);
-        if(videoRef&&!postagemPreferida) tx.update(videoRef,{postagemId:id});
+      if(escolha){
+        /* CP299: a conferência da assinatura da linha (o calendário não mudou depois de trazer a legenda) fica aqui, logo antes da
+           gravação; o servidor confere de novo que o item continua único e ativo no mês. */
+        const calI106=await _getDocFromServerFB(doc(db,'calendarios',escolha.clienteSlug));
+        const itensI106=calI106.exists()?(calI106.data().items||[]).filter(i=>i.excluido!==true&&i.itemId===escolha.itemId&&mesDoItemCalendario(calI106.data(),i)===escolha.calendarCompetencia):[];
+        if(itensI106.length!==1||(escolha.assinaturaLinhaI106?linhasReferenciaI78([{id:escolha.clienteSlug,data:calI106.data()}],slugClienteCanonico(cliente)).find(l=>l.itemId===escolha.itemId&&l.competencia===escolha.calendarCompetencia)?.assinatura!==escolha.assinaturaLinhaI106:jsonEstavel({...itensI106[0],calendarCompetencia:escolha.calendarCompetencia})!==escolha.assinatura))throw Error('O conteúdo do calendário mudou após você trazer a legenda. Confira a versão atual; seu texto foi preservado.');
+      }
+      if(cliente==='stokki'&&JSON.stringify(sessaoLegendaI30)!==JSON.stringify(contextoStokkiI30()))throw new Error('O perfil mudou; reabra a fila para confirmar a legenda.');
+      validarFormularioI84();
+      /* CP299: a legenda é gravada pelo servidor (mesmas conferências: identidade canônica, vídeo aprovado, origem, sem regredir etapa). */
+      await chamarServicoI165('postagem_salvar_legenda_cp299',{
+        postagemId:id,videoIdInicial,confirmouCanonicaManual,referenciaEsperada:jsonEstavel(postagemInicial.referenciaLegendaI78||null),
+        legenda:String(dadosLegenda.legenda||''),
+        ...(entradaStokkiCp299?{selecionadas:entradaStokkiCp299.selecionadas,textos:entradaStokkiCp299.textos}:{}),
+        escolha:escolha?{itemId:escolha.itemId,clienteSlug:escolha.clienteSlug,calendarCompetencia:escolha.calendarCompetencia,manual:escolha.manual===true,referencia:escolha.referencia||null}:null
       });
       const recibo=await _getDocFromServerFB(postagemRef);
       validarSessaoI84();
@@ -29766,63 +29727,10 @@ window.setGerenciaSub = function(qual, el){
          meio. Se ela só colar um link/print sem escrever o texto aqui,
          cai no fluxo antigo (não dá pra popular a legenda sem o texto). */
       if(ehLegenda && texto){
-        exigirLegendaI79(texto); // U2 (10/11/2026): este atalho antigo só checava texto não vazio
-        if(!['Gabrielle','Fernanda','Chris'].includes(usuarioAtual)) throw new Error('A confirmação da legenda pertence ao Chris.');
-        const postRef = doc(db,'postagens', d.postagemId);
-        const demandaRef=doc(db,'demandas',id);
-        const resultadoLegenda=await runTransaction(db,async tx=>{
-          const [postagemSnap,demandaSnap]=await Promise.all([tx.get(postRef),tx.get(demandaRef)]);
-          if(!postagemSnap.exists()) throw new Error('A postagem ligada a esta demanda não existe mais. Nada foi concluído.');
-          if(!demandaSnap.exists()) throw new Error('A demanda não existe mais. Nada foi concluído.');
-          const postagem={id:postagemSnap.id,...postagemSnap.data()};
-          const demanda=demandaSnap.data()||{};
-          if(postagem.excluido===true) throw new Error('A postagem foi arquivada. A demanda não será concluída por cima dela.');
-          if(String(demanda.postagemId||'')!==String(postagem.id)) throw new Error('A demanda aponta para outra postagem. Nada foi associado.');
-          const videoId=String(postagem.videoId||'').trim();
-          if(!videoId) throw new Error('Esta demanda antiga não possui vídeo canônico. Use a fila de legendas para conferir manualmente.');
-          const videoRef=doc(db,'videos_producao',videoId);
-          const videoSnap=await tx.get(videoRef);
-          if(!videoSnap.exists()) throw new Error('O vídeo de origem não existe. Nada foi concluído.');
-          const video={id:videoId,...videoSnap.data()};
-          if(video.excluido===true) throw new Error('O vídeo foi arquivado. A demanda não será concluída por cima dele.');
-          if(String(video.status||'')!=='aprovado'||video.clienteAprovou!==true){
-            throw new Error('O vídeo não está mais aprovado pelo cliente. A legenda foi preservada.');
-          }
-          if(String(video.postagemId||'')!==String(postagem.id)){
-            throw new Error('O vídeo não aponta para esta postagem como canônica. Use a fila de legendas para conferir.');
-          }
-          const resolucao=resolverPostagemCanonicaLegendaV118([postagem],video);
-          if(resolucao.estado!=='confirmado'||String(resolucao.postagem?.id||'')!==String(postagem.id)){
-            throw new Error('A identidade canônica mudou. A legenda foi preservada sem avançar.');
-          }
-          const legendaAtual=String(postagem.legenda||'').trim();
-          if(legendaAtual){
-            if(legendaAtual===texto&&postagem.status==='aguardando_agendamento'&&demanda.status==='aprovada') return 'idempotente';
-            throw new Error('Esta postagem já possui outra legenda ou etapa. A demanda não foi concluída por cima dela.');
-          }
-          if(postagem.status!=='aguardando_legenda') throw new Error('A postagem não está mais aguardando legenda. Nada foi regredido.');
-          const temIdentidadeEditorial=String(postagem.calendarItemId||'').trim()&&
-            String(postagem.calendarClienteSlug||'').trim()&&
-            /^[0-9]{4}-(0[1-9]|1[0-2])$/.test(String(postagem.calendarCompetencia||''));
-          tx.update(postRef,{
-            legenda:texto,status:'aguardando_agendamento',
-            legendaPor:atorRealDaSessao(),legendaEm:new Date().toISOString(),
-            /* Demanda antiga prova o texto, não inventa identidade de
-               calendário. Só declara origem editorial quando o ponteiro
-               moderno já existe e foi confirmado acima. */
-            legendaOrigem:temIdentidadeEditorial?'calendario_editorial_v118':''
-          });
-          tx.update(demandaRef,{
-            status:'aprovada',provaTexto:texto,provaImagemUrl:link,
-            concluidaEm:serverTimestamp(),concluidoPor:atorRealDaSessao(),
-            notaConclusao:'Legenda sincronizada direto pra Cecília — sem aprovação da Amanda.'
-          });
-          return 'gravado';
-        });
-        if(usuarioAtual!=='Fernanda') darBaixaDemandaLegenda(d.postagemId).catch(()=>{});
-        if(usuarioAtual!=='Fernanda') criarDemandaAgendamentoAutomatica(d.postagemId).catch(e => console.error('Falha ao criar demanda automática de agendamento', e));
-        await finalizarConclusaoDemandaI82(contextoI82, resultadoLegenda==='idempotente'?'Esta legenda já estava confirmada na fila da Cecília.':'Legenda salva! Já caiu direto na fila da Cecília.');
-        return;
+        /* CP299: este atalho antigo gravava a postagem pela tela. A demanda de legenda já abre a fila (abrirLegendaDemandaI84, acima),
+           onde a legenda é salva pelo servidor; aqui só repetimos esse caminho. */
+        contextoI82.botao.disabled=false;contextoI82.botao.textContent='✅ Marcar como feita';
+        return abrirLegendaDemandaI84(d);
       }
 
       /* ===== AVISO NAO E TAREFA (25/07/2026) =====

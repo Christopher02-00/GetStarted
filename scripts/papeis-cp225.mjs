@@ -52,6 +52,10 @@ const agendaStokki = (stokki.match(/exigir\(\[([^\]]*)\]\.includes\(ctx\.papel\)
 const igual = (a, b) => [...a].sort().join() === [...b].sort().join();
 if (!agendaStokki || !igual(agendaStokki.replace(/'/g, '').split(','), fonte.funcoes.agendar)) erros.push('stokki-publicacao.mjs: quem opera a agenda da Stokki diverge de papeis-funcoes.json "agendar"');
 
+// 5. Servidor (CP299, salvar legenda): mesma lista de "legendar".
+const legendaServidor = (ler('functions-get/postagens-legenda-cp299.mjs').match(/PAPEIS_LEGENDAR_CP299 = Object\.freeze\(\[([^\]]*)\]\)/) || [])[1];
+if (!legendaServidor || !igual(legendaServidor.replace(/['\s]/g, '').split(','), fonte.funcoes.legendar)) erros.push('functions-get/postagens-legenda-cp299.mjs: PAPEIS_LEGENDAR_CP299 diverge de papeis-funcoes.json "legendar"');
+
 if (aplicar && !erros.length) { writeFileSync(join(raiz, 'firestore.rules'), rules); writeFileSync(join(raiz, 'escritorio.html'), tela); }
 if (erros.length) { console.error('❌ papéis divergentes:\n- ' + erros.join('\n- ')); process.exit(1); }
 console.log(`✅ papéis iguais na tela e nas rules · ${Object.entries(fonte.funcoes).map(([f, l]) => `${f}: ${l.join(', ')}`).join(' · ')}`);

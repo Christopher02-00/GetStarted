@@ -8246,304 +8246,40 @@ function projetarFonteLegendaPublicadaI164(cal,mes,{estadoDoMes,mesDoItem,aprova
       try{opcoes?.validarContexto?.();}
       catch(e){throw Object.assign(new Error('A aprovação foi salva, mas sua confirmação na tela ficou pendente. Recarregue a fila; não confirme novamente.'),{code:'gs/aprovacao-salva-pendente-i28',aprovacaoSalva:true,cause:e});}
     };
-    const videoRef=doc(db,'videos_producao',videoId);
-    const videoSnap = await getDoc(videoRef);
-    if(!videoSnap.exists()){
-      throw Object.assign(new Error('O vídeo não existe mais. Nenhuma aprovação ou postagem foi criada.'),{code:'gs/video-ausente'});
+    /* CP301 (enxugar rules, parte 6): a aprovação do cliente é gravada pelo servidor, com a mesma lógica que existia aqui
+       (entrega direta finaliza; postagem canônica existente é sincronizada/reativada; sem postagem, nasce a determinística). */
+    let r;
+    try{
+      r=await chamarServicoI165('video_cliente_aprovou_cp301',{videoId,confirmadoPor:String(confirmadoPor||''),postagemLegadaConfirmadaId:String(opcoes?.postagemLegadaConfirmadaId||'')});
+    }catch(e){
+      const codigo=e?.details?.codigo;
+      if(typeof codigo==='string'&&codigo.startsWith('gs/'))throw Object.assign(new Error(e.message),{code:codigo,cause:e});
+      throw e;
     }
-    const v = videoSnap.data();
-    exigirClienteOperacionalR4(v.cliente,v);
-
-    /* ===== FRENTE B — CLIENTE "ENTREGA DIRETA" =====
-       Pra cliente que nao tem postagem/legenda pela agencia: aprovou =
-       100% FINALIZADO. Sem postagem, sem demanda pra Gabrielle, sem fila
-       da Cecilia. UM ponto de desvio so — vale automaticamente pros 3
-       modos de aprovacao (manual, tacita e automatica), porque todos
-       convergem aqui. O video vai morar na aba "📦 Entregas Finalizadas". */
-    const ehExterno = ehTrabalhoExternoVideo(v);
-    const configEntrega = ehExterno ? { tipoEntrega:'entrega_direta' } : await obterConfigClienteEstrito(v.cliente);
-    const ehTrafego = ehVideoDeTrafego(v.titulo);
-    if(ehExterno || configEntrega.tipoEntrega === 'entrega_direta' || ehClienteSoEdicao(v.cliente) || ehTrafego){
-      const configRef=ehExterno?null:doc(db,'clientes_config',v.cliente);
-      await runTransaction(db,async tx=>{
-        opcoes?.validarContexto?.();
-        const [videoAtualSnap,configAtualSnap]=await Promise.all([
-          tx.get(videoRef),configRef?tx.get(configRef):Promise.resolve(null)
-        ]);
-        if(!videoAtualSnap.exists()) throw new Error('O vídeo deixou de existir antes da confirmação.');
-        const videoAtual=videoAtualSnap.data()||{};
-        exigirClienteOperacionalR4(videoAtual.cliente,videoAtual);
-        if(videoAtual.excluido===true) throw new Error('O vídeo foi arquivado em outra aba e não será finalizado.');
-        const externoAtual=ehTrabalhoExternoVideo(videoAtual);
-        const trafegoAtual=ehVideoDeTrafego(videoAtual.titulo);
-        const soEdicaoAtual=ehClienteSoEdicao(videoAtual.cliente);
-        const entregaDiretaAtual=!externoAtual&&configAtualSnap?.exists()&&configAtualSnap.data().tipoEntrega==='entrega_direta';
-        if(!externoAtual&&!trafegoAtual&&!soEdicaoAtual&&!entregaDiretaAtual){
-          throw new Error('A configuração do cliente mudou antes da confirmação; o vídeo foi preservado.');
-        }
-        const finalizadoVia=externoAtual?'trabalho_externo':(soEdicaoAtual?'so_edicao':(trafegoAtual?'video_trafego':'entrega_direta'));
-        if(String(videoAtual.status||'')==='finalizado'&&videoAtual.clienteAprovou===true&&String(videoAtual.finalizadoVia||'')===finalizadoVia){
-          return {jaConfirmado:true,finalizadoVia};
-        }
-        if(String(videoAtual.status||'')!=='aguardando_cliente'){
-          throw new Error('O vídeo avançou para '+String(videoAtual.status||'outra etapa')+' em outra aba e não será sobrescrito.');
-        }
-        const agora=new Date().toISOString();
-        opcoes?.validarContexto?.();
-        tx.update(videoRef,{status:'finalizado',clienteAprovou:true,clienteAprovouEm:agora,
-          clienteAprovouPor:confirmadoPor,finalizadoEm:agora,finalizadoVia});
-        return {jaConfirmado:false,finalizadoVia};
-      });
-      validarAposConfirmacaoI28();
-      registrarHistorico('videos_producao', videoId, ehExterno ? 'Trabalho externo/pontual — vídeo 100% aprovado e FINALIZADO sem criar postagem' : (ehTrafego ? 'Vídeo de tráfego — aprovado e FINALIZADO direto pro cliente (agência não posta vídeo de tráfego)' : 'Cliente é entrega direta — vídeo 100% aprovado e FINALIZADO (sem legenda/agendamento)'), 'Confirmado por: ' + confirmadoPor);
-      registrarLogAutomacao(ehExterno ? 'trabalho_externo_finalizado' : (ehTrafego ? 'video_trafego_finalizado' : 'entrega_direta_finalizado'), videoId, v.titulo || '');
+    if(r?.resultado==='confirmacao_legada_necessaria'){
+      throw Object.assign(new Error('Este vídeo tem uma única postagem legada. Amanda ou Chris precisam confirmar o vínculo uma vez antes de liberar.'),{
+        code:'gs/postagem-manual-pendente',candidateId:String(r.candidateId||''),candidateTitle:String(r.candidateTitle||'Sem título'),candidateClient:String(r.candidateClient||'Cliente')});
+    }
+    validarAposConfirmacaoI28();
+    if(r?.resultado==='finalizado'){
+      registrarHistorico('videos_producao', videoId, r.ehExterno ? 'Trabalho externo/pontual — vídeo 100% aprovado e FINALIZADO sem criar postagem' : (r.ehTrafego ? 'Vídeo de tráfego — aprovado e FINALIZADO direto pro cliente (agência não posta vídeo de tráfego)' : 'Cliente é entrega direta — vídeo 100% aprovado e FINALIZADO (sem legenda/agendamento)'), 'Confirmado por: ' + confirmadoPor);
+      registrarLogAutomacao(r.ehExterno ? 'trabalho_externo_finalizado' : (r.ehTrafego ? 'video_trafego_finalizado' : 'entrega_direta_finalizado'), videoId, r.titulo || '');
       return 'finalizado';
     }
-
-    const identidadeInicialVideo=confirmarIdentidadeCalendarioVideoPostagemV118(v,v);
-    if(!['moderna','legado'].includes(identidadeInicialVideo.estado)){
-      throw Object.assign(new Error('O vídeo possui item, competência ou cliente de calendário incompletos. A aprovação foi preservada sem criar postagem.'),{code:'gs/calendario-identidade-incompleta'});
+    const postagemId=String(r?.resultado||'');
+    if(r?.schema!==1||!postagemId)throw new Error('O servidor não confirmou a postagem deste vídeo.');
+    if(!r.criada){
+      if(r.avancouParaAgendamento) criarDemandaAgendamentoAutomatica(postagemId).catch(e=>console.error('V118: fila da Cecília avançou, mas o log auxiliar falhou:',e));
+      return postagemId;
     }
-
-    const legendaEditorial=await obterLegendaEditorialExataV114(v);
-    if(legendaEditorial.estado==='indisponivel'){
-      throw Object.assign(new Error('O calendário está indisponível. A aprovação foi preservada e nenhuma postagem foi criada.'),{code:'gs/calendario-indisponivel'});
-    }
-    if(String(v.calendarItemId||'').trim()&&
-       ['calendario_ausente','item_ausente','ambiguo'].includes(legendaEditorial.estado)){
-      throw Object.assign(new Error('O item vinculado ao vídeo não pôde ser confirmado no calendário. Nada avançou por suposição.'),{code:'gs/item-calendario-inconsistente'});
-    }
-    const legendaPronta=legendaEditorial.estado==='pronta';
-    const existente=await localizarPostagemExistenteDoVideo(
-      videoId,v.postagemId||'',String(opcoes?.postagemLegadaConfirmadaId||'')
-    );
-    if(existente){
-      const postagemRefExistente=doc(db,'postagens',existente.id);
-      let avancouParaAgendamento=false;
-      await runTransaction(db,async tx=>{
-        opcoes?.validarContexto?.();
-        const refsLegadoConsultadas=existente.__vinculoLegadoConfirmadoV118===true
-          ?(existente.__postagensConsultadasIdsV118||[]).filter(id=>String(id)!==String(existente.id)).map(id=>doc(db,'postagens',String(id)))
-          :[];
-        const leiturasPrincipais=await Promise.all([
-          tx.get(videoRef),tx.get(postagemRefExistente),...refsLegadoConsultadas.map(ref=>tx.get(ref))
-        ]);
-        const videoAtualSnap=leiturasPrincipais[0],postagemAtualSnap=leiturasPrincipais[1];
-        if(!videoAtualSnap.exists()||!postagemAtualSnap.exists()) throw new Error('O vídeo ou sua postagem canônica deixou de existir durante a confirmação.');
-        const videoAtual=videoAtualSnap.data()||{};
-        const postagemAtual=postagemAtualSnap.data()||{};
-        exigirClienteOperacionalR4(videoAtual.cliente,videoAtual);
-        exigirClienteOperacionalR4(postagemAtual.cliente,postagemAtual);
-        if(videoAtual.excluido===true){
-          throw new Error('O vídeo foi arquivado em outra aba e não será aprovado nem vinculado a postagem.');
-        }
-        const clienteAtual=String(videoAtual.cliente||'').trim();
-        const slugAtual=String(videoAtual.calendarClienteSlug||videoAtual.cliente||'').trim().toLowerCase();
-        const clienteInicial=String(v.cliente||'').trim();
-        const slugInicial=String(v.calendarClienteSlug||v.cliente||'').trim().toLowerCase();
-        if(!clienteAtual||clienteAtual!==clienteInicial||slugAtual!==slugInicial){
-          throw new Error('O cliente canônico do vídeo mudou em outra aba; a aprovação antiga foi cancelada.');
-        }
-        const externoAtual=ehTrabalhoExternoVideo(videoAtual);
-        const trafegoAtual=ehVideoDeTrafego(videoAtual.titulo);
-        const soEdicaoAtual=ehClienteSoEdicao(clienteAtual);
-        if(externoAtual||trafegoAtual||soEdicaoAtual){
-          throw new Error('O destino operacional do vídeo mudou; recarregue para usar o fluxo correto sem criar postagem.');
-        }
-        const configAtualSnap=await tx.get(doc(db,'clientes_config',clienteAtual));
-        if(configAtualSnap.exists()&&configAtualSnap.data().tipoEntrega==='entrega_direta'){
-          throw new Error('O cliente agora usa entrega direta; recarregue para finalizar sem criar postagem.');
-        }
-        if(String(postagemAtual.videoId||'')!==videoId) throw new Error('A postagem canônica não pertence mais a este vídeo.');
-        if(String(videoAtual.postagemId||existente.id)!==existente.id) throw new Error('A postagem canônica mudou em outra aba; recarregue antes de confirmar.');
-        const identidadeAtual=confirmarIdentidadeCalendarioVideoPostagemV118(postagemAtual,videoAtual);
-        if(!['moderna','legado'].includes(identidadeAtual.estado)){
-          throw new Error(identidadeAtual.motivo||'A identidade entre vídeo e postagem ficou incompleta ou divergente.');
-        }
-        if(String(postagemAtual.cliente||'')!==clienteAtual||
-           String(postagemAtual.calendarClienteSlug||postagemAtual.cliente||'').trim().toLowerCase()!==slugAtual||
-           String(postagemAtual.calendarItemId||'')!==String(videoAtual.calendarItemId||'')||
-           String(postagemAtual.calendarCompetencia||'')!==String(videoAtual.calendarCompetencia||'')){
-          throw new Error('A postagem deixou de confirmar a identidade completa do vídeo; nada foi avançado.');
-        }
-        if(String(videoAtual.calendarItemId||'')!==String(v.calendarItemId||'')||
-           String(videoAtual.calendarCompetencia||'')!==String(v.calendarCompetencia||'')){
-          throw new Error('O vínculo do calendário mudou durante a confirmação; nada foi avançado.');
-        }
-        const statusVideoAtual=String(videoAtual.status||'');
-        const retryVideoAprovado=statusVideoAtual==='aprovado'&&videoAtual.clienteAprovou===true&&
-          String(videoAtual.postagemId||'')===String(existente.id);
-        if(statusVideoAtual!=='aguardando_cliente'&&!retryVideoAprovado){
-          throw new Error('O vídeo avançou para '+(statusVideoAtual||'outra etapa')+' em outra aba e não será sobrescrito.');
-        }
-        if(existente.__vinculoLegadoConfirmadoV118===true){
-          const postagensLegadoAtuais=[{id:postagemAtualSnap.id,...postagemAtual},
-            ...leiturasPrincipais.slice(2).filter(s=>s.exists()).map(s=>({id:s.id,...s.data()}))];
-          const legadoAtual=classificarCandidatoLegadoUnicoV118(videoAtual,postagensLegadoAtuais,existente.id);
-          if(legadoAtual.estado!=='confirmado'){
-            throw new Error('O vínculo legado mudou durante a confirmação; nada foi aprovado.');
-          }
-        }
-        const retomada=classificarRetomadaPostagemClienteV118(postagemAtual,videoAtual,existente.id);
-        const statusAtual=retomada.statusAtual;
-        const reativacaoLegadaAtual=retomada.reativacaoLegadaAtual;
-        if(retomada.estado==='ja_confirmada') return;
-        if(retomada.estado==='avanco_inconsistente'){
-          throw new Error('A postagem avançou em outra aba sem uma confirmação canônica completa; nada foi regredido.');
-        }
-        if(retomada.estado==='arquivada_por_outro_motivo'){
-          throw new Error('A postagem foi arquivada por outro motivo e não será reativada silenciosamente.');
-        }
-        if(retomada.estado==='etapa_incompativel'){
-          throw new Error('A postagem está em uma etapa incompatível e foi preservada sem regressão.');
-        }
-        if(jsonEstavel(videoAtual.referenciaLegendaI78||null)!==jsonEstavel(v.referenciaLegendaI78||null))throw new Error('A referência da legenda mudou durante a confirmação. Reabra o vídeo para conferir a origem atual.');
-        const legendaEditorialAtual=await obterLegendaEditorialTransacionalV118(tx,videoAtual);
-        const legendaProntaAtual=fonteLegendaPodeAvancarI164(legendaEditorialAtual,videoAtual,postagemAtual,retomada);
-        const decisaoRetomada=decidirRetomadaLegendaClienteV118(
-          postagemAtual,legendaProntaAtual,reativacaoLegadaAtual
-        );
-        const {reativando,avancarLegenda,destinoReativado}=decisaoRetomada;
-        /* Depois de corrigir o vídeo, legenda antiga não prova que o novo
-           corte continua descrito corretamente. Só a legenda editorial
-           atual, ligada ao mesmo itemId+competência, pode pular a Gabi. */
-        avancouParaAgendamento=decisaoRetomada.avancouParaAgendamento;
-        const empresaPostagemI144=GetEmpresasOtavioI144.conferir(videoAtual.cliente,videoAtual,postagemAtual,legendaEditorialAtual);
-        const patchPostagem={...empresaPostagemI144,
-          calendarItemId:videoAtual.calendarItemId||null,
-          calendarItemIdx:Number.isInteger(videoAtual.calendarItemIdx)?videoAtual.calendarItemIdx:null,
-          calendarClienteSlug:videoAtual.calendarClienteSlug||null,
-          calendarCompetencia:videoAtual.calendarCompetencia||null,
-          vinculoSessao:String(videoAtual.vinculoSessao||''),
-          linkVideo:videoAtual.linkFinalizado||postagemAtual.linkVideo||'',
-          ...(existente.__vinculoLegadoConfirmadoV118===true?{
-            vinculoLegadoConfirmadoEm:new Date().toISOString(),
-            vinculoLegadoConfirmadoPor:confirmadoPor
-          }:{}),
-          ...(reativando?{
-            status:destinoReativado,excluido:false,excluidoPor:'',excluidoEm:'',motivoExclusao:'',
-            reativadaAposCorrecaoEm:new Date().toISOString(),
-            dataAgendada:'',horaAgendada:'',agendadoPor:'',agendadoEm:'',
-            ...(decisaoRetomada.limparLegenda?{
-              ...(PLATAFORMAS_LEGENDA.some(rede=>String(postagemAtual[rede.campo]||'').trim())||String(postagemAtual.legenda||'').trim()?{legendaAntesRevalidacaoI164:{capturadaEm:new Date().toISOString(),legenda:String(postagemAtual.legenda||''),legendaInstagram:String(postagemAtual.legendaInstagram||''),legendaTiktok:String(postagemAtual.legendaTiktok||''),legendaYoutube:String(postagemAtual.legendaYoutube||''),legendaLinkedin:String(postagemAtual.legendaLinkedin||''),legendaPor:String(postagemAtual.legendaPor||''),legendaEm:String(postagemAtual.legendaEm||''),legendaOrigem:String(postagemAtual.legendaOrigem||'')}}:{}),
-              legenda:'',legendaYoutube:'',legendaLinkedin:'',legendaInstagram:'',legendaTiktok:'',
-              legendaPor:'',legendaEm:'',legendaOrigem:''
-            }:{})
-          }:{}),
-          ...((legendaProntaAtual&&(avancarLegenda||reativando)&&!decisaoRetomada.restaurarAgendamentoAnterior)?{
-            ...herancaLegendaEditorialI164(legendaEditorialAtual,videoAtual.cliente),status:'aguardando_agendamento'
-          }:{})
-        };
-        const postagemPrecisaSincronizar=Object.keys(patchPostagem).some(campo=>
-          JSON.stringify(postagemAtual[campo]??null)!==JSON.stringify(patchPostagem[campo]??null)
-        );
-        opcoes?.validarContexto?.();
-        if(postagemPrecisaSincronizar) tx.update(postagemRefExistente,patchPostagem);
-        const videoJaConfirmado=String(videoAtual.status||'')==='aprovado'&&
-          videoAtual.clienteAprovou===true&&String(videoAtual.postagemId||'')===String(existente.id);
-        if(!videoJaConfirmado){
-          tx.update(videoRef,{status:'aprovado',clienteAprovou:true,clienteAprovouEm:new Date().toISOString(),
-            clienteAprovouPor:confirmadoPor,postagemId:existente.id});
-        }
-      });
-      validarAposConfirmacaoI28();
-      if(avancouParaAgendamento) criarDemandaAgendamentoAutomatica(existente.id).catch(e=>console.error('V118: fila da Cecília avançou, mas o log auxiliar falhou:',e));
-      return existente.id;
-    }
-
-    const postagemRef=doc(db,'postagens',idPostagemDeterministicaDoVideo(videoId));
-    const resultadoCriacao=await runTransaction(db,async tx=>{
-        opcoes?.validarContexto?.();
-      const [videoAtual,postagemAtual]=await Promise.all([tx.get(videoRef),tx.get(postagemRef)]);
-      if(!videoAtual.exists()) throw new Error('Vídeo não encontrado durante a confirmação.');
-      if(postagemAtual.exists() && postagemAtual.data().videoId!==videoId) throw new Error('Conflito de identidade da postagem.');
-      /* Se a consulta canônica imediatamente anterior não encontrou esta
-         postagem, um documento determinístico já existente é concorrência
-         (ou arquivo), não uma criação idempotente. Apontar o vídeo para ele
-         faria o conteúdo desaparecer das filas. */
-      if(postagemAtual.exists()){
-        throw Object.assign(new Error('Já existe uma postagem determinística fora da fila canônica. Nada foi alterado; recarregue para conferir o conflito.'),
-          {code:'gs/postagem-deterministica-concorrente'});
-      }
-      const dadosVideoAtual=videoAtual.data()||{};
-      exigirClienteOperacionalR4(dadosVideoAtual.cliente,dadosVideoAtual);
-      if(dadosVideoAtual.excluido===true){
-        throw new Error('O vídeo foi arquivado em outra aba e nenhuma postagem será criada.');
-      }
-      if(String(dadosVideoAtual.status||'')!=='aguardando_cliente'){
-        throw new Error('O vídeo avançou para '+String(dadosVideoAtual.status||'outra etapa')+' em outra aba e nenhuma postagem será criada.');
-      }
-      const clienteAtual=String(dadosVideoAtual.cliente||'').trim();
-      const slugAtual=String(dadosVideoAtual.calendarClienteSlug||dadosVideoAtual.cliente||'').trim().toLowerCase();
-      const clienteInicial=String(v.cliente||'').trim();
-      const slugInicial=String(v.calendarClienteSlug||v.cliente||'').trim().toLowerCase();
-      if(!clienteAtual||clienteAtual!==clienteInicial||slugAtual!==slugInicial){
-        throw new Error('O cliente canônico do vídeo mudou em outra aba; nenhuma postagem será criada.');
-      }
-      const externoAtual=ehTrabalhoExternoVideo(dadosVideoAtual);
-      const trafegoAtual=ehVideoDeTrafego(dadosVideoAtual.titulo);
-      const soEdicaoAtual=ehClienteSoEdicao(clienteAtual);
-      if(externoAtual||trafegoAtual||soEdicaoAtual){
-        throw new Error('O destino operacional do vídeo mudou; recarregue para usar o fluxo correto sem criar postagem.');
-      }
-      const configAtualSnap=await tx.get(doc(db,'clientes_config',clienteAtual));
-      if(configAtualSnap.exists()&&configAtualSnap.data().tipoEntrega==='entrega_direta'){
-        throw new Error('O cliente agora usa entrega direta; recarregue para finalizar sem criar postagem.');
-      }
-      if(String(dadosVideoAtual.calendarItemId||'')!==String(v.calendarItemId||'')||
-         String(dadosVideoAtual.calendarCompetencia||'')!==String(v.calendarCompetencia||'')){
-         throw new Error('O vínculo do calendário mudou durante a confirmação; recarregue e tente novamente.');
-      }
-      const identidadeVideoAtual=confirmarIdentidadeCalendarioVideoPostagemV118(dadosVideoAtual,dadosVideoAtual);
-      if(!['moderna','legado'].includes(identidadeVideoAtual.estado)){
-        throw new Error('O vídeo possui identidade parcial de calendário; nenhuma postagem foi criada.');
-      }
-      if(jsonEstavel(dadosVideoAtual.referenciaLegendaI78||null)!==jsonEstavel(v.referenciaLegendaI78||null))throw new Error('A referência da legenda mudou durante a confirmação. Reabra o vídeo para conferir a origem atual.');
-      const legendaEditorialAtual=await obterLegendaEditorialTransacionalV118(tx,dadosVideoAtual);
-      const legendaProntaAtual=fonteLegendaPodeAvancarI164(legendaEditorialAtual,dadosVideoAtual,null);
-      opcoes?.validarContexto?.();
-      tx.set(postagemRef,{
-        videoId,cliente:dadosVideoAtual.cliente,clienteNome:dadosVideoAtual.clienteNome,...GetEmpresasOtavioI144.conferir(dadosVideoAtual.cliente,dadosVideoAtual,legendaEditorialAtual),titulo:dadosVideoAtual.titulo,
-        ...(dadosVideoAtual.referenciaLegendaI78&&!dadosVideoAtual.calendarItemId?{referenciaLegendaI78:dadosVideoAtual.referenciaLegendaI78}:{}),
-        ...(dadosVideoAtual.identificacaoConteudoI106?{identificacaoConteudoI106:dadosVideoAtual.identificacaoConteudoI106}:{}),
-        linkVideo:dadosVideoAtual.linkFinalizado,legenda:legendaProntaAtual?legendaEditorialAtual.texto:'',
-        legendaPor:legendaProntaAtual?legendaEditorialAtual.por:'',legendaEm:legendaProntaAtual?legendaEditorialAtual.em:'',
-        legendaOrigem:legendaProntaAtual?'calendario_editorial_v118':'',
-        ...(legendaEditorialAtual.estado==='pronta'?herancaLegendaEditorialI164(legendaEditorialAtual,dadosVideoAtual.cliente):{}),
-        calendarItemIdx:Number.isInteger(dadosVideoAtual.calendarItemIdx)?dadosVideoAtual.calendarItemIdx:null,
-        calendarItemId:dadosVideoAtual.calendarItemId||null,calendarClienteSlug:dadosVideoAtual.calendarClienteSlug||null,
-        calendarCompetencia:dadosVideoAtual.calendarCompetencia||null,
-        vinculoSessao:String(dadosVideoAtual.vinculoSessao||''),
-        dataAgendada:'',horaAgendada:'',agendadoPor:'',agendadoEm:'',
-        aprovadoPor:dadosVideoAtual.aprovadoPor,aprovadoEm:dadosVideoAtual.aprovadoInternoEm,
-        status:legendaProntaAtual?'aguardando_agendamento':'aguardando_legenda',demandaLegendaCriada:true,criadoEm:serverTimestamp()
-      });
-      tx.update(videoRef,{status:'aprovado',clienteAprovou:true,clienteAprovouEm:new Date().toISOString(),
-        clienteAprovouPor:confirmadoPor,postagemId:postagemRef.id});
-      return {legendaPronta:legendaProntaAtual};
-    });
-    validarAposConfirmacaoI28();
+    const postagemRef=doc(db,'postagens',postagemId);
     const reciboPostagem=await getDoc(postagemRef);
     validarAposConfirmacaoI28();
     if(!reciboPostagem.exists()||reciboPostagem.data().videoId!==videoId) throw new Error('A postagem não pôde ser confirmada após a aprovação.');
-    if(resultadoCriacao?.legendaPronta&&reciboPostagem.data().status==='aguardando_agendamento'){
+    if(r.legendaPronta&&reciboPostagem.data().status==='aguardando_agendamento'){
       criarDemandaAgendamentoAutomatica(postagemRef.id).catch(e=>console.error('V114: fila da Cecília avançou, mas o log auxiliar falhou:',e));
     }
     registrarHistorico('videos_producao',videoId,'Cliente confirmou aprovação — liberado pra postagem','Confirmado por: '+confirmadoPor);
-
-    /* ===== A LEGENDA DEIXOU DE VIRAR DEMANDA — 29/07/2026 ===========
-       Cada vídeo aprovado criava uma demanda "✍️ Escrever legenda" na
-       fila da Gabi. Medi no banco: 13 das 34 demandas abertas dela eram
-       isso. A fila dela virava um espelho da esteira de produção, e o
-       trabalho real (escrever) acontecia em outra tela.
-
-       Agora não nasce demanda nenhuma. O conteúdo entra direto na fila
-       de legendas, que ela abre pelo botão amarelo — e o botão mostra
-       quantos estão esperando. Um lugar só, com o número na cara.
-
-       A rede de segurança continua: se algo ficar parado 2 dias, sai UM
-       aviso com tudo junto (não um por item). Ver
-       verificarPostagensEsquecidas. */
     return postagemRef.id;
   }
 

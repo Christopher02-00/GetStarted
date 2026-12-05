@@ -7984,82 +7984,13 @@ window.htmlVideosPorDia = function(lista, compacto, alvoId, mostrarEditor){
     if(!id) throw Object.assign(new Error('O vídeo não foi identificado.'),{code:'gs/video-ausente'});
     const videoRef=doc(db,'videos_producao',id);
     const postagemRef=doc(db,'postagens',idPostagemDeterministicaDoVideo(id));
-    const consulta=await comTimeoutCalendarioOperacional(_getDocsFromServerFB(query(collection(db,'postagens'),where('videoId','==',id))),'Conferir postagens',12000);
-    validarContextoI28();
-    const refsPorId=new Map([[postagemRef.id,postagemRef]]);
-    consulta.docs.forEach(registro=>refsPorId.set(registro.id,doc(db,'postagens',registro.id)));
-    const refsPostagens=[...refsPorId.values()];
-
     let gravadoI28=false;
     try{
-    const resultado=await runTransaction(db,async tx=>{
-      validarContextoI28();
-      const videoSnap=await tx.get(videoRef);
-      if(!videoSnap.exists()) throw Object.assign(new Error('O vídeo deixou de existir.'),{code:'gs/video-ausente'});
-      const atual={...(videoSnap.data()||{}),id:videoSnap.id};
-      exigirClienteOperacionalR4(atual.cliente,atual);
-      const cliente=String(atual.cliente||'').trim();
-      if(!cliente) throw Object.assign(new Error('O vídeo não informa o cliente canônico.'),{code:'gs/cliente-ausente'});
-
-      const refsAtuaisPorId=new Map(refsPostagens.map(ref=>[ref.id,ref]));
-      const postagemIdAnterior=String(atual.postagemId||'').trim();
-      if(postagemIdAnterior) refsAtuaisPorId.set(postagemIdAnterior,doc(db,'postagens',postagemIdAnterior));
-      const refsAtuais=[...refsAtuaisPorId.values()];
-      const configRef=doc(db,'clientes_config',cliente);
-      const [configSnap,...postSnaps]=await Promise.all([
-        tx.get(configRef),...refsAtuais.map(ref=>tx.get(ref))
-      ]);
-      const registros=postSnaps.filter(s=>s.exists()).map(s=>({...(s.data()||{}),id:s.id}));
-      const postDeterministica=registros.find(p=>String(p.id||'')===postagemRef.id)||null;
-      if(postDeterministica&&String(postDeterministica.videoId||'')!==id){
-        throw Object.assign(new Error('O ID determinístico da postagem já pertence a outro vídeo.'),{code:'gs/postagem-deterministica-concorrente'});
-      }
-
-      const itemId=String(atual.calendarItemId||'').trim();
-      const slug=String(atual.calendarClienteSlug||atual.cliente||'').trim();
-      let fonteCalendario={estado:'nao_aplicavel'};
-      if(itemId){
-        if(!slug) throw Object.assign(new Error('O cliente do possível calendário não pôde ser confirmado.'),{code:'gs/calendario-sem-cliente'});
-        const calendarioSnap=await tx.get(doc(db,'calendarios',slug));
-        fonteCalendario=calendarioSnap.exists()
-          ?{estado:'confirmado',dados:calendarioSnap.data()||{}}
-          :{estado:'ausente'};
-      }
-
-      validarContextoI28();
-      const classificacao=classificarLiberacaoForaCalendarioV138(atual,registros,fonteCalendario);
-      if(classificacao.estado==='ja_confirmado') return {jaConfirmado:true,postagemId:classificacao.postagemId};
-      if(ehTrabalhoExternoVideo(atual)||ehVideoDeTrafego(atual.titulo)||ehClienteSoEdicao(cliente)||
-         (configSnap.exists()&&configSnap.data().tipoEntrega==='entrega_direta')){
-        throw Object.assign(new Error('Este vídeo pertence a um fluxo de entrega direta; recarregue e use a finalização normal.'),{code:'gs/destino-operacional-divergente'});
-      }
-      const mensagens={
-        video_invalido:'O vídeo foi arquivado ou não é mais válido.',
-        etapa_incompativel:'O vídeo avançou em outra aba e não será sobrescrito.',
-        cliente_ausente:'O cliente do vídeo não foi confirmado.',
-        ponteiro_existente:'O vídeo já aponta para uma postagem anterior; ela precisa ser conferida antes de criar outra.',
-        postagem_existente:'Já existe postagem ligada a este vídeo; nenhuma cópia foi criada.',
-        fluxo_legado_existente:'Este vídeo já é um legado limpo e deve seguir pelo fluxo normal.',
-        calendario_indisponivel:'O calendário não pôde ser confirmado; nada foi alterado.',
-        identidade_ambigua:'O item aparece mais de uma vez no calendário; a exceção foi bloqueada.',
-        item_calendario_existente:'Este vídeo ainda possui um item canônico no calendário. Corrija o vínculo em vez de retirá-lo da pauta.'
-      };
-      if(classificacao.estado!=='elegivel'){
-        throw Object.assign(new Error(mensagens[classificacao.estado]||'O conteúdo não pode ser declarado fora do calendário neste estado.'),
-          {code:'gs/fora-calendario-'+String(classificacao.estado||'bloqueado')});
-      }
-
-      const agora=new Date().toISOString();
-      const documentos=montarDocumentosLiberacaoForaCalendarioV138(
-        atual,postagemRef.id,papel,ator,agora,serverTimestamp()
-      );
-      validarContextoI28();
-      tx.set(postagemRef,documentos.postagem);
-      tx.update(videoRef,documentos.videoPatch);
-      return {jaConfirmado:false,postagemId:postagemRef.id};
-    });
-
+    /* CP298: a postagem e o vídeo são gravados juntos pelo servidor, com as mesmas conferências (classificação V138,
+       cliente operacional, entrega direta, identidade determinística). */
+    const resultado=await chamarServicoI165('postagem_fora_calendario_cp298',{videoId:id});
     gravadoI28=true;
+    if(resultado?.schema!==1||String(resultado.postagemId||'')!==postagemRef.id) throw new Error('O servidor não confirmou a postagem deste vídeo.');
     validarContextoI28();
     const [reciboPostagem,reciboVideo]=await Promise.all([postagemRef,videoRef].map(ref=>
       comTimeoutCalendarioOperacional(_getDocFromServerFB(ref),'Confirmar conteúdo salvo',12000)));
@@ -16395,94 +16326,13 @@ ${envioI52&&['Chris','Amanda'].includes(usuarioAtual)?`          <div class="car
     if(['regularizar','arquivar','devolver'].includes(acao)&&!contexto.demandaId) throw new Error('Selecione a demanda exata para esta decisão.');
     const motivo=String(opcoes.motivo||'').trim();
     if(['arquivar','devolver'].includes(acao)&&!motivo) throw new Error('Informe o motivo. Nenhum dado foi alterado.');
-    const postagemRef=doc(db,'postagens',contexto.postagemId);
-    const demandaRef=contexto.demandaId?doc(db,'demandas',contexto.demandaId):null;
-    const resultado=await runTransaction(db,async tx=>{
-      conferirPapelConfirmacaoR5(contexto);
-      const [ps,ds]=await Promise.all([tx.get(postagemRef),demandaRef?tx.get(demandaRef):Promise.resolve(null)]);
-      const post=ps.exists()?ps.data():null,demanda=ds?.exists()?ds.data():null;
-      if(usaPublicacaoStokkiI30(post))throw new Error('Esta publicação é conferida por plataforma. Abra Stokki — publicações e conferências. Nenhuma baixa geral foi feita.');
-      if(demandaRef&&(!demanda||!ehDemandaConfirmacaoPostagemV135(demanda)||demanda.destinatario!=='Cecília'||
-         demanda.excluido===true||String(demanda.postagemId||'')!==contexto.postagemId||
-         String(demanda.alertaCicloV135||'')!==String(contexto.demanda.alertaCicloV135||''))){
-        throw new Error('A demanda mudou. Nenhuma outra demanda será encerrada.');
-      }
-      const estadoDemanda=['confirmar','regularizar'].includes(acao)?'aprovada':'cancelada';
-      const estadoPostagem=acao==='devolver'?'aguardando_agendamento':acao==='arquivar'?'arquivada_sem_postagem':'postado';
-      const recibo=demanda?.resolucaoPublicacaoR5;
-      if(demanda&&demanda.status===estadoDemanda&&recibo?.acao===acao&&recibo.demandaId===contexto.demandaId&&
-         recibo.postagemId===contexto.postagemId&&recibo.ciclo===contexto.ciclo&&
-         recibo.identidadeAnterior===contexto.identidadePostagem&&recibo.identidadePosterior===identidadePostagemR5(post)&&
-         ((!post&&acao==='arquivar')||post?.status===estadoPostagem)){
-        return {ok:true,idempotente:true,demandaEncerrada:true,calendarioAtualizado:false};
-      }
-      if(recibo) throw new Error('Esta demanda já possui uma decisão registrada, mas o estado mudou. Nada foi reaberto ou repetido.');
-      conferirAlvoConfirmacaoR5(contexto,demanda,post);
-      if(demanda&&!['pendente','concluida_aguardando_aprovacao'].includes(String(demanda.status||''))){
-        throw new Error('Esta demanda já foi encerrada. Nada foi reaberto.');
-      }
-      let provaTexto=String(opcoes.provaTexto||'').trim(),provaImagemUrl=String(opcoes.provaImagemUrl||'').trim();
-      if(['confirmar','regularizar'].includes(acao)&&demanda){
-        if(String(demanda.provaTexto||'')!==String(contexto.demanda.provaTexto||'')||
-           String(demanda.provaImagemUrl||'')!==String(contexto.demanda.provaImagemUrl||'')){
-          throw new Error('A prova mudou desde a abertura. Leia novamente antes de confirmar.');
-        }
-        provaTexto=String(demanda.provaTexto||'').trim()||provaTexto;
-        provaImagemUrl=String(demanda.provaImagemUrl||'').trim()||provaImagemUrl;
-      }
-      if(demanda&&['confirmar','regularizar'].includes(acao)&&!provaTexto&&!provaImagemUrl) throw new Error('Informe a confirmação curta ou link da publicação real.');
-      if(!post&&acao!=='arquivar') throw new Error('A fonte não existe. Só é possível arquivar a demanda sem declarar publicação.');
-      if(post?.status==='postado'&&!['confirmar','regularizar'].includes(acao)) throw new Error('A fonte já está publicada. Não será reaberta ou arquivada como não publicada.');
-      const apenasResidual=!!post&&(post.status==='postado'||(acao==='arquivar'&&post.status==='arquivada_sem_postagem'));
-      if(post&&!apenasResidual&&(post.excluido===true||post.status!=='agendado')) throw new Error('A postagem não está mais agendada para esta decisão.');
-      const videoRef=post&&!apenasResidual&&post.videoId?doc(db,'videos_producao',String(post.videoId)):null;
-      const vs=videoRef?await tx.get(videoRef):null;
-      const video=vs?.exists()?vs.data():null;
-      const identidade=post&&!apenasResidual?validarVideoConfirmacaoR5(post,video,contexto.postagemId,acao):null;
-      const calendarioHistoricoPreservado=aliasHistoricoZeissR4(identidade?.slug);
-      if(calendarioHistoricoPreservado&&acao==='devolver') throw new Error('Este cadastro é histórico. É possível registrar a conclusão, mas não reabrir trabalho nele.');
-      const usaCalendario=identidade&&(identidade.moderna||(!post.videoId&&post.origemManual===true));
-      const calRef=usaCalendario&&!calendarioHistoricoPreservado&&identidade.slug&&!postagemEhDeclaracaoSemPauta(post)?doc(db,'calendarios',identidade.slug):null;
-      const cs=calRef?await tx.get(calRef):null;
-      if(calRef&&cs?.exists()) exigirClienteOperacionalR4(calRef.id,cs.data()||{});
-      const items=calRef?prepararItemCalendarioConfirmacaoR5(post,identidade,cs?.exists()?cs.data():null,contexto.postagemId,acao):null;
-      if(identidade?.moderna&&!calRef&&!calendarioHistoricoPreservado) throw new Error('A identidade moderna não permite ignorar o calendário.');
-      if(acao==='devolver'){
-        const slug=String(post.cliente||'').trim();
-        if(!slug||String(post.calendarClienteSlug||slug)!==slug) throw new Error('O cliente físico do agendamento não é inequívoco.');
-        const config=await tx.get(doc(db,'clientes_config',slug));
-        if(!config.exists()||!clientePermiteReagendarR5(config.data(),hojeLocal(),slug)) throw new Error('A atividade e o serviço de postagem deste cliente não estão comprovados. O histórico ainda pode ser encerrado sem reativá-lo.');
-      }
-      conferirPapelConfirmacaoR5(contexto);
-      const em=new Date().toISOString(),por=atorRealDaSessao();
-      let patchPost=null;
-      if(post&&!apenasResidual){
-        patchPost=acao==='devolver'
-          ? {status:'aguardando_agendamento',dataAgendada:'',horaAgendada:'',confirmacaoPostagemCriada:false,desfeitoPor:por,desfeitoEm:em}
-          : acao==='arquivar'
-            ? {status:'arquivada_sem_postagem',arquivadaPor:por,arquivadaEm:em,notaCorrecao:motivo}
-            : {status:'postado',postadoPor:por,postadoEm:em};
-      }
-      if(items) tx.update(calRef,{items,updatedAt:em});
-      if(patchPost) tx.update(postagemRef,patchPost);
-      if(videoRef&&video.status!=='finalizado'&&acao!=='devolver'){
-        tx.update(videoRef,{status:'finalizado',finalizadoEm:em,finalizadoVia:acao==='arquivar'?'arquivada_sem_postagem':'postagem_publicada'});
-      }
-      if(demandaRef){
-        tx.update(demandaRef,{
-          status:estadoDemanda,concluidoPor:por,concluidoEm:serverTimestamp(),
-          ...(demanda.concluidaEm?{}:{concluidaEm:serverTimestamp()}),
-          ...(['confirmar','regularizar'].includes(acao)?{provaTexto,provaImagemUrl}:{}),
-          notaConclusao:acao==='arquivar'?'Arquivada sem declarar publicação: '+motivo:
-            acao==='devolver'?'Devolvida à fila de agendamento: '+motivo:
-              apenasResidual?'Publicação já registrada; somente a confirmação residual foi encerrada.':'Publicação real confirmada junto à fonte.',
-          resolucaoPublicacaoR5:{acao,demandaId:contexto.demandaId,postagemId:contexto.postagemId,ciclo:contexto.ciclo,
-            identidadeAnterior:contexto.identidadePostagem,identidadePosterior:identidadePostagemR5(patchPost?{...post,...patchPost}:post),por,em,
-            ...(calendarioHistoricoPreservado?{calendarioHistoricoPreservado:true}: {})}
-        });
-      }
-      return {ok:true,demandaEncerrada:!!demandaRef,calendarioAtualizado:!!items,apenasResidual,
-        fonteAusente:!post,acao,videoFinalizado:!!videoRef&&acao!=='devolver',calendarioHistoricoPreservado};
+    /* CP298: a decisão é gravada pelo servidor (mesma transação: postagem, vídeo, item do calendário e demanda). */
+    const resultado=await chamarServicoI165('postagem_confirmacao_publicacao_cp298',{
+      postagemId:contexto.postagemId,demandaId:contexto.demandaId||'',decisao:acao,motivo,
+      provaTexto:String(opcoes.provaTexto||''),provaImagemUrl:String(opcoes.provaImagemUrl||''),
+      identidadePostagem:contexto.identidadePostagem,ciclo:String(contexto.ciclo||''),
+      alertaCicloV135Esperado:String(contexto.demanda?.alertaCicloV135||''),
+      provaTextoEsperada:String(contexto.demanda?.provaTexto||''),provaImagemEsperada:String(contexto.demanda?.provaImagemUrl||'')
     });
     return resultado;
   }

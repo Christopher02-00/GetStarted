@@ -5,6 +5,7 @@
 //  2. Pedido aprovado e liberação disponível: amarelo "com a Amanda para liberar".
 //  3. Mesmo mês com a publicação anterior incoerente (dado corrompido de propósito no emulador): VERMELHO com o motivo do servidor, e a
 //     tela da Amanda mostra "Ainda não dá para liberar este mês" com o mesmo motivo (CP239).
+//  3c. CP306: cliente que saiu (fora da carteira do mês) com pendência: amarelo "fora da carteira", nunca vermelho.
 //  4. O vigia nunca grava: a transação que ele recebe recusa escrita.
 //  5. Dado restaurado: volta a amarelo; a Amanda libera; o vigia não acusa nada.
 import path from 'node:path';
@@ -111,6 +112,13 @@ export async function executar({ amb, seed, nav, registrar }) {
     // 3b) CP240b: o mesmo mês travado, visto depois que ele passou, fica amarelo "mês passado" (não derruba o vigia)
     const lp = (await vigia.vigiarLiberacoesCp240(db, { agora: new Date('2027-01-15T12:00:00Z') })).find(x => x.ciclo === CICLO);
     fim('3b mês que já passou: a mesma pendência fica amarela "mês passado", sem derrubar o vigia', lp?.nivel === 'amarelo' && /^mês passado \(não bloqueia\)/.test(lp.resumo), lp ? `${lp.nivel}: ${lp.resumo}` : 'fora da lista');
+
+    // 3c) CP306: o mesmo mês travado de um cliente que SAIU (saída em dezembro) fica amarelo "fora da carteira", sem derrubar o vigia
+    const cfgRef = db.doc('clientes_config/' + CLIENTE), cfgAntes = await cfgRef.get();
+    await cfgRef.set({ dataSaida: '2026-12-01' }, { merge: true });
+    const ls = await linha();
+    if (cfgAntes.exists) await cfgRef.set(cfgAntes.data()); else await cfgRef.delete();
+    fim('3c cliente que saiu: a pendência antiga fica amarela "fora da carteira", sem derrubar o vigia', ls?.nivel === 'amarelo' && /fora da carteira/.test(ls.resumo), ls ? `${ls.nivel}: ${ls.resumo}` : 'fora da lista');
 
     // 4) o vigia nunca grava
     let recusa = '';

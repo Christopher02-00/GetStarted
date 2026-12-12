@@ -102,7 +102,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const { initializeApp } = req('firebase-admin/app'), { getFirestore } = req('firebase-admin/firestore');
   const app = initializeApp({ projectId: opt('--projeto') || 'get-started-4956d' }, 'vigia-cp240');
   const agora = new Date(), linhas = await vigiarLiberacoesCp240(getFirestore(app), { agora });
-  const md = relatorioCp240(linhas, agora); process.stdout.write(md);
+  let md = relatorioCp240(linhas, agora);
+  /* CP307: o que a volta de saída de clientes faria agora (simulação só leitura). */
+  try { const { executarSaidasCp307 } = await mod('saida-cliente-cp307.mjs'), s = await executarSaidasCp307(somenteLeitura(getFirestore(app)), { agora, somenteLer: true });
+    md += `\n## Saída de clientes (CP307) — ${s.clientes.length ? 'pendente na próxima volta' : 'nada pendente'}\n` + s.clientes.map(c => `- ${c.slug} (saída ${c.dataSaida}): arquivar ${c.meses.join(', ') || '—'} · encerrar ${c.pedidos.length} pedido(s) ${[...new Set(c.pedidos.map(p => p.competencia))].join(', ')}${c.erro ? ' · ERRO ' + c.erro : ''}`).join('\n') + '\n';
+  } catch (e) { md += `\n## Saída de clientes (CP307) — simulação falhou: ${String(e.message || e).slice(0, 300)}\n`; }
+  process.stdout.write(md);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
   if (opt('--json')) fs.writeFileSync(opt('--json'), JSON.stringify(linhas, null, 1));
   process.exit(linhas.some(l => l.nivel === 'vermelho') ? 1 : 0);

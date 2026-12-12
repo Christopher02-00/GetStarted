@@ -28,7 +28,10 @@ Ramos conferidos: "Abrir para conferência" não depende da carteira ✅ · "Rea
 Regra V127, fila da Amanda, "Calendários públicos agora", "Histórico interno", reabertura, banco, rules e Functions. Mês encerrado sem nenhum conteúdo ativo (CP304) segue fora: não há o que consultar.
 
 ## Prova
-J164, pelo clique, como Chris e Amanda. Vermelha no `main`, verde depois.
+J164, pelo clique, como Chris e Amanda.
+- `main`: vermelha (4 casos: o mês de quem saiu não aparece).
+- Com a mudança: J164 8/8 no computador e 8/8 no celular; com J163, J27, J36 e J37, 23/23.
+- `verificar_caminhos`: 0 cliques quebrados, nada novo.
 
 ## Risco residual
 Meses antigos de outros clientes que já saíram também passam a aparecer. É o esperado do arquivo.

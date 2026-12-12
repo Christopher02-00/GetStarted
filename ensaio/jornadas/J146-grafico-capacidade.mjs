@@ -218,7 +218,14 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
     await p11.locator('[data-cap="ciclo-ant"]').click({ force: true }).catch(() => {}); await p11.waitForTimeout(1200);
     const c11b = await lerCiclo(p11);
     let c11p = { txt: '' };
-    if (emTreino) { await p11.locator('[data-cap="ciclo-prox"]').click({ force: true, timeout: 5000 }).catch(() => {}); await p11.waitForTimeout(1500); c11p = await lerCiclo(p11); }
+    // 12/12 (CI do PR #307, celular): o clique à força se perdeu na máquina lenta e o erro era engolido. Clique normal (espera o botão
+    // estar pronto para receber) e espera pelo ciclo novo; se não vier, o caso fica vermelho dizendo o que houve.
+    if (emTreino) {
+      const falha = await p11.locator('[data-cap="ciclo-prox"]').click({ timeout: 15000 })
+        .then(() => p11.waitForFunction(t => (document.querySelector('[data-cap-ciclo]')?.textContent || '').startsWith(t), rot(PRIMEIRO), { timeout: 15000 }))
+        .then(() => '', e => String(e).replace(/\s+/g, ' ').slice(0, 160));
+      c11p = await lerCiclo(p11); if (falha) c11p.txt += ` [${falha}]`;
+    }
     const c11c = await tentar('Cecília', async () => { await new Promise(r => { const t = Date.now(); const i = setInterval(() => { if (document.querySelector('[data-cap-ciclo]') || Date.now() - t > 20000) { clearInterval(i); r(); } }, 300); });
       return { txt: document.querySelector('[data-cap-ciclo]')?.textContent || '' }; }, undefined, '');
     const ok11 = c11a.txt.startsWith(rot(abre)) && c11a.ant && c11b.txt.startsWith(rot(abre)) && c11c.txt.startsWith(rot(abre)) && painel11 === 1

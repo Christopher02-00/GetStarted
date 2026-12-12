@@ -32,5 +32,7 @@ Nenhum registro é escrito ou alterado: pago continua imutável. Pagamento próp
 ## Prova
 J165 pelo clique, como Chris. `main`: 6.750 em vez de 4.500 no previsto, no quitado e no caixa, e aviso do grupo no mês seguinte. Com a mudança: verde, com J10, J29, J44, J46 e J73.
 
+CI (1ª volta): 1 caso vermelho na bateria de celular, J146 caso 11 (Capacidade), sem relação com esta mudança e verde no #306. O clique à força do teste se perdeu e o erro era engolido; o teste passou a usar o clique normal e a esperar o ciclo novo. A cobrança do caso é a mesma.
+
 ## Risco residual
 O registro da empresa coberta continua "pago" no histórico dela. A divergência entre dois registros de saída do pagador (`SAIDA_DUPLICADA_DIVERGENTE`) já existia, não muda valores e depende de decisão do Chris.

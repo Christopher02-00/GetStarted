@@ -3,6 +3,7 @@
 // Sobe emulador + seed + navegador real, roda as jornadas, imprime tabela, grava ensaio/saida/resultado.json. Sai com código 1 se algo falhar.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { subir, RAIZ } from './lib/emulador.mjs';
 import { criarSeed, seedPadrao, seedReal } from './lib/seed.mjs';
 import { abrirNavegador, SAIDA, coberturaFuncoes } from './lib/navegador.mjs';
@@ -37,7 +38,7 @@ try {
   await amb.aguardarFunctionsOciosas();
   nav = await abrirNavegador(amb.portas);
   for (const f of arquivos) {
-    const j = await import(path.join(dirJ, f));
+    const j = await import(pathToFileURL(path.join(dirJ, f)).href);
     console.log(`\n── ${j.id} — ${j.nome}`);
     try { await j.executar({ amb, seed, nav, erroGrave, registrar, esperarNegacao }); }
     catch (e) { registrar({ jornada: j.id, caso: 'execução', ok: false, ms: 0, detalhe: 'exceção: ' + String(e).slice(0, 200) }); }

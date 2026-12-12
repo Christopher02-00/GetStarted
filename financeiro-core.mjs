@@ -650,11 +650,44 @@ function coberturaNaCompetencia(grupos, canonicalId, competencia) {
   return null;
 }
 
+/**
+ * CP309: registrar a saída cria a mensalidade do último mês de cada cliente. Numa empresa coberta, esse documento repete dinheiro
+ * que já está na cobrança do pagador. Ele fica intacto no banco e sai das contas; só vale quando o pagador tem cobrança no mês.
+ * Pagamento próprio que não nasceu da saída continua contando (conflito visível, nunca decisão silenciosa).
+ */
+function separarMensalidadesRepetidasDoGrupo({ contratos, pagamentos, grupos, aliases, contextosVigencia }) {
+  if (!Array.isArray(pagamentos) || !grupos.length) return { pagamentos, repetidas: [] };
+  const cobrancas = new Map();
+  const pagadorCobra = (pagador, competencia) => {
+    const chave = `${pagador}|${competencia}`;
+    if (!cobrancas.has(chave)) {
+      const projecao = projetarObrigacoes({ contratos, pagamentos, competencia, aliases, contextosVigencia });
+      cobrancas.set(chave, (projecao.linhas || []).some(linha => linha.canonicalId === pagador &&
+        linha.estado === 'confirmado' && ['pago', 'aberto'].includes(linha.status) && linha.valorDevido > 0));
+    }
+    return cobrancas.get(chave);
+  };
+  const repetidas = [];
+  const restantes = pagamentos.filter(registro => {
+    if (registro?.ultimaCompetenciaDoContrato !== true || !registro.saidaFinanceiraId) return true;
+    if (!['pago', 'aberto'].includes(statusMensalidade(registro))) return true;
+    const canonicalId = canonicalizarId(idDeRegistro(registro), aliases);
+    const competencia = String(registro.competencia || '').trim();
+    const cobertura = competenciaValida(competencia) ? coberturaNaCompetencia(grupos, canonicalId, competencia) : null;
+    if (!cobertura || !pagadorCobra(cobertura.pagador, competencia)) return true;
+    repetidas.push({ id: String(registro.id || ''), canonicalId, competencia, grupo: cobertura.grupo, valor: numeroFinitoNaoNegativo(registro.valorDevido) ?? 0 });
+    return false;
+  });
+  return { pagamentos: restantes, repetidas };
+}
+
 /** Soma das partes do grupo contra a única cobrança do pagador. Não escreve nada. */
 export function projetarGruposCobranca({ obrigacoes, grupos = [], competencia } = {}) {
   const linhas = Array.isArray(obrigacoes?.linhas) ? obrigacoes.linhas : [];
   const conflitos = [];
-  const resultado = (grupos || []).filter(g => competencia >= g.desde).map(g => {
+  // CP309: depois que o pagador e todas as empresas saíram, o grupo acabou: não há conta para fechar nem aviso a dar.
+  const temLinha = id => linhas.some(l => l.canonicalId === id);
+  const resultado = (grupos || []).filter(g => competencia >= g.desde && [g.pagador, ...g.membros.map(m => m.canonicalId)].some(temLinha)).map(g => {
     const linhaPagador = linhas.find(l => l.canonicalId === g.pagador && l.estado === 'confirmado');
     const partes = g.membros.map(m => {
       const linha = linhas.find(l => l.canonicalId === m.canonicalId);
@@ -1326,9 +1359,10 @@ export function projetarFinanceiroCompetencia({
     proximaCompetencia(competencia),
   ].filter(competenciaValida))].sort();
   const grupos = normalizarGruposCobranca(cobrancaAgrupada, aliases);
+  const separados = separarMensalidadesRepetidasDoGrupo({ contratos, pagamentos, grupos: grupos.grupos, aliases, contextosVigencia });
   const obrigacoesPorCompetencia = competencias.map(item => projetarObrigacoes({
     contratos,
-    pagamentos,
+    pagamentos: separados.pagamentos,
     competencia: item,
     aliases,
     contextosVigencia,
@@ -1345,7 +1379,7 @@ export function projetarFinanceiroCompetencia({
   });
   const reconciliacao = reconciliarCompetenciaECaixa({
     obrigacoes,
-    pagamentos,
+    pagamentos: separados.pagamentos,
     recebimentosEntrada,
     receitasAvulsas,
     competencia,
@@ -1367,6 +1401,7 @@ export function projetarFinanceiroCompetencia({
     ? { estado: 'confirmado', grupos: [], conflitos: [] }
     : projetarGruposCobranca({ obrigacoes, grupos: grupos.grupos, competencia });
   gruposCobranca.conflitos.unshift(...grupos.conflitos);
+  gruposCobranca.repetidas = separados.repetidas.filter(item => item.competencia === competencia);
   const componentes = [obrigacoes, movimentos, reconciliacao, regua, gruposCobranca];
   const conflitos = deduplicarConflitosFinanceiros(
     componentes.flatMap(item => item.conflitos || []),

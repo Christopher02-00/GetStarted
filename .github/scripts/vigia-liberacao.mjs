@@ -1,5 +1,5 @@
 // Vigia da liberação (CP240, 20/11/2026). SÓ LEITURA. Roda o próprio código do servidor (central_editor_ler do editor I172) como a
-// Amanda em cada mês com pedido do cliente ou ajuste interno em andamento e classifica:
+// Amanda em cada mês com pedido do cliente ou ajuste interno em andamento (só clientes da carteira do mês — CP306) e classifica:
 //   VERMELHO  — mês atual ou futuro: tudo aprovado, há o que liberar e a Amanda NÃO tem botão (classe Fedalto/Stokki), pedido sem saída
 //               ou editor que não abre (mês que já passou: amarelo "mês passado", CP240b);
 //   AMARELO   — esperando alguém (Chris corrigir/enviar, Amanda revisar/liberar) — mostra com quem;
@@ -64,7 +64,15 @@ export async function vigiarLiberacoesCp240(dbReal, { agora = new Date(), emailA
   for (const s of (await dbReal.collection('revisoes_ajustes_cp112').get()).docs) { const r = s.data(); if (ESTADOS_ABERTOS_PEDIDO.includes(r.estado)) add(r.ciclo, 'pedido ' + r.estado); }
   for (const s of (await dbReal.collection('calendarios_ajustes_internos_cp123').get()).docs) { const r = s.data(); if (r.estado && !FINAIS_INTERNO.includes(r.estado)) add(r.ciclo, 'ajuste interno ' + r.estado); }
   const linhas = [], mesAtual = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(agora).slice(0, 7);
+  /* CP306 (12/12/2026, Chris: "eles saíram, não são mais clientes"): cliente fora da carteira da competência (saída registrada) não
+     tem editor — o servidor recusa por regra. A pendência antiga continua listada, em amarelo, sem derrubar o vigia; a carteira é a
+     mesma regra canônica do servidor e da checagem prévia. */
+  const { carteiraCanonicaI164 } = await mod('central/lib/gs-carteira-calendarios-i164.mjs');
+  const rows = q => q.docs.map(d => ({ id: d.id, data: d.data() })), [extras, configs] = await Promise.all([dbReal.collection('clientes_extras').get(), dbReal.collection('clientes_config').get()]);
+  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(agora), carteiras = new Map();
+  const naCarteira = (comp, slug) => { if (!carteiras.has(comp)) carteiras.set(comp, new Set(carteiraCanonicaI164({ extras: rows(extras), configs: rows(configs), hoje, competencia: comp }).carteira.map(x => x.slug))); return carteiras.get(comp).has(slug); };
   for (const [ciclo, porque] of [...ciclos].sort()) {
+    if (!naCarteira(ciclo.slice(0, 7), ciclo.slice(9))) { linhas.push({ ciclo, processo: '', porque, nivel: 'amarelo', estado: '', resumo: 'cliente fora da carteira deste mês (saiu): pendência antiga não bloqueia', motivos: porque }); continue; }
     const legado = (await dbReal.doc('continuidade_calendarios_i164/' + ciclo).get()).data()?.ativo === true;
     const pedido = { acao: 'central_editor_ler', ciclo, uidEsperado: uid, atorRealEsperado: 'Amanda', papelOperado: 'Amanda', sessao: 'vigia_cp240', ...(legado ? { origemEditorial: 'continuar_legado' } : {}) };
     try {

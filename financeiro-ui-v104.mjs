@@ -111,7 +111,7 @@ export function instalarFinanceiroV104(deps){
   const {
     db, collection, doc, getDocs, getDoc, setDoc, updateDoc, runTransaction,
     serverTimestamp, deleteField, arrayUnion,
-    slugClienteCanonico, hojeLocal, brl, nomeMes, esc, escAttr, escJs,
+    slugClienteCanonico, fonteFisicaClienteR4, hojeLocal, brl, nomeMes, esc, escAttr, escJs,
     mostrarToast, usuarioAtual, auth, registrarLogAutomacao,
   }=deps;
   const w=globalThis;
@@ -143,7 +143,8 @@ export function instalarFinanceiroV104(deps){
       ...v,
       canonicalId:canonico(v.canonicalId||v.cliente||v.clienteSlug||String(v.id).replace(/_\d{4}-\d{2}$/,'')),
     }));
-    const saidas=(snapshot.clientes_encerrados||[]).map(v=>({
+    /* CP310: mesma regra da Central (R4) — a marca da unificação antiga da Zeiss não é uma saída e não pode disputar com a saída real. */
+    const saidas=(snapshot.clientes_encerrados||[]).filter(v=>fonteFisicaClienteR4(v.slug||v.fichaSnapshot?.slug||'',v)).map(v=>({
       ...v,
       canonicalId:canonico(v.canonicalId||v.slug||v.cliente||v.id),
     }));

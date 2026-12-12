@@ -27,3 +27,7 @@ Nenhum registro é alterado. Saídas reais divergentes de qualquer cliente conti
 
 ## Prova
 J166: `main` vermelha (conflito e Zeiss ausente); verde com a mudança, com J10, J29, J46, J73 e J165.
+
+## Correção do teste (12/12, depois do CI)
+Na bateria, o J166 caso 1 ficou vermelho (426/427, computador e celular). O produto estava certo: a J16 semeia `enc-j16-zeiss` (saída da Zeiss em 31/01/2026) e não fechava, então a Zeiss tinha mesmo duas saídas diferentes no emulador.
+Reproduzido: J166 sozinha verde; J16 + J166 vermelha, com o mesmo texto do CI. Correção na origem: a J16 fecha a própria saída ao terminar (`excluido: true`). O J166 não foi afrouxado.

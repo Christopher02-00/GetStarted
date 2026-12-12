@@ -5,8 +5,8 @@
  * competência ficam em `financeiro-core.mjs`; abrir ou trocar uma tela nunca
  * grava Firestore. Escritas existem somente em ações explícitas com recibo.
  */
-import { instalarEntradaFinanceiraI94 } from './financeiro-entrada-i94.mjs?v=012de8d482713585d016509a8c4ac5a53b442491be2a006d3a7927100423760c';
-import * as Core from './financeiro-core.mjs?v=bd5028fb6d17b8375f846eabe1758a7351959ade459c523993d5e632e7a346c7';
+import { instalarEntradaFinanceiraI94 } from './financeiro-entrada-i94.mjs?v=d663a915eaadf6dab0744a1028edf44fcc8b349f5340011cb2948697f8f3f165';
+import * as Core from './financeiro-core.mjs?v=80e9b0b7ea192c9db5c9a11c3fb93e56e2efbc65c70bfd9650996f7573e87f4b';
 import { instalarConferenciaPortalI38, lerFontesCobrancaI38 } from './cobranca-portal-manual.mjs?v=i38-1';
 
 const COLECOES_SNAPSHOT = [
@@ -223,7 +223,8 @@ function competenciaDeDataCaixa(valor){
     const config=configCobrancaAgrupada(fontes);
     const bruto=(config?.grupos||[]).find(g=>g?.ativo!==false&&g?.excluido!==true)||null;
     const nome=id=>nomes.get(id)||id;
-    const cards=grupos.map(g=>`<div class="item" data-grupo-cobranca="${escAttr(g.id)}" data-grupo-fecha="${g.fecha}" style="border-left:3px solid ${g.fecha?'var(--green)':'var(--red)'};"><div class="top"><div class="nome">${esc(g.nome)}</div><span class="selo ${g.fecha?'aprovada':'pendente'}">${g.fecha?'Conta fechada':'Conta não fecha'}</span></div><div class="meta">1 cobrança: <b>${esc(nome(g.pagador))}</b> · ${brl(g.valorPagador)} · desde ${esc(nomeMes(g.desde))}</div><div class="meta" style="margin-top:6px;">${g.partes.map(m=>`${esc(nome(m.canonicalId))}: ${brl(m.parte)}${m.temContrato?'':' (sem contrato)'}`).join('<br>')}<br><b>${esc(nome(g.pagador))} (restante): ${brl(g.partePagador)}</b></div></div>`).join('');
+    const repetidas=g=>{const r=(p.gruposCobranca?.repetidas||[]).filter(v=>v.grupo===g.id);return r.length?`<div class="meta" style="margin-top:6px;">${r.length} mensalidade(s) criada(s) pela saída das empresas (${brl(r.reduce((s,v)=>s+v.valor,0))}) não entram nas contas: esse valor já está na cobrança do grupo.</div>`:'';};
+    const cards=grupos.map(g=>`<div class="item" data-grupo-cobranca="${escAttr(g.id)}" data-grupo-fecha="${g.fecha}" style="border-left:3px solid ${g.fecha?'var(--green)':'var(--red)'};"><div class="top"><div class="nome">${esc(g.nome)}</div><span class="selo ${g.fecha?'aprovada':'pendente'}">${g.fecha?'Conta fechada':'Conta não fecha'}</span></div><div class="meta">1 cobrança: <b>${esc(nome(g.pagador))}</b> · ${brl(g.valorPagador)} · desde ${esc(nomeMes(g.desde))}</div><div class="meta" style="margin-top:6px;">${g.partes.map(m=>`${esc(nome(m.canonicalId))}: ${brl(m.parte)}${m.temContrato?'':' (sem contrato)'}`).join('<br>')}<br><b>${esc(nome(g.pagador))} (restante): ${brl(g.partePagador)}</b></div>${repetidas(g)}</div>`).join('');
     const linhas=bruto?(bruto.membros||[]).map(m=>`${texto(m.slug||m.canonicalId)} = ${numero(m.parte)}`).join('\n'):'';
     return `<div class="card" data-cobranca-agrupada><b>Cobrança agrupada</b><div class="desc">Uma cobrança só no pagador; cada empresa coberta mostra a sua parte e fica fora da Régua. A parte do pagador é o que sobra.</div>${cards||'<div class="desc">Nenhum grupo vale para este mês.</div>'}
       <details style="margin-top:10px;"><summary style="cursor:pointer;font-weight:700;">Editar grupo</summary>

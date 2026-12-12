@@ -92,4 +92,6 @@ export async function executar({ amb, seed, nav, erroGrave, registrar, esperarNe
     const m = await casta(page);
     return { ok: m.hitech?.tipo === 'mensalista', detalhe: `Cecília hitech=${m.hitech?.tipo}` };
   });
+  // CP310: a saída semeada aqui fecha com a jornada; aberta, a Zeiss tinha duas saídas no Financeiro da J166.
+  await seed.set('clientes_encerrados', 'enc-j16-zeiss', { slug: 'zeiss', nome: 'Zeiss', dataSaida: '2026-01-31', excluido: true, statusSaida: 'cancelada' });
 }

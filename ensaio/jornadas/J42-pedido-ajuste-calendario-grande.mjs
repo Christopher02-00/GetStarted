@@ -5,14 +5,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J42';
 export const nome = 'Cliente pede ajuste num calendário grande (cópia anonimizada da Zeiss)';
-const CLIENTE = 'zeiss', MES = '2026-11', TITULO = 'Ensaio J42 — conteúdo para ajuste', PEDIDO = 'Ensaio J42: destacar a armação dos óculos.';
+const CLIENTE = 'zeiss', MES = mesEnsaio(-1), TITULO = 'Ensaio J42 — conteúdo para ajuste', PEDIDO = 'Ensaio J42: destacar a armação dos óculos.';
 const conv = v => Array.isArray(v) ? v.map(conv) : v && typeof v === 'object' ? (v.__ts !== undefined ? new Date(v.__ts * 1000) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, conv(x)]))) : v;
 const esperar = async (fn, ms = 20000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
-  const cal = conv(JSON.parse(fs.readFileSync(path.join(process.cwd(), 'ensaio/fixtures/calendario-grande-j42.json'), 'utf8')));
+  // a cópia é de ago–nov/2026; os 4 meses andam juntos para terminar no mês passado (CP312)
+  const bruto = fs.readFileSync(path.join(process.cwd(), 'ensaio/fixtures/calendario-grande-j42.json'), 'utf8').replace(/2026-(08|09|10|11)/g, (_, m) => mesEnsaio(Number(m) - 12));
+  const cal = conv(JSON.parse(bruto));
   const idx = cal.items.findIndex(i => i && !i.excluido && i.mes === MES && !i.agendado && !i.posted && !i.apr);
   cal.items[idx] = { ...cal.items[idx], name: TITULO };
   const ret = cal.aprovacaoMeses?.[MES]?.retratoLiberadoV115; // o cliente vê a versão publicada do mês

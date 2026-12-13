@@ -11,9 +11,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { foto, entrarComo, abrirMenuSeMovel } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J151';
 export const nome = 'ZEISS aceita conteúdo novo em mês liberado, sem etiqueta de empresa (regra do Chris de 10/11)';
-const CLIENTE = 'zeiss', MES = '2028-02', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'zeiss', MES = mesEnsaio(14), CICLO = `${MES}__${CLIENTE}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const novoId = () => 'adicional_cp142_' + [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
 const texto = (dia, nome) => ({ day: dia, fmt: 'Reel', stage: 'Topo', name: nome, ref: '', referenciaDispensada: true, desc: 'Roteiro ' + nome, legenda: 'Legenda ' + nome, obs: 'Orientação ' + nome, preparacaoGravacao: '' });
@@ -47,14 +48,14 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   const montar = async (cliente, nomeCliente, mes, base) => {
     const ciclo = `${mes}__${cliente}`, cal0 = (await seed.get('calendarios', cliente)) || {}; const { id: _x, ...semId } = cal0;
     const cal = { cliente, client: nomeCliente, ...semId, items: [...(cal0.items || []).filter(i => i?.mes !== mes), ...base] };
-    const retrato = criarRetratoLiberadoV115(cal, mes, 'Amanda', '2028-01-20T12:00:00.000Z');
-    cal.aprovacaoMeses = mapaAprovacaoAposPublicar(cal.aprovacaoMeses || {}, mes, 'Amanda', '2028-01-20T12:00:00.000Z', [], retrato);
+    const retrato = criarRetratoLiberadoV115(cal, mes, 'Amanda', mesEnsaio(13) + '-20T12:00:00.000Z');
+    cal.aprovacaoMeses = mapaAprovacaoAposPublicar(cal.aprovacaoMeses || {}, mes, 'Amanda', mesEnsaio(13) + '-20T12:00:00.000Z', [], retrato);
     await seed.set('calendarios', cliente, cal);
     const proc = await seed.get('processo_calendarios_i164', 'ativo');
     await seed.set('continuidade_calendarios_i164', ciclo, { schema: 1, ativo: true, modo: 'continuar_legado', cliente, competencia: mes, ativacaoId: proc.ativacaoId, revisao: 1, editorialI172: { schema: 1, revisao: 1, fase: 'publicada', rodada: 0 } });
   };
   await montar(CLIENTE, 'Zeiss', MES, [{ itemId: 'calitem_j151_a', mes: MES, day: 3, name: 'ZEISS — Antigo (J151)', desc: 'Roteiro antigo J151.', legenda: 'Legenda J151.', obs: '', fmt: 'Reel', stage: 'Topo', ref: '', excluido: false, apr: true, empresaOtavio: 'otica_sao_jose' }]);
-  await montar('hitech', 'Hitech', '2028-03', [{ itemId: 'calitem_j151_h', mes: '2028-03', day: 3, name: 'Hitech — Antigo (J151)', desc: 'Roteiro H J151.', legenda: 'Legenda H J151.', obs: '', fmt: 'Reel', stage: 'Topo', ref: '', excluido: false, apr: true }]);
+  await montar('hitech', 'Hitech', mesEnsaio(15), [{ itemId: 'calitem_j151_h', mes: mesEnsaio(15), day: 3, name: 'Hitech — Antigo (J151)', desc: 'Roteiro H J151.', legenda: 'Legenda H J151.', obs: '', fmt: 'Reel', stage: 'Topo', ref: '', excluido: false, apr: true }]);
   await amb.aguardarFunctionsOciosas?.();
   const iniciar = async (itemId, motivo, ciclo = CICLO) => { const d0 = await chamar('Chris', 'central_editor_ler', {}, ciclo); return chamar('Chris', 'central_editor_interno_iniciar_cp123', { operacao: op(), assinaturaEsperada: d0.assinatura, itemId, motivo, esperadaRevisao: d0.ciclo.revisao, publicacaoHash: d0.internosCp123.publicacaoHash, tipoAjuste: 'adicao_cp142' }, ciclo); };
   const H = novoId(), G = novoId(), T = novoId();
@@ -90,7 +91,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   } catch (e) { fim('1–3 servidor', false, String(e).replace(/\s+/g, ' ').slice(0, 300) + ' · ' + etapas.join(' → ')); }
   // 5 Hitech continua sem o campo
   try {
-    const dh = await iniciar(novoId(), 'Conteúdo Hitech (J151).', '2028-03__hitech'); const h = dh.internosCp123.ajustes.find(x => x.tipoAjuste === 'adicao_cp142');
+    const dh = await iniciar(novoId(), 'Conteúdo Hitech (J151).', mesEnsaio(15) + '__hitech'); const h = dh.internosCp123.ajustes.find(x => x.tipoAjuste === 'adicao_cp142');
     fim('5 cliente sem empresas (Hitech) continua sem o campo de empresa', h && !Object.hasOwn(h.conteudo, 'empresaOtavio'), h ? Object.keys(h.conteudo).join(',') : 'sem rascunho');
   } catch (e) { fim('5 Hitech', false, String(e).slice(0, 200)); }
   // 4 tela

@@ -7,9 +7,10 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J62';
 export const nome = 'Mês liberado antes do registro editorial aceita ajuste interno (caso Cookiery)';
-const CLIENTE = 'hitech', MES = '2026-11', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'hitech', MES = mesEnsaio(-1), CICLO = `${MES}__${CLIENTE}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const NOVA_DESC = 'Roteiro ajustado pelo Chris depois da liberação (J62): abrir com o caminho até a loja.';
 

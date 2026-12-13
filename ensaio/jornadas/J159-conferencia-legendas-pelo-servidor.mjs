@@ -5,9 +5,10 @@
 // Mochi, mês 2028-07 (só desta jornada).
 import { PROJETO } from '../lib/emulador.mjs';
 import { entrarComo, foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J159';
 export const nome = 'Ligar ao calendário e revisar legenda pela conferência gravam pelo servidor';
-const MES = '2028-07', ITEM = 'calitem_j159';
+const MES = mesEnsaio(19), ITEM = 'calitem_j159';
 const EMAILS = { Helo: 'heloisaksc@gmail.com' };
 const esperar = async (fn, ms = 25000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 

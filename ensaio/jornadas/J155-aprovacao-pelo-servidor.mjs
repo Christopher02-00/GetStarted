@@ -5,6 +5,7 @@
 //  3. Amanda registra "cliente pediu ajuste depois de aprovado": postagem em correção com o estado anterior guardado; vídeo em correção.
 //  4. A Cecília não desfaz nem pede ajuste (nada muda).
 import { entrarComo } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J155';
 export const nome = 'Aprovação: fila de agendamento, desfazer e ajuste pós-aprovado gravam pelo servidor';
 const esperar = async (fn, ms = 20000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 800)); } return null; };
@@ -18,7 +19,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   };
   await par('fila', 'aguardando_legenda');
   await par('desfazer', 'aguardando_legenda');
-  await par('ajuste', 'aguardando_agendamento', { dataAgendada: '2026-12-20', horaAgendada: '10:00', agendadoPor: '' });
+  await par('ajuste', 'aguardando_agendamento', { dataAgendada: mesEnsaio(1) + '-20', horaAgendada: '10:00', agendadoPor: '' });
   await par('cec', 'aguardando_legenda');
   await amb.aguardarFunctionsOciosas?.();
   const graves = [];
@@ -42,7 +43,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
       `postagem ${pd?.status} (antes ${pd?.estadoAntesDesfazer}) por ${pd?.confirmacaoClienteDesfeitaPor} · vídeo ${vd?.status}`);
     const pa = await seed.get('postagens', 'j155-post-ajuste'), va = await seed.get('videos_producao', 'j155-video-ajuste');
     fim('3 ajuste pós-aprovado: postagem em correção com o estado anterior guardado; vídeo em correção com o motivo',
-      pa?.status === 'em_correcao' && pa.estadoAntesCorrecao?.status === 'aguardando_agendamento' && pa.estadoAntesCorrecao?.dataAgendada === '2026-12-20' && pa.dataAgendada === '' && va?.status === 'correcao' && /Trocar a música/.test(va.correcao || ''),
+      pa?.status === 'em_correcao' && pa.estadoAntesCorrecao?.status === 'aguardando_agendamento' && pa.estadoAntesCorrecao?.dataAgendada === mesEnsaio(1) + '-20' && pa.dataAgendada === '' && va?.status === 'correcao' && /Trocar a música/.test(va.correcao || ''),
       `postagem ${pa?.status} (antes ${pa?.estadoAntesCorrecao?.status}, ${pa?.estadoAntesCorrecao?.dataAgendada}) · vídeo ${va?.status} "${String(va?.correcao || '').slice(0, 50)}"`);
     await comoPessoa('Cecília', p => p.evaluate(async () => { try { await window.desfazerConfirmacaoCliente('j155-video-cec'); } catch {} try { await window.clienteQuerAjustePosAprovado('j155-video-cec'); } catch {} }));
     const pc = await seed.get('postagens', 'j155-post-cec'), vc = await seed.get('videos_producao', 'j155-video-cec');

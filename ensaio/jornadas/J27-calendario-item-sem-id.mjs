@@ -5,10 +5,11 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { entrarComo, foto, abrirMenuSeMovel, escolherMesCentral } from '../lib/navegador.mjs';
+import { mesEnsaio, mesEscrito } from '../lib/meses.mjs';
 export const id = 'J27';
 export const nome = 'Calendário com item antigo sem itemId: recusa explica → V102 aplica (backup+recibo) → salvar grava';
 
-const CLIENTE = 'mochi', NOME = 'Mochi', MES = '2026-12', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'mochi', NOME = 'Mochi', MES = mesEnsaio(), CICLO = `${MES}__${CLIENTE}`;
 const LEGADO = { mes: '2026-08', day: 22, name: 'Ensaio J27 — post antigo sem identidade', desc: '', fmt: 'Reels', ref: '', stage: 'postado', apr: true, agendado: true, gravado: true, posted: true, postagemId: 'video_j27legado', dataPostagem: '2026-08-22', dataFlexivel: false };
 const TITULO = 'Ensaio J27 — Conteúdo novo de dezembro';
 const DOC = path.join(process.cwd(), 'ensaio/.runtime/j27-mochi-dez.txt');
@@ -49,7 +50,7 @@ async function criarESalvar(page) {
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   fs.mkdirSync(path.dirname(DOC), { recursive: true });
-  fs.writeFileSync(DOC, `Referências ${NOME} — dezembro 2026\n\nCampanha de Natal: combos de presente.\nReferência 1: vídeo do balcão com música animada.\nOrientação: tom leve e próximo.\n`);
+  fs.writeFileSync(DOC, `Referências ${NOME} — ${mesEscrito(MES)}\n\nCampanha de Natal: combos de presente.\nReferência 1: vídeo do balcão com música animada.\nOrientação: tom leve e próximo.\n`);
   await seed.set('calendarios', CLIENTE, { cliente: CLIENTE, items: [LEGADO], updatedAt: new Date().toISOString() });
   const passo = async (caso, pessoa, acao, verificar) => {
     const { page, erros, fechar } = await nav.novaPagina(); const t0 = Date.now();

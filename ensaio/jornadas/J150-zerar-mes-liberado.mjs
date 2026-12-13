@@ -8,9 +8,10 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J150';
 export const nome = 'Zerar um mês liberado pelas retiradas aprovadas; depois o conteúdo novo entra normalmente';
-const CLIENTE = 'hitech', MES = '2028-04', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'hitech', MES = mesEnsaio(16), CICLO = `${MES}__${CLIENTE}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const NOVO = { day: 12, fmt: 'Reel', stage: 'Topo', name: 'Hitech — Conteúdo novo do mês refeito (J150)', ref: '', referenciaDispensada: true,
   desc: 'Roteiro novo J150: o mês foi refeito do zero.', legenda: 'Legenda nova J150.', obs: 'Orientação J150.', preparacaoGravacao: '' };
@@ -48,8 +49,8 @@ export async function executar({ amb, seed, registrar }) {
     { itemId: 'calitem_j150_b', mes: MES, day: 5, name: 'Hitech — Antigo B (J150)', desc: 'Roteiro antigo B J150.', legenda: 'Legenda B J150.', obs: '', fmt: 'Reel', stage: 'Meio', ref: '', excluido: false, apr: true },
   ];
   const cal = { cliente: CLIENTE, client: 'Hitech', ...semId, items: [...(cal0.items || []).filter(i => i?.mes !== MES), ...ANTIGOS] };
-  const retrato = criarRetratoLiberadoV115(cal, MES, 'Amanda', '2028-03-20T12:00:00.000Z');
-  cal.aprovacaoMeses = mapaAprovacaoAposPublicar(cal.aprovacaoMeses || {}, MES, 'Amanda', '2028-03-20T12:00:00.000Z', [], retrato);
+  const retrato = criarRetratoLiberadoV115(cal, MES, 'Amanda', mesEnsaio(15) + '-20T12:00:00.000Z');
+  cal.aprovacaoMeses = mapaAprovacaoAposPublicar(cal.aprovacaoMeses || {}, MES, 'Amanda', mesEnsaio(15) + '-20T12:00:00.000Z', [], retrato);
   await seed.set('calendarios', CLIENTE, cal);
   const proc = await seed.get('processo_calendarios_i164', 'ativo');
   await seed.set('continuidade_calendarios_i164', CICLO, { schema: 1, ativo: true, modo: 'continuar_legado', cliente: CLIENTE, competencia: MES, ativacaoId: proc.ativacaoId, revisao: 1,

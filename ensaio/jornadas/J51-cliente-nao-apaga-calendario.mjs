@@ -7,9 +7,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { RAIZ } from '../lib/emulador.mjs';
 import { foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J51';
 export const nome = 'Link do cliente não apaga conteúdos nem comentários do calendário';
-const CLIENTE = 'bluefit', MES = '2026-12';
+const CLIENTE = 'bluefit', MES = mesEnsaio();
 
 function linhasRegra() {
   const L = fs.readFileSync(path.join(RAIZ, 'firestore.rules'), 'utf8').split('\n');

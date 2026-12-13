@@ -9,9 +9,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { entrarComo, foto, abrirMenuSeMovel } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J60';
 export const nome = 'Mês liberado do processo novo aceita conteúdo interno novo (rascunho → Amanda → cliente)';
-const CLIENTE = 'bluefit', NOME = 'Bluefit', MES = '2026-12', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'bluefit', NOME = 'Bluefit', MES = mesEnsaio(), CICLO = `${MES}__${CLIENTE}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const NOVO = { day: 8, fmt: 'Carrossel', stage: 'Topo', name: 'Ensaio J60 — Carrossel de ventiladores', ref: '', referenciaDispensada: true,
   desc: 'Slide 1: o calor chegou. Slides 2 a 5: três ventiladores e para que serve cada um. Slide 6: chamada para a loja.',

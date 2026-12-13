@@ -4,11 +4,12 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { entrarComo, foto, abrirMenuSeMovel, escolherMesCentral } from '../lib/navegador.mjs';
+import { mesEnsaio, mesEscrito } from '../lib/meses.mjs';
 export const id = 'J36';
 export const nome = 'Postagem manual agendada antes do mês existir não deixa o mês "liberado": o Chris consegue começar a criação';
 
-const CLIENTE = 'hitech', NOME = 'Hitech', MES = '2026-12', CICLO = `${MES}__${CLIENTE}`;
-const MANUAL = { itemId: 'calitem_post_j36manual', mes: '2026-12', day: 3, name: 'Ensaio J36 — postagem manual agendada', desc: 'Legenda J36', ref: '', stage: 'meio', fmt: 'Reel', apr: false, posted: false, gravado: true, agendado: true, postagemId: 'j36_manual', dataPostagem: '2026-12-03', dataFlexivel: false, origemAgendamentoManualV118: true, excluido: false };
+const CLIENTE = 'hitech', NOME = 'Hitech', MES = mesEnsaio(), CICLO = `${MES}__${CLIENTE}`;
+const MANUAL = { itemId: 'calitem_post_j36manual', mes: mesEnsaio(), day: 3, name: 'Ensaio J36 — postagem manual agendada', desc: 'Legenda J36', ref: '', stage: 'meio', fmt: 'Reel', apr: false, posted: false, gravado: true, agendado: true, postagemId: 'j36_manual', dataPostagem: mesEnsaio() + '-03', dataFlexivel: false, origemAgendamentoManualV118: true, excluido: false };
 const DOC = path.join(process.cwd(), 'ensaio/.runtime/j36-hitech-dez.txt');
 const esperar = async (fn, ms = 15000) => { const fim = Date.now() + ms; while (Date.now() < fim) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 
@@ -23,7 +24,7 @@ async function abrirCentral(page, viewId) {
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   fs.mkdirSync(path.dirname(DOC), { recursive: true });
-  fs.writeFileSync(DOC, `Referências ${NOME} — dezembro 2026\n\nCampanha de Natal: vitrine de presentes.\nReferência 1: vídeo do balcão.\nOrientação: tom leve e próximo.\n`);
+  fs.writeFileSync(DOC, `Referências ${NOME} — ${mesEscrito(MES)}\n\nCampanha de Natal: vitrine de presentes.\nReferência 1: vídeo do balcão.\nOrientação: tom leve e próximo.\n`);
   // a Cecília já agendou uma postagem manual de dezembro (o servidor criou o item com mês e sem marca de aprovação)
   await seed.set('calendarios', CLIENTE, { cliente: CLIENTE, client: NOME, items: [MANUAL], updatedAt: new Date().toISOString() });
   const passo = async (caso, pessoa, acao, verificar) => {

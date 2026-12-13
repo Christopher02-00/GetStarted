@@ -5,9 +5,10 @@
 // a aprovação passa pelo servidor e, quando a equipe libera um mês, a cópia passa a mostrar esse mês sozinha (gatilho).
 // Usa o calendário da Bluefit da J06 (dezembro liberado) e acrescenta um conteúdo de janeiro ainda em revisão interna.
 import { foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J55';
 export const nome = 'Link do cliente lê só os meses liberados; aprovação pelo servidor; mês liberado aparece sozinho';
-const CLIENTE = 'bluefit', MES = '2026-12', OCULTO = '2027-01', TITULO1 = 'Ensaio J06 — Reels de aquecimento', ESCONDIDO = 'Ensaio J55 — rascunho de janeiro';
+const CLIENTE = 'bluefit', MES = mesEnsaio(), OCULTO = mesEnsaio(1), TITULO1 = 'Ensaio J06 — Reels de aquecimento', ESCONDIDO = 'Ensaio J55 — rascunho de janeiro';
 const esperar = async (fn, ms = 25000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
@@ -29,14 +30,14 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
     await page.waitForFunction(() => window.__modoCal === 'cliente' && typeof openEdit === 'function', null, { timeout: 30000 });
     await page.waitForFunction(() => /Liberado — o cliente já vê/.test(document.body.innerText), null, { timeout: 30000 });
     // A) leitura: o que o navegador do cliente consegue ler
-    const leitura = await page.evaluate(async ({ escondido }) => {
+    const leitura = await page.evaluate(async ({ escondido, mes }) => {
       const fb = window.__fb, out = { caminho: fb.docRef?.path || '' };
       const copia = (await fb.getDocFromServer(fb.docRef)).data() || {};
       out.temEscondido = JSON.stringify(copia).includes(escondido) || JSON.stringify(copia).includes('Texto que o cliente ainda não pode ver');
-      out.temDezembro = (copia.items || []).some(i => i && i.mes === '2026-12' && !i.excluido);
+      out.temDezembro = (copia.items || []).some(i => i && i.mes === mes && !i.excluido);
       try { await fb.getDocFromServer(fb.doc(fb.db, 'calendarios', window.__clienteId)); out.original = 'lido'; } catch (e) { out.original = String(e.code || e.message); }
       return out;
-    }, { escondido: ESCONDIDO });
+    }, { escondido: ESCONDIDO, mes: MES });
     const okA = leitura.caminho === 'calendarios_cliente/' + CLIENTE && !leitura.temEscondido && leitura.temDezembro && /permission/i.test(leitura.original);
     await foto(page, 'J55-leitura');
     registrar({ jornada: id, caso: 'cliente lê só a cópia com meses liberados; o original é negado', ok: okA && !erros.filter(erroGrave).length, ms: Date.now() - t0,

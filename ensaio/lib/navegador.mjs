@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { RAIZ } from './emulador.mjs';
 import { EQUIPE, SENHA } from './seed.mjs';
+import relogio from './relogio.cjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -28,6 +29,7 @@ export async function abrirNavegador(portas) {
       const vp = (process.env.ENSAIO_VIEWPORT || '1400x900').split('x').map(Number);
       const movel = vp[0] < 700;
       const ctx = await browser.newContext({ viewport: { width: vp[0], height: vp[1] }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', ...(movel ? { isMobile: true, hasTouch: true, deviceScaleFactor: 3 } : {}) });
+      if (relogio.roteiroNavegador) await ctx.addInitScript(relogio.roteiroNavegador);
       const page = await ctx.newPage();
       const cobrir = !!process.env.ENSAIO_COBERTURA;
       if (cobrir) await page.coverage.startJSCoverage({ resetOnNavigation: false, reportAnonymousScripts: false });

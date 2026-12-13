@@ -11,9 +11,10 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J162';
 export const nome = 'Mês com preparação e sem conteúdos: o Chris encerra (arquivado) sem apagar nada';
-const CLI = 'j162-vazio', MES = '2027-03', OUTRO = '2027-02', CICLO = `${MES}__${CLI}`;
+const CLI = 'j162-vazio', MES = mesEnsaio(3), OUTRO = mesEnsaio(2), CICLO = `${MES}__${CLI}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const MOTIVO = 'O calendário de março deverá ser excluído inteiro (J162)';
 

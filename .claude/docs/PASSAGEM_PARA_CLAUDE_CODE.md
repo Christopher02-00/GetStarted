@@ -379,6 +379,7 @@ Portão em 12/11 com CP206 + CP207: 149/149 computador e celular; CI do GitHub v
 | DJ CP310 (12/12, Chris) — Financeiro acusava dois registros de saída da Zeiss; o segundo é a marca da unificação antiga | ✅ no ar 12/12 (PR #308, squash b12bedb; CI 4 baterias verdes; arquivos no ar conferidos por hash). Só leitura da tela: `financeiro-ui-v104.mjs` usa a regra R4 da Central. Nenhum dado muda. J166. |
 | DK CP311 (12/12, Chris) — no Windows, o ensaio desistia na primeira carga das Functions (espera de 10 s do firebase-tools) | ✅ no main 12/12 (PR #309; CI 4 baterias verdes). Só ferramenta de teste: `ensaio/lib/emulador.mjs` define a espera em 90 s. |
 | DM CP313 (12/12, Chris) — regra nº 1 na raiz (de ponta a ponta, para todos os clientes, para não voltar) e catálogo único de erros | 🔄 em andamento. Documentos, skills e o teste `regra-principal` no GitHub. Nada do site muda. |
+| DN CP314 (12/12, Chris) — a correção da saída duplicada falsa (CP310) só cobria a Zeiss; agora vale para qualquer cliente | 🔄 em andamento. Só leitura no núcleo do Financeiro. Nenhum dado muda. J167. |
 
 Autorizações nominais do Chris (16/11): publicar Functions; Fior adiar para 30/11; Cookiery Recebi 10/04; Place e Mochi (lado do Chris). Aprovações e liberações continuam sendo da Amanda.
 

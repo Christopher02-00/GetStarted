@@ -7,7 +7,7 @@
  */
 import { instalarEntradaFinanceiraI94 } from './financeiro-entrada-i94.mjs?v=0fad367a6246499ad3ae0cc05f13a575ed97d0743c236f33532219aa09e247c0';
 import * as Core from './financeiro-core.mjs?v=a1ee012e7fe998dff7e1c81f831007a3ae64d43838dc42929bed4e19d9ff0bf8';
-import { criarEscolhaSaidaCp315 } from './financeiro-saida-cp315.mjs?v=dfd6ef71ab4089c6438abf8b4b3409aef305ac4aa63716c77c2413fd81d9fcf1';
+import { criarEscolhaSaidaCp315 } from './financeiro-saida-cp315.mjs?v=aadea2d70da78d661211bb5ae26f700c7752e70e804535223f089801675d0ef1';
 import { instalarConferenciaPortalI38, lerFontesCobrancaI38 } from './cobranca-portal-manual.mjs?v=i38-1';
 
 const COLECOES_SNAPSHOT = [

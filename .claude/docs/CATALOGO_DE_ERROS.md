@@ -30,6 +30,7 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 | E22 | Cliente vê o que não devia | original lido no lugar da cópia filtrada | Portal, link do calendário, avisos | `calendarios_cliente` (CP200); J05, J34, J55 | — |
 | E23 | Item de um papel aparece para outro | escondido por CSS em vez de ausente do DOM | troca de papel, celular | J01, J09, J10, J19, J26 | — |
 | E24 | Aviso vermelho do Financeiro sem botão para resolver | o aviso só explicava; a conciliação existia para um cliente (V106) | Financeiro, Mensalidades, Régua e Contratos mostram o mesmo aviso | botão no próprio aviso, para qualquer cliente (CP315); J168 | duas saídas: «Escolher a saída correta»; ficha diferente: «Revisar saída». Lacuna: mensalidade ou contrato em dobro e pagamento sem contrato |
+| E25 | Lista ou formulário aberto fecha sozinho no meio do uso | dado novo redesenha a tela inteira e o HTML novo não guarda o que estava aberto | toda lista `<details>` e todo formulário dentro de tela que se redesenha (Financeiro, Mensalidades, Régua, Contratos) | a lista guarda o que está aberto e redesenha aberta (CP316, «Escolher a saída correta»); J168 caso 1b força o redesenho | — · Lacuna: «Editar grupo» (pode perder o que foi digitado), comprovantes, cobrados hoje, próxima competência e recebidos do mês ainda fecham |
 
 ## 2. Erros de teste e publicação
 | # | O que acontece | Causa | O que impede a volta |
@@ -37,7 +38,7 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 | T01 | Jornada falha só na bateria inteira | outra deixou dado aberto no emulador | quem semeia, fecha ao terminar (J16, CP310); cliente+mês próprio |
 | T02 | Bateria quebra quando o mês vira | mês fixo na jornada | `mesEnsaio(n)` em 53 jornadas e relógio adiantado no ensaio, provado em 03/02/2027 (CP312) |
 | T03 | Registro novo "não existe" no fim da bateria | leitura do emulador parava em 300 documentos | `listar` lê todas as páginas (CP312; J17 e J22) |
-| T04 | Clique que não pega | clique forçado antes de o botão estar pronto | clique normal e espera do estado (J146) |
+| T04 | Clique que não pega | clique forçado antes de o botão estar pronto | clique normal e espera do estado (J146); J168 (CP316): falhava 1 vez em 4 porque a tela redesenhou e fechou a lista, era defeito do site (E25) |
 | T05 | Ensaio não começa no Windows | 10 s para carregar as Functions | espera de 90 s (CP311) |
 | T06 | Tela antiga depois de publicar | cache do navegador | conferir o hash no ar; abrir com Ctrl+F5 |
 | T07 | Conflito de documentos entre PRs | PRs empilhados e squash | trazer o `main` por merge, manter todas as linhas; antes do commit, `git grep` das marcas de conflito e `node --check` nos módulos (12/12: um conflito quase passou) |
@@ -48,6 +49,7 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 
 ## 3. Aberto (visto, ainda sem correção definitiva)
 - E08: fechado na CP314, para qualquer cliente.
+- E25: a lista da saída foi corrigida na CP316. Próximo passo: «Editar grupo» no Financeiro, que pode perder o que foi digitado; depois as outras quatro listas do Financeiro.
 - E24: falta botão para mensalidade em dobro, contrato em dobro e pagamento sem contrato do mês. Em 12/12, dezembro e janeiro não tinham nenhum desses avisos.
 - As 1ª e 2ª tabelas reúnem o que está no `AGENTS.md`, no Raio-X e nas fichas até 12/12/2026. Erro antigo que não estiver aqui entra na primeira vez que aparecer.
 

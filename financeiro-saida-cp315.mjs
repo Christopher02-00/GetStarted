@@ -11,6 +11,7 @@ const MOTIVOS = { preco: 'Preço', resultado: 'Resultado', atendimento: 'Atendim
 export function criarEscolhaSaidaCp315(d) {
   const { db, doc, getDoc, runTransaction, serverTimestamp, Core, lerFontes, hashDocumento, podeEscolher, nomeMes, esc, escAttr, mostrarToast, hojeLocal, aposEscolha } = d;
   let ocupado = false;
+  const abertas = new Set(); // CP316: dado novo redesenha o Financeiro; a lista aberta continua aberta.
 
   const registros = (fontes, cliente) => {
     const conflito = Core.deduplicarSaidas(fontes?.saidas || []).conflitos.find(c => (c.codigo || c.motivo) === 'SAIDA_DUPLICADA_DIVERGENTE' && c.canonicalId === cliente);
@@ -39,7 +40,7 @@ export function criarEscolhaSaidaCp315(d) {
         <div class="desc" style="margin:4px 0 0;">${fora.length ? 'Atenção: ' + esc(fora.join(' e ')) + '.' : '✔ Confere com a ficha e o contrato.'}</div>
         <button class="btn secondary" style="width:auto;margin-top:8px;" data-saida-correta-cp315="${escAttr(v.id)}" data-cliente="${escAttr(cliente)}">Esta é a correta</button></div>`;
     }).join('');
-    return `<details data-escolher-saida-cp315="${escAttr(cliente)}" style="margin-top:8px;"><summary class="btn secondary" style="width:auto;display:inline-block;cursor:pointer;">Escolher a saída correta</summary>
+    return `<details data-escolher-saida-cp315="${escAttr(cliente)}"${abertas.has(cliente) ? ' open' : ''} style="margin-top:8px;"><summary class="btn secondary" style="width:auto;display:inline-block;cursor:pointer;">Escolher a saída correta</summary>
       <div class="desc" style="margin:8px 0 0;">Abrir esta lista não salva nada. As que não forem escolhidas vão para o histórico, sem serem apagadas. Contrato e mensalidades não mudam.</div>${linhas}</details>`;
   }
 
@@ -84,6 +85,7 @@ export function criarEscolhaSaidaCp315(d) {
     } finally { ocupado = false; if (botao?.isConnected) { botao.disabled = false; botao.textContent = rotulo; } }
   }
 
+  document.addEventListener('toggle', e => { const el = e.target; if (el?.dataset?.escolherSaidaCp315 !== undefined) abertas[el.open ? 'add' : 'delete'](el.dataset.escolherSaidaCp315); }, true);
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-saida-correta-cp315]'); if (b) escolher(b.dataset.cliente, b.dataset.saidaCorretaCp315, b); });
   return { html };
 }

@@ -29,6 +29,7 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 | E21 | Pessoa desligada ou papel errado recebe trabalho | lista de pessoas escrita em vários lugares | filas, avisos, rules, Functions | `papeis-funcoes.json`, `editoresAtuaisI53`; Raio-X A1, A2, B2, C2, F2, G1 | — |
 | E22 | Cliente vê o que não devia | original lido no lugar da cópia filtrada | Portal, link do calendário, avisos | `calendarios_cliente` (CP200); J05, J34, J55 | — |
 | E23 | Item de um papel aparece para outro | escondido por CSS em vez de ausente do DOM | troca de papel, celular | J01, J09, J10, J19, J26 | — |
+| E24 | Aviso vermelho do Financeiro sem botão para resolver | o aviso só explicava; a conciliação existia para um cliente (V106) | Financeiro, Mensalidades, Régua e Contratos mostram o mesmo aviso | botão no próprio aviso, para qualquer cliente (CP315); J168 | duas saídas: «Escolher a saída correta»; ficha diferente: «Revisar saída». Lacuna: mensalidade ou contrato em dobro e pagamento sem contrato |
 
 ## 2. Erros de teste e publicação
 | # | O que acontece | Causa | O que impede a volta |
@@ -45,6 +46,7 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 
 ## 3. Aberto (visto, ainda sem correção definitiva)
 - E08: fechado na CP314, para qualquer cliente.
+- E24: falta botão para mensalidade em dobro, contrato em dobro e pagamento sem contrato do mês. Em 12/12, dezembro e janeiro não tinham nenhum desses avisos.
 - As 1ª e 2ª tabelas reúnem o que está no `AGENTS.md`, no Raio-X e nas fichas até 12/12/2026. Erro antigo que não estiver aqui entra na primeira vez que aparecer.
 
 ## 4. Como registrar

@@ -6,9 +6,10 @@
 //  2. o caminho de gravação da página recusa antes de tentar (nada sai para o servidor);
 //  (o link do cliente não muda: J51 e J55 provam o modo do cliente.)
 import { entrarComo, foto } from '../lib/navegador.mjs';
+import { mesEnsaio, mesEscrito } from '../lib/meses.mjs';
 export const id = 'J134';
 export const nome = 'Calendário no modo da equipe só mostra (a Central é o lugar de criar e revisar); o link do cliente segue igual';
-const CLIENTE = 'mochi', MES = '2027-03', TITULO = 'Ensaio J134 — conteúdo de março';
+const CLIENTE = 'mochi', MES = mesEnsaio(3), TITULO = 'Ensaio J134 — conteúdo de março';
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   const t0 = Date.now(), fim = (caso, ok, detalhe) => registrar({ jornada: id, caso, ok: !!ok, ms: Date.now() - t0, detalhe });
@@ -23,8 +24,8 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
     await page.goto(amb.url('calendario.html', `&cliente=${CLIENTE}&interno=1&mes=${MES}`), { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => ['equipe', 'bloqueado'].includes(window.__modoCal), null, { timeout: 45000 });
     await page.waitForTimeout(3000);
-    const tela = await page.evaluate(t => ({ modo: window.__modoCal, aviso: document.getElementById('bloqueioAliasCentralR87')?.textContent || '',
-      link: document.querySelector('#bloqueioAliasCentralR87 a')?.getAttribute('href') || '', calendario: /Março 2027 \(\d+\)/.test(document.body.innerText) /* outras jornadas também põem conteúdo em março */, trecho: document.body.innerText.replace(/\s+/g, ' ').slice(0, 200) }), TITULO);
+    const tela = await page.evaluate(mes => ({ modo: window.__modoCal, aviso: document.getElementById('bloqueioAliasCentralR87')?.textContent || '',
+      link: document.querySelector('#bloqueioAliasCentralR87 a')?.getAttribute('href') || '', calendario: new RegExp(mes + ' \\(\\d+\\)', 'i').test(document.body.innerText) /* outras jornadas também põem conteúdo em março */, trecho: document.body.innerText.replace(/\s+/g, ' ').slice(0, 200) }), mesEscrito(MES));
     fim('1 a Cecília vê o calendário com o aviso de que a página só mostra e o link da Central', tela.modo === 'equipe' && /só mostra o calendário/i.test(tela.aviso) && /central=calendarios/.test(tela.link) && tela.calendario,
       `modo ${tela.modo} · aviso "${tela.aviso.slice(0, 90) || '—'}" · link ${tela.link ? 'sim' : 'não'} · calendário ${tela.calendario ? 'visível' : 'NÃO visível: ' + tela.trecho}`);
     const gravacao = await page.evaluate(async () => { try { await window.__exigirAliasEditorialPermitidoR87(); return 'liberada'; } catch (e) { return 'recusada: ' + e.message; } });

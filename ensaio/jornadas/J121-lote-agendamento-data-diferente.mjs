@@ -2,9 +2,10 @@
 // outra data. Até a CP269 isso era decisão da Amanda (CP235) e o lote parava; agora (Chris: "Livre em tudo") a data do calendário é
 // sugestão. Esperado: o lote salva as duas; a de data marcada guarda o que era combinado; nenhum pedido à Amanda é aberto.
 import { entrarComo, foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J121';
 export const nome = 'Agendamento em lote: a postagem com data marcada no calendário também salva, com o registro do combinado (CP269)';
-const CLIENTE = 'hitech', MES = '2027-10';
+const CLIENTE = 'hitech', MES = mesEnsaio(10);
 const esperar = async (fn, ms = 20000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 const CASOS = [
   { item: 'calitem_j121_livre', vid: 'j121-livre', nome: 'Hitech — Data livre (J121)', flex: true, dia: 14, quero: `${MES}-14`, criado: Date.now() - 3 * 864e5 },

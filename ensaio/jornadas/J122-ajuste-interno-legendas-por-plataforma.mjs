@@ -13,9 +13,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { entrarComo, foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J122';
 export const nome = 'Ajuste interno em mês liberado da Stokki edita as legendas por plataforma (e diz por que um conteúdo não entra)';
-const MES = '2027-02', EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
+const MES = mesEnsaio(2), EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const L = (p, r) => `Legenda ${r} original J122 ${p}.`;
 const NOVO_TT = 'Legenda TikTok NOVA J122: viralizar é sorte, entregar é sistema.', NOVO_YT = 'Legenda YouTube NOVA J122: o caminho do pedido em 60 segundos.';
 

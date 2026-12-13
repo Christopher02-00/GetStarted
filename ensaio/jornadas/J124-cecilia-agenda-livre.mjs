@@ -10,9 +10,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ } from '../lib/emulador.mjs';
 import { entrarComo, foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J124';
 export const nome = 'Cecília agenda em qualquer data: calendário, campanha e orientação da Amanda viram sugestão (fica registrado)';
-const CLIENTE = 'hitech', MES = '2027-11', ITEM = 'calitem_j124', VID = 'j124-video', POST = 'video_' + VID, X = `${MES}-10`, Y = `${MES}-17`;
+const CLIENTE = 'hitech', MES = mesEnsaio(11), ITEM = 'calitem_j124', VID = 'j124-video', POST = 'video_' + VID, X = `${MES}-10`, Y = `${MES}-17`;
 const esperar = async (fn, ms = 20000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
@@ -88,7 +89,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
       await entrarComo(page, amb.url(), 'Amanda'); await page.waitForTimeout(2500); await abrirFicha(page);
       const txt = await esperar(async () => { const t = await page.locator('#modalConteudo [data-fora-combinado-cp269]').innerText().catch(() => ''); return t || null; }, 20000) || '';
       await foto(page, 'J124-amanda-ve');
-      fim('3 Amanda vê "Agendada fora da data combinada" na ficha', /Agendada fora da data combinada/.test(txt) && txt.includes('17/11/2027') && txt.includes('10/11/2027') && !erros.filter(erroGrave).length, txt.replace(/\s+/g, ' ').slice(0, 220) || 'registro NÃO mostrado');
+      fim('3 Amanda vê "Agendada fora da data combinada" na ficha', /Agendada fora da data combinada/.test(txt) && txt.includes(`17/${MES.slice(5)}/${MES.slice(0, 4)}`) && txt.includes(`10/${MES.slice(5)}/${MES.slice(0, 4)}`) && !erros.filter(erroGrave).length, txt.replace(/\s+/g, ' ').slice(0, 220) || 'registro NÃO mostrado');
     } catch (e) { await foto(page, 'J124-falha-ficha').catch(() => {}); fim('3 ficha da Amanda', false, String(e).replace(/\s+/g, ' ').slice(0, 300)); }
     finally { await fechar(); } }
   const x = await seed.get('postagens', POST); if (x) { const { id: _i, ...dd } = x; await seed.set('postagens', POST, { ...dd, excluido: true }); }

@@ -3,14 +3,15 @@
 // sem conteúdos ficava sem caminho para o editor (contornado pela Central: "Registrar base e iniciar criação").
 // Esperado: depois de vincular, o mês sem conteúdos continua com "Abrir editor oficial do mês", e o botão abre o editor.
 import { entrarComo, foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J89';
 export const nome = 'Vincular a demanda do Chris em Planejamento e roteiros não esconde "Abrir editor oficial do mês"';
-const CLIENTE = 'hitech', MES = '2027-10', CICLO = `${MES}__${CLIENTE}`, DEM = 'j89-demanda-chris';
+const CLIENTE = 'hitech', MES = mesEnsaio(10), CICLO = `${MES}__${CLIENTE}`, DEM = 'j89-demanda-chris';
 const esperar = async (fn, ms = 20000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   await seed.set('demandas', DEM, { titulo: 'Hitech outubro/2027: montar o calendário (J89)', descricao: 'Ensaio J89', destinatario: 'Chris', remetente: 'Amanda', cliente: CLIENTE, clienteSlug: CLIENTE, clienteNome: 'Hitech',
-    competencia: MES, status: 'pendente', prazoData: '2027-09-20', prazoHora: '18:00', criadoEm: new Date().toISOString(), excluido: false });
+    competencia: MES, status: 'pendente', prazoData: mesEnsaio(9) + '-20', prazoHora: '18:00', criadoEm: new Date().toISOString(), excluido: false });
   const { page, erros, fechar } = await nav.novaPagina(); const t0 = Date.now(), caso = 'Chris vincula a demanda e o mês sem conteúdos continua com "Abrir editor oficial do mês"';
   try {
     page.on('dialog', d => d.accept());

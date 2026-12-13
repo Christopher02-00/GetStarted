@@ -5,9 +5,10 @@
 //     que estava morta numa função do Portal que nada chamava.
 //  B) o cliente remove a aprovação → Chris e Amanda recebem "removeu a aprovação" (antes ninguém era avisado).
 import { foto } from '../lib/navegador.mjs';
+import { mesEnsaio, mesEscrito } from '../lib/meses.mjs';
 export const id = 'J38';
 export const nome = 'Avisos de aprovação do cliente: um por mudança, mês inteiro avisa a Cecília, remoção avisa a equipe';
-const CLIENTE = 'bluefit', MES = '2026-12', TITULO1 = 'Ensaio J06 — Reels de aquecimento', TITULO2 = 'Ensaio J06 — Depoimento de aluno';
+const CLIENTE = 'bluefit', MES = mesEnsaio(), TITULO1 = 'Ensaio J06 — Reels de aquecimento', TITULO2 = 'Ensaio J06 — Depoimento de aluno';
 const esperar = async (fn, ms = 25000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 
 async function clicarAprovar(page, amb, seed) {
@@ -42,7 +43,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
 
   await passo('A Cliente aprova o último conteúdo do mês', async page => {
     await clicarAprovar(page, amb, seed);
-    const mes = await esperar(async () => { const l = await avisos(/aprovou o calendário de Dezembro 2026 inteiro/); return l.some(a => a.paraQuem === 'Cecília') ? l : null; });
+    const mes = await esperar(async () => { const l = await avisos(new RegExp(`aprovou o calendário de ${mesEscrito(MES)} inteiro`, 'i')); return l.some(a => a.paraQuem === 'Cecília') ? l : null; });
     await new Promise(r => setTimeout(r, 3000)); // dá tempo de um aviso repetido aparecer
     const item = (await avisos(/aprovou: Ensaio J06 — Depoimento/));
     const porPessoa = ['Chris', 'Amanda'].map(q => item.filter(a => a.paraQuem === q).length);

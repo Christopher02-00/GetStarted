@@ -4,9 +4,10 @@
 // Antes: o editor só dizia "A ficha do cliente mudou…" e ficava em "Conferindo a versão no servidor…", sem botão, e a
 // página do cliente e mês não oferecia o botão docAdotarUnicoCp183 em nenhuma aba.
 import { entrarComo, foto, abrirMenuSeMovel } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J49b';
 export const nome = 'Ficha mudou depois do documento confirmado: Chris acha o botão, readota e o editor abre';
-const CLIENTE = 'bluefit', NOME = 'Bluefit', MES = '2026-12', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'bluefit', NOME = 'Bluefit', MES = mesEnsaio(), CICLO = `${MES}__${CLIENTE}`;
 const FICHA = /A ficha do cliente mudou/;
 const ADOTAR = /Conferir \/ atualizar base com a ficha atual|Conferir e readotar a base com a ficha atual/;
 

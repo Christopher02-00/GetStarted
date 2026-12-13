@@ -5,9 +5,10 @@
 // sugestão. Esperado agora: a Cecília agenda em outra data e o agendamento SALVA direto (sem pedido à Amanda); a postagem guarda o
 // que era combinado (agendamentoForaDoCombinadoCp269) e a tela não abre "Pedir uma mudança para a Amanda".
 import { entrarComo, foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J88';
 export const nome = 'Agendar em data diferente da do calendário: salva direto e guarda o que era combinado (CP269)';
-const CLIENTE = 'hitech', MES = '2027-09', ITEM = 'calitem_j88_data', VID = 'j88-video', POST = 'video_' + VID;
+const CLIENTE = 'hitech', MES = mesEnsaio(9), ITEM = 'calitem_j88_data', VID = 'j88-video', POST = 'video_' + VID;
 const esperar = async (fn, ms = 20000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {

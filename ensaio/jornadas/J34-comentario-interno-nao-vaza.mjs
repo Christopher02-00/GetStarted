@@ -3,9 +3,10 @@
 // recado do cliente; o cliente abre "Sugestões e comentários" pelo link: vê o próprio recado e não vê o interno
 // (nem no HTML da lista).
 import { foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J34';
 export const nome = 'Comentário interno da revisão não aparece para o cliente';
-const CLIENTE = 'bluefit', MES = '2026-12';
+const CLIENTE = 'bluefit', MES = mesEnsaio();
 const INTERNO = 'J34 interno: o Chris precisa refazer o gancho do reels', DO_CLIENTE = 'J34 cliente: adorei o calendário de dezembro';
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {

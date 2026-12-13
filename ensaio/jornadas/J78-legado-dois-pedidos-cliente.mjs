@@ -7,9 +7,10 @@ import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J78';
 export const nome = 'Processo antigo: dois pedidos do cliente no mesmo mês liberado — cada um tem próximo passo e saem numa liberação só';
-const CLIENTE = 'hitech', MES = '2027-05', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'hitech', MES = mesEnsaio(5), CICLO = `${MES}__${CLIENTE}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const NOVA_DESC = 'Roteiro da vitrine corrigido conforme o pedido do cliente (J78).';
 const PECA = { day: 28, fmt: 'Carrossel', stage: 'Topo', name: 'Ensaio J71 — Black Friday na loja', ref: '', referenciaDispensada: true,

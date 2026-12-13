@@ -14,9 +14,10 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J163';
 export const nome = 'Saída do cliente: meses depois da saída arquivados e pedidos abertos encerrados, sem apagar nada';
-const SAIU = 'j163-saiu', FICA = 'j163-fica', DEZ = '2026-12', JAN = '2027-01';
+const SAIU = 'j163-saiu', FICA = 'j163-fica', DEZ = mesEnsaio(), JAN = mesEnsaio(1);
 
 export async function executar({ amb, registrar }) {
   const t0 = Date.now(), fim = (caso, ok, detalhe) => registrar({ jornada: id, caso, ok: !!ok, ms: Date.now() - t0, detalhe });
@@ -44,7 +45,7 @@ export async function executar({ amb, registrar }) {
     const calFica = { client: 'J163 Fica', items: [item(4, JAN)], aprovacaoMeses: { [DEZ]: marca(DEZ), [JAN]: marca(JAN) } };
     const b = db.batch();
     b.set(db.doc('calendarios/' + SAIU), calSaiu); b.set(db.doc('calendarios/' + FICA), calFica);
-    b.set(db.doc('clientes_config/' + SAIU), { tipoCliente: 'mensalista', dataSaida: '2026-12-30' }); b.set(db.doc('clientes_config/' + FICA), { tipoCliente: 'mensalista' });
+    b.set(db.doc('clientes_config/' + SAIU), { tipoCliente: 'mensalista', dataSaida: DEZ + '-28' }); b.set(db.doc('clientes_config/' + FICA), { tipoCliente: 'mensalista' });
     for (const [o, mes, it, st] of [[ABERTO, DEZ, 'calitem_j163_1', 'pendente'], [PUBLICADO, DEZ, 'calitem_j163_2', 'aprovada'], [JANP, JAN, 'calitem_j163_3', 'pendente']]) {
       const idd = idDemandaAjusteCp112(o);
       b.set(db.doc('demandas/' + idd), demanda(o, mes, it, st));
@@ -64,7 +65,7 @@ export async function executar({ amb, registrar }) {
     // 1) janeiro arquivado, dezembro intacto, itens intactos
     const r1 = await cp307.executarSaidasCp307(db, {}), d1 = await ler(), mj = d1.saiu.aprovacaoMeses[JAN];
     fim('1 mês depois da saída arquivado com as marcas; dezembro e itens intactos',
-      mj.status === 'arquivado' && mj.arquivamentoManual === true && !!mj.arquivadoPor && !!mj.arquivadoEm && mj.motivoArquivamento === 'Saída do cliente em 30/12/2026' && mj.saidaCp307?.anterior?.status === 'liberado'
+      mj.status === 'arquivado' && mj.arquivamentoManual === true && !!mj.arquivadoPor && !!mj.arquivadoEm && mj.motivoArquivamento === `Saída do cliente em 28/${DEZ.slice(5)}/${DEZ.slice(0, 4)}` && mj.saidaCp307?.anterior?.status === 'liberado'
       && isDeepStrictEqual(d1.saiu.aprovacaoMeses[DEZ], antes.saiu.aprovacaoMeses[DEZ]) && isDeepStrictEqual(d1.saiu.items, antes.saiu.items),
       `jan ${mj.status} · ${mj.motivoArquivamento} · dez ${d1.saiu.aprovacaoMeses[DEZ].status}`);
 

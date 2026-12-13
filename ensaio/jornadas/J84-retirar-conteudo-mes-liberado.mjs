@@ -12,9 +12,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { foto, entrarComo, abrirMenuSeMovel } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J84';
 export const nome = 'Retirar conteúdo normal de mês liberado; ajuste devolvido vira retirada ou é descartado; liberação não fica presa';
-const CLIENTE = 'hitech', MES = '2027-06', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'hitech', MES = mesEnsaio(6), CICLO = `${MES}__${CLIENTE}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const esperar = async (fn, ms = 25000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 
@@ -66,7 +67,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   try {
     await publicar('2026-11-10T12:00:00.000Z');
     const hoje = new Date().toISOString();
-    await seed.set('postagens', 'video_j84_c', { videoId: 'j84-c', cliente: CLIENTE, clienteNome: 'Hitech', titulo: 'Hitech — Agendado (J84)', status: 'agendado', dataAgendada: '2027-06-09', calendarItemId: 'calitem_j84_c', calendarClienteSlug: CLIENTE, calendarCompetencia: MES, excluido: false, criadoEm: hoje });
+    await seed.set('postagens', 'video_j84_c', { videoId: 'j84-c', cliente: CLIENTE, clienteNome: 'Hitech', titulo: 'Hitech — Agendado (J84)', status: 'agendado', dataAgendada: mesEnsaio(6) + '-09', calendarItemId: 'calitem_j84_c', calendarClienteSlug: CLIENTE, calendarCompetencia: MES, excluido: false, criadoEm: hoje });
     await seed.set('postagens', 'video_j84_e', { videoId: 'j84-e', cliente: CLIENTE, clienteNome: 'Hitech', titulo: 'Hitech — Vídeo na fila (J84)', status: 'aguardando_legenda', legenda: '', calendarItemId: 'calitem_j84_e', calendarClienteSlug: CLIENTE, calendarCompetencia: MES, excluido: false, criadoEm: hoje });
     const ajuste = (d, f) => d.internosCp123.ajustes.find(f);
     const iniciar = async (itemId, motivo, tipoAjuste) => { const d0 = await chamar('Chris', 'central_editor_ler'); return chamar('Chris', 'central_editor_interno_iniciar_cp123', { operacao: op(), assinaturaEsperada: d0.assinatura, itemId, motivo, esperadaRevisao: d0.ciclo.revisao, publicacaoHash: d0.internosCp123.publicacaoHash, ...(tipoAjuste ? { tipoAjuste } : {}) }); };

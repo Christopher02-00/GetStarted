@@ -5,9 +5,10 @@
 //  2. no Acompanhamento ela escolhe cliente e mês e o editor dela abre com "Marcar gravado" nos conteúdos;
 //  3. os filmmakers voltam a ver o item Acompanhamento no menu.
 import { entrarComo, foto, abrirMenuSeMovel } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J136';
 export const nome = 'Acompanhamento de volta: a Cecília marca o que foi gravado (bloco de organização) e os filmmakers veem o item';
-const CLIENTE = 'bluefit', MES = '2026-12';
+const CLIENTE = 'bluefit', MES = mesEnsaio();
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   const t0 = Date.now(), fim = (caso, ok, detalhe) => registrar({ jornada: id, caso, ok: !!ok, ms: Date.now() - t0, detalhe });

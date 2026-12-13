@@ -8,9 +8,10 @@ import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { createRequire } from 'node:module';
 import { foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J60B';
 export const nome = 'Pedido do cliente e ajuste interno no mesmo mês (processo novo) saem numa liberação só, sem travar';
-const CLIENTE = 'bluefit', NOME = 'Bluefit', MES = '2026-12', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'bluefit', NOME = 'Bluefit', MES = mesEnsaio(), CICLO = `${MES}__${CLIENTE}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const NOVO = { day: 22, fmt: 'Carrossel', stage: 'Topo', name: 'Ensaio J60B — Mais de 30 modelos de ventilador', ref: '', referenciaDispensada: true,
   desc: 'Slide 1: o calor chegou. Slides 2 a 5: três ventiladores e para que serve cada um. Slide 6: chamada para a loja.',

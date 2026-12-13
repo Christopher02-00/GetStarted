@@ -5,10 +5,11 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { entrarComo, foto, abrirMenuSeMovel, escolherMesCentral } from '../lib/navegador.mjs';
+import { mesEnsaio, mesEscrito } from '../lib/meses.mjs';
 export const id = 'J52';
 export const nome = 'Devolução com recado longo (12 mil caracteres) é aceita e o mês volta para o Chris';
 
-const CLIENTE = 'zeiss', NOME = 'Zeiss', MES = '2026-12', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'zeiss', NOME = 'Zeiss', MES = mesEnsaio(), CICLO = `${MES}__${CLIENTE}`;
 const TITULO1 = 'Ensaio J52 — Lente nova na vitrine', TITULO2 = 'Ensaio J52 — Antes e depois do óculos';
 const DOC = path.join(process.cwd(), 'ensaio/.runtime/j52-zeiss-dez.txt');
 const esperar = async (fn, ms = 15000) => { const fim = Date.now() + ms; while (Date.now() < fim) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
@@ -25,7 +26,7 @@ async function abrirCentral(page, viewId) {
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   fs.mkdirSync(path.dirname(DOC), { recursive: true });
-  fs.writeFileSync(DOC, `Referências ${NOME} — dezembro 2026\n\nCampanha de Natal: treino em família (15/12).\nReferência 1: reels de aquecimento com música animada.\nReferência 2: depoimento de aluno sobre resultados em 2026.\nOrientação: tom motivacional, sem promoções agressivas.\n`);
+  fs.writeFileSync(DOC, `Referências ${NOME} — ${mesEscrito(MES)}\n\nCampanha de Natal: treino em família (15/12).\nReferência 1: reels de aquecimento com música animada.\nReferência 2: depoimento de aluno sobre resultados em 2026.\nOrientação: tom motivacional, sem promoções agressivas.\n`);
   const passo = async (caso, pessoa, acao, verificar) => {
     const { page, erros, fechar } = await nav.novaPagina(); const t0 = Date.now();
     try {

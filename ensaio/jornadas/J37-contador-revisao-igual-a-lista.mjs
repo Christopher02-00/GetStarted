@@ -2,9 +2,10 @@
 // Um cliente que saiu (clienteInativo) com o mês ainda em `aguardando_interna` sumia da fila, mas continuava no número
 // do contador da Amanda — número sem lista. Esperado: incluir esse calendário não muda o contador.
 import { entrarComo, entrarGerencia, foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J37';
 export const nome = 'Contador "Esperando sua revisão" não conta cliente fora da carteira';
-const SLUG = 'j37antigo', MES = '2026-12';
+const SLUG = 'j37antigo', MES = mesEnsaio();
 
 async function lerContador(page) {
   await entrarGerencia(page);

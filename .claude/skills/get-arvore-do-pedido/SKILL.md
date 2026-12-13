@@ -5,6 +5,8 @@ description: Usar em TODO pedido de mudança, correção ou erro no Site Get (es
 
 # Árvore do pedido — do sintoma à raiz, sem ramo esquecido
 
+> **REGRA Nº 1 (Chris, 12/12/2026), acima de tudo nesta skill:** de ponta a ponta, para todos os clientes, para não voltar. Texto completo no topo do `CLAUDE.md`; catálogo em `.claude/docs/CATALOGO_DE_ERROS.md`. Aqui: antes do Passo 0, abra o catálogo e anote as famílias do pedido; na árvore, siga o dado até o último leitor e procure os outros clientes no mesmo estado; a ficha leva o bloco "Regra nº 1" (modelo no Passo 4).
+
 Esta é a skill mais importante do projeto. Ela existe porque a causa nº 1 das regressões no Site Get foi **mexer no ponto do sintoma sem mapear o que mais depende daquele estado**. Nenhum código é escrito antes de a árvore existir e caber numa tela.
 
 ## Passo 0 — Separar o pedido em unidades
@@ -74,6 +76,13 @@ Mudança: arquivos/funções exatas · Por que esta e não outra
 O que NÃO muda: …
 Testes: jornada(s) que vão rodar (ids da skill de prova) + papéis + cenários legado/novo/vazio/erro
 Risco residual: …
+
+## Regra nº 1
+- Catálogo: famílias consultadas (E.. / T..) e o que elas previram
+- Ponta a ponta: escritores, leitores, papéis, telas, servidor e vigias conferidos
+- Todos os clientes: quais outros foram olhados no mesmo estado e o resultado
+- Não volta: teste e vigia que seguram
+- Saída pelo site: botão, automático no servidor ou lacuna registrada
 Regra vigente avisada a Chris: … (quando a mudança toca algo que AGENTS.md trata diferente)
 ```
 

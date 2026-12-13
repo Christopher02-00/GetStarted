@@ -5,6 +5,8 @@ description: Usar todo dia, antes de qualquer correção e depois de toda public
 
 # Guardião da operação — nenhum item parado sem dono, nenhum erro duas vezes
 
+> **REGRA Nº 1 (Chris, 12/12/2026), acima de tudo nesta skill:** de ponta a ponta, para todos os clientes, para não voltar. Texto completo no topo do `CLAUDE.md`; catálogo em `.claude/docs/CATALOGO_DE_ERROS.md`. Aqui: cada vermelho ou amarelo dos vigias é lido junto com o catálogo. O conserto termina com botão no site ou fechamento automático; o que faltar fica como lacuna no catálogo.
+
 Pedido do Chris (20/11): *"corrigir, verificar e prever os próximos erros… correção definitiva, aplicada… testes de uso real… para que nenhum erro aconteça mais"*.
 Por que havia manutenção todo dia, por 7 meses (diagnóstico do Raio-X de 21/11):
 1. **Estados sem saída.** Um item entrava num estado que ninguém podia mudar:

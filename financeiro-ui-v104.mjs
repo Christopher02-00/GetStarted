@@ -5,8 +5,8 @@
  * competência ficam em `financeiro-core.mjs`; abrir ou trocar uma tela nunca
  * grava Firestore. Escritas existem somente em ações explícitas com recibo.
  */
-import { instalarEntradaFinanceiraI94 } from './financeiro-entrada-i94.mjs?v=d663a915eaadf6dab0744a1028edf44fcc8b349f5340011cb2948697f8f3f165';
-import * as Core from './financeiro-core.mjs?v=80e9b0b7ea192c9db5c9a11c3fb93e56e2efbc65c70bfd9650996f7573e87f4b';
+import { instalarEntradaFinanceiraI94 } from './financeiro-entrada-i94.mjs?v=0fad367a6246499ad3ae0cc05f13a575ed97d0743c236f33532219aa09e247c0';
+import * as Core from './financeiro-core.mjs?v=a1ee012e7fe998dff7e1c81f831007a3ae64d43838dc42929bed4e19d9ff0bf8';
 import { instalarConferenciaPortalI38, lerFontesCobrancaI38 } from './cobranca-portal-manual.mjs?v=i38-1';
 
 const COLECOES_SNAPSHOT = [

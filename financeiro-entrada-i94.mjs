@@ -1,6 +1,6 @@
 /* I94: primeiro recebimento, nos mesmos documentos criados pela ativação.
  * Sem migração, baixa automática ou alteração do contrato. */
-import * as Core from './financeiro-core.mjs?v=80e9b0b7ea192c9db5c9a11c3fb93e56e2efbc65c70bfd9650996f7573e87f4b';
+import * as Core from './financeiro-core.mjs?v=a1ee012e7fe998dff7e1c81f831007a3ae64d43838dc42929bed4e19d9ff0bf8';
 const texto=v=>String(v??'').trim();
 const finais=['pago','isento','cancelado'];
 const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);

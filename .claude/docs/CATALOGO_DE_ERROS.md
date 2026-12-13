@@ -13,7 +13,7 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 | E05 | Corrigido para um cliente, outro quebra | condição pelo nome do cliente | `grep` do slug; clientes de grupo, avulsos e que saíram | decidir pelo dado, nunca pelo nome (CP267, CP289) | — |
 | E06 | Cliente que saiu some, trava ou volta a cobrar | a carteira não tem o cliente depois da saída e cada tela trata de um jeito | calendário, arquivados, pedidos, Financeiro, vigias, Portal | CP217, CP306, CP307, CP308, CP309; J163, J164, J165 | «Programar saída», «Revisar saída», «Adiar a saída», «Cancelar saída programada» |
 | E07 | O mesmo dinheiro contado duas vezes | saída de empresa de grupo criou mensalidade além da cobrança agrupada | previsto, quitado, caixa, Régua e Portal; todo grupo, todo mês | `separarMensalidadesRepetidasDoGrupo` vale para qualquer grupo (CP309); J29, J165 | o grupo se edita no Financeiro (cobrança agrupada) |
-| E08 | Financeiro acusa saída duplicada falsa | marca de unificação antiga lida como saída | `clientes_encerrados` sem data; outros apelidos de cliente | CP310 usa a regra R4 da Central; J166 | lacuna: a R4 só cobre a família da Zeiss; em 12/12 nenhum outro cliente tinha esse conflito |
+| E08 | Financeiro acusa saída duplicada falsa e esconde a verdadeira | marca de unificação antiga, sem data nenhuma, lida como saída | todo leitor de `clientes_encerrados`; os outros já exigem data | qualquer cliente: registro sem data não disputa com saída datada (CP314, no núcleo do Financeiro); J166, J167 | automático: a tela ignora a marca |
 | E09 | Mesmo cliente em dois cadastros | identidade criada pelo nome, não pelo slug canônico | contrato, configuração, Portal, calendário, ficha, saída | `diagnosticarIdentidadeCliente`, `slugClienteCanonico` | a Central recusa o cadastro repetido; unir exige ok do Chris |
 | E10 | Conteúdo antigo trava o mês | item sem identidade ou com identidade repetida | todos os meses do mesmo calendário | Raio-X E1; J27 | «Corrigir identidades de calendários antigos» |
 | E11 | Mês liberado não avança | pedido do cliente, ajuste interno e edição direta no mesmo mês | `MATRIZ_MES_LIBERADO.md` inteira | vigia da liberação; CP224, CP237, CP238; J60 a J60k | o painel diz com quem está; «Trazer para a versão atual» |
@@ -45,7 +45,7 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 | T10 | Simulação de outra data acusa erro que não existe | o banco do emulador continua na hora real | com `ENSAIO_ADIANTAR_DIAS`, J16, J114, J133, J146 e J153 falham por isso; conferir essas na data de hoje |
 
 ## 3. Aberto (visto, ainda sem correção definitiva)
-- E08: regra geral para marca de unificação de qualquer cliente, sem depender da família da Zeiss.
+- E08: fechado na CP314, para qualquer cliente.
 - As 1ª e 2ª tabelas reúnem o que está no `AGENTS.md`, no Raio-X e nas fichas até 12/12/2026. Erro antigo que não estiver aqui entra na primeira vez que aparecer.
 
 ## 4. Como registrar

@@ -1192,6 +1192,12 @@ function assinaturaSaida(saida) {
   });
 }
 
+/** CP314: registro sem nenhuma data (dia da saída, saída programada ou última competência) é marca de arquivo, não uma saída. */
+function saidaSemNenhumaData(saida) {
+  return !dataValida(dataCivilFinanceira(saida.dataSaida || saida.saidaProgramadaPara || '')) &&
+    ![saida.ultimaCompetenciaPagamento, saida.competenciaMovimento].some(v => competenciaValida(String(v || '').trim()));
+}
+
 /** Deduplica apenas saídas operacionais; canceladas/soft-delete ficam no histórico. */
 export function deduplicarSaidas(fonte, { aliases = {} } = {}) {
   const leitura = lerLista(fonte, 'saidas');
@@ -1219,7 +1225,11 @@ export function deduplicarSaidas(fonte, { aliases = {} } = {}) {
   });
 
   const saidas = [];
-  for (const [canonicalId, registros] of mapa.entries()) {
+  for (const [canonicalId, todos] of mapa.entries()) {
+    // CP314, qualquer cliente: a marca sem data não disputa com a saída datada; sozinha, continua como antes.
+    const datadas = todos.filter(item => !saidaSemNenhumaData(item));
+    const registros = datadas.length ? datadas : todos;
+    if (datadas.length) historico.push(...todos.filter(saidaSemNenhumaData));
     if (registros.length === 1) {
       saidas.push(registros[0]);
       continue;

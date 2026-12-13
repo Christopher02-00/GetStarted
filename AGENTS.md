@@ -3,6 +3,20 @@
 
 Este repositório é um sistema operacional em produção, baseado principalmente em HTML/JavaScript e Firestore. Trate cada pedido como engenharia de manutenção: entender a causa, limitar o impacto e provar o resultado.
 
+## REGRA Nº 1 — DE PONTA A PONTA, PARA TODOS, PARA SEMPRE (Chris, 12/12/2026) — acima de todas as outras, sem exceção
+
+Vale para todo pedido, correção, ajuste, dúvida ou comando, do menor ao maior. Nada aqui dispensa, encurta ou adia esta regra.
+
+1. **O catálogo vem antes.** `.claude/docs/CATALOGO_DE_ERROS.md` é consultado antes de começar, a cada passo novo e antes de entregar. Diga quais famílias o pedido toca e o que elas preveem.
+2. **De uma ponta à outra.** Siga o dado desde onde nasce até o último lugar que o lê: quem grava, quem lê, cada papel, cada tela, celular, Portal, servidor, regras, rotinas, avisos, vigias, dados antigos. Nunca pare no lugar onde o erro apareceu.
+3. **Para todos os clientes.** Um caso é amostra de uma classe. Procure os outros clientes, meses e papéis no mesmo estado e corrija a classe. Nunca pelo nome do cliente.
+4. **Para não voltar.** Toda correção deixa teste vermelho antes e verde depois, e vigia quando pode travar em produção. Se acontecer de novo, a pessoa resolve por um botão do site, sem chamar ninguém. Sem botão possível: o servidor resolve sozinho, ou a lacuna fica escrita no catálogo com o próximo passo.
+5. **O catálogo vem depois.** Todo pedido atualiza o catálogo: erro corrigido, erro visto de passagem e erro previsto. Pedido sem catálogo atualizado não está concluído.
+6. **Só termina conferido.** A verificação completa é feita e mostrada ao Chris: o que foi olhado, o que foi achado, o que ficou de fora e por quê.
+
+Como convive com o resto: amplo é o que se verifica e se protege. A mudança continua pequena, na raiz, uma por PR; a amplitude vira mais unidades, não um PR gigante. Esta regra nunca dispensa o ok do Chris onde ele é exigido, nem os testes verdes.
+No GitHub, o teste `regra-principal` barra o PR de código sem ficha com o bloco "Regra nº 1" preenchido ou sem o catálogo atualizado.
+
 ## Processo vigente (decisão do Chris, 08–09/11/2026)
 
 A manutenção passou ao Claude (Claude Code no Mac do Chris). O processo detalhado está em `CLAUDE.md`, `.claude/docs/REGRAS_VIGENTES.md` e nas skills de `.claude/skills/`. Onde este arquivo falava em pacote ZIP, upload manual ou `scripts/preflight.mjs`/`regression-critical.mjs`, vale o que está abaixo. Os invariantes e incidentes deste arquivo continuam sendo lei.

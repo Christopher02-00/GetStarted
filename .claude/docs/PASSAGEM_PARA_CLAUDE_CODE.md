@@ -377,6 +377,7 @@ Portão em 12/11 com CP206 + CP207: 149/149 computador e celular; CI do GitHub v
 | DH CP308 (12/12, Chris) — "Calendários arquivados" escondia os meses arquivados de clientes que saíram (filtro da carteira V127) | ✅ no ar 12/12 (PR #306, squash fa9c50e; CI 4 baterias verdes). Só tela: o bloco soma os meses arquivados fora da carteira, com "Abrir para conferência" e a orientação; "Reabrir por 30 dias" só para quem está na carteira. J164 (main vermelho 4 casos → 8/8, computador e celular). |
 | DI CP309 (12/12, Chris) — Financeiro: a saída das empresas do grupo criou mensalidades que somavam de novo a cobrança agrupada (dezembro inflado) | ✅ no ar 12/12 (PR #307, squash 2f46794; CI 4 baterias verdes; arquivos no ar conferidos por hash; falta conferir os valores na tela, que pede a senha do Chris). Só cálculo e tela: `financeiro-core.mjs`, `financeiro-ui-v104.mjs`. Nenhum registro alterado. J165. |
 | DJ CP310 (12/12, Chris) — Financeiro acusava dois registros de saída da Zeiss; o segundo é a marca da unificação antiga | 🔄 em andamento. Só leitura da tela: `financeiro-ui-v104.mjs` usa a regra R4 da Central. Nenhum dado muda. J166. |
+| DM CP313 (12/12, Chris) — regra nº 1 na raiz (de ponta a ponta, para todos os clientes, para não voltar) e catálogo único de erros | 🔄 em andamento. Documentos, skills e o teste `regra-principal` no GitHub. Nada do site muda. |
 
 Autorizações nominais do Chris (16/11): publicar Functions; Fior adiar para 30/11; Cookiery Recebi 10/04; Place e Mochi (lado do Chris). Aprovações e liberações continuam sendo da Amanda.
 

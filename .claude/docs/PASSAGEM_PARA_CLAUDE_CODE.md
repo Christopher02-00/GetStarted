@@ -382,6 +382,7 @@ Portão em 12/11 com CP206 + CP207: 149/149 computador e celular; CI do GitHub v
 | DM CP313 (12/12, Chris) — regra nº 1 na raiz (de ponta a ponta, para todos os clientes, para não voltar) e catálogo único de erros | ✅ no ar (#310, `5243cd3`, 12/12). Documentos, skills e o teste `regra-principal` no GitHub. Nada do site muda. |
 | DN CP314 (12/12, Chris) — a correção da saída duplicada falsa (CP310) só cobria a Zeiss; agora vale para qualquer cliente | ✅ no ar (#312, `61654f5`, 12/12), hash conferido no ar. Só leitura no núcleo do Financeiro. Nenhum dado muda. J167. |
 | DO CP315 (12/12, Chris: "Pode criar") — botão "Escolher a saída correta" no aviso do Financeiro, para qualquer cliente | ✅ no ar (#313, `1786931`, 13/12), hashes conferidos no ar. Grava só `saidaAtivaId` na ficha e soft-delete das outras saídas, pelo clique do Chris. Contrato e mensalidades não mudam. J168. |
+| DP CP316 (13/12) — a lista «Escolher a saída correta» fechava sozinha quando o Financeiro se redesenhava (achado pela J168, que falhou no CI do PR 314) | ✅ no ar (#315, `4bd5ed2`, 13/12), hashes conferidos no ar. Só tela: guarda a lista aberta. Nada grava, nenhum dado muda. J168 caso 1b. |
 
 Autorizações nominais do Chris (16/11): publicar Functions; Fior adiar para 30/11; Cookiery Recebi 10/04; Place e Mochi (lado do Chris). Aprovações e liberações continuam sendo da Amanda.
 

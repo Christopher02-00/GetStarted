@@ -45,6 +45,12 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
     const antesA = await estado(A), lista = await (await abrir(A[0])).innerText(); await foto(page, 'J168-lista');
     caso('1 a lista mostra as duas saídas e o que confere; abrir não grava', lista.includes(br(D1)) && lista.includes(br(D2)) && /Confere com a ficha e o contrato/.test(lista) && lista.includes(`a ficha diz saída em ${br(D1)}`) && await estado(A) === antesA, lista.replace(/\s+/g, ' '));
 
+    // CP316: dado novo redesenha o Financeiro; a lista que o Chris abriu continua aberta.
+    await avisoDe(A[0]).locator('details').evaluate(e => { e.dataset.antesDoRedesenho = '1'; });
+    await page.evaluate(() => window.renderFinanceiro()); await page.waitForTimeout(1000);
+    const depois = await avisoDe(A[0]).locator('details').evaluate(e => ({ redesenhou: !e.dataset.antesDoRedesenho, aberta: e.open }));
+    caso('1b a lista aberta continua aberta quando o Financeiro se redesenha', depois.redesenhou && depois.aberta, `redesenhou: ${depois.redesenhou} · aberta: ${depois.aberta}`);
+
     aceitar = false; await escolher(A[0], 1); await page.waitForTimeout(3000); aceitar = true;
     caso('2 desistir na confirmação não grava nada', await estado(A) === antesA && await avisoDe(A[0]).count() === 1, 'estado igual');
 

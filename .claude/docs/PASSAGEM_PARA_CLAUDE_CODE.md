@@ -378,6 +378,7 @@ Portão em 12/11 com CP206 + CP207: 149/149 computador e celular; CI do GitHub v
 | DI CP309 (12/12, Chris) — Financeiro: a saída das empresas do grupo criou mensalidades que somavam de novo a cobrança agrupada (dezembro inflado) | ✅ no ar 12/12 (PR #307, squash 2f46794; CI 4 baterias verdes; arquivos no ar conferidos por hash; falta conferir os valores na tela, que pede a senha do Chris). Só cálculo e tela: `financeiro-core.mjs`, `financeiro-ui-v104.mjs`. Nenhum registro alterado. J165. |
 | DJ CP310 (12/12, Chris) — Financeiro acusava dois registros de saída da Zeiss; o segundo é a marca da unificação antiga | 🔄 em andamento. Só leitura da tela: `financeiro-ui-v104.mjs` usa a regra R4 da Central. Nenhum dado muda. J166. |
 | DK CP311 (12/12, Chris) — no Windows, o ensaio desistia na primeira carga das Functions (espera de 10 s do firebase-tools) | 🔄 em andamento. Só ferramenta de teste: `ensaio/lib/emulador.mjs` define a espera em 90 s. |
+| DL CP312 (12/12, Chris) — P17: jornadas com mês fixo parariam o portão em 01/02/2027 | 🔄 em andamento. Só ensaio: meses relativos (`mesEnsaio`) e relógio adiantado para provar a virada. Nada do site muda. |
 
 Autorizações nominais do Chris (16/11): publicar Functions; Fior adiar para 30/11; Cookiery Recebi 10/04; Place e Mochi (lado do Chris). Aprovações e liberações continuam sendo da Amanda.
 

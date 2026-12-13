@@ -10,9 +10,10 @@ import { PROJETO } from '../lib/emulador.mjs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ } from '../lib/emulador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J152';
 export const nome = 'Cliente que saiu: o Chris zera o mês depois do último pago (conteúdos retirados, Portal sem o mês)';
-const SLUG = 'ex-cliente-j152', MES = '2028-05', PAGO = '2028-04';
+const SLUG = 'ex-cliente-j152', MES = mesEnsaio(17), PAGO = mesEnsaio(16);
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const esperar = async (fn, ms = 25000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 
@@ -38,9 +39,9 @@ export async function executar({ amb, seed, registrar }) {
   }
   const item = (n, mes, dia) => ({ itemId: `calitem_j152_${n}`, mes, day: dia, name: `Ex-cliente — ${n} (J152)`, desc: `Roteiro ${n} J152.`, legenda: `Legenda ${n} J152.`, obs: '', fmt: 'Reel', stage: 'Topo', ref: '', excluido: false, apr: true });
   const cal = { cliente: SLUG, client: 'Ex-cliente J152', items: [item('abril', PAGO, 10), item('a', MES, 4), item('b', MES, 18)] };
-  for (const m of [PAGO, MES]) { const r = criarRetratoLiberadoV115(cal, m, 'Amanda', '2028-03-20T12:00:00.000Z'); cal.aprovacaoMeses = mapaAprovacaoAposPublicar(cal.aprovacaoMeses || {}, m, 'Amanda', '2028-03-20T12:00:00.000Z', [], r); }
+  for (const m of [PAGO, MES]) { const r = criarRetratoLiberadoV115(cal, m, 'Amanda', mesEnsaio(15) + '-20T12:00:00.000Z'); cal.aprovacaoMeses = mapaAprovacaoAposPublicar(cal.aprovacaoMeses || {}, m, 'Amanda', mesEnsaio(15) + '-20T12:00:00.000Z', [], r); }
   await seed.set('calendarios', SLUG, cal);
-  await seed.set('contratos_cliente', SLUG, { clienteNome: 'Ex-cliente J152', status: 'encerrado', encerradoPor: 'Chris', encerradoEm: '2028-05-02T12:00:00.000Z', ultimaCompetenciaPagamento: PAGO, excluido: false });
+  await seed.set('contratos_cliente', SLUG, { clienteNome: 'Ex-cliente J152', status: 'encerrado', encerradoPor: 'Chris', encerradoEm: mesEnsaio(17) + '-02T12:00:00.000Z', ultimaCompetenciaPagamento: PAGO, excluido: false });
   await seed.set('videos_producao', 'j152-video', { cliente: SLUG, clienteNome: 'Ex-cliente J152', titulo: 'Vídeo J152', status: 'aguardando_edicao', calendarItemId: 'calitem_j152_a', calendarClienteSlug: SLUG, calendarCompetencia: MES, excluido: false, criadoEm: new Date().toISOString() });
   await amb.aguardarFunctionsOciosas?.();
   try {

@@ -12,10 +12,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { entrarComo, foto } from '../lib/navegador.mjs';
+import { mesEnsaio, mesEscrito } from '../lib/meses.mjs';
 export const id = 'J75';
 export const nome = 'Quadro de ajustes da Amanda lista todos os meses, mesmo com um mês com erro';
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
-const B = { cliente: 'bluefit', mes: '2026-12' }, H = { cliente: 'hitech', mes: '2027-03' };
+const B = { cliente: 'bluefit', mes: mesEnsaio() }, H = { cliente: 'hitech', mes: mesEnsaio(3) };
 B.ciclo = `${B.mes}__${B.cliente}`; H.ciclo = `${H.mes}__${H.cliente}`;
 const peca = (nome, day) => ({ day, fmt: 'Carrossel', stage: 'Topo', name: nome, ref: '', referenciaDispensada: true,
   desc: 'Slide 1: abertura. Slides 2 a 4: o que mostrar. Slide 5: chamada.', legenda: 'Legenda da peça ' + nome + '.', obs: 'Fotos reais.', preparacaoGravacao: '' });
@@ -153,7 +154,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
       page.on('dialog', d => d.accept());
       await entrarComo(page, amb.url(), 'Amanda');
       const q = await lerQuadro(page); await foto(page, 'J75-amanda-mes-com-erro');
-      const prob = q.problemas.find(t => /Hitech/.test(t) && /março/i.test(t) && /Chris/.test(t));
+      const prob = q.problemas.find(t => /Hitech/.test(t) && t.toLowerCase().includes(mesEscrito(H.mes).split(' ')[0]) && /Chris/.test(t));
       registrar({ jornada: id, caso: '3 com um registro que não confere, as 2 peças continuam e o problema aparece com cliente · mês, motivo e quem faz', ok: q.b && q.h && !!prob, ms: Date.now() - t1,
         detalhe: `Bluefit ${q.b ? 'listada' : 'FORA'} · Hitech ${q.h ? 'listada' : 'FORA'} · ${q.falha ? 'quadro em falha · ' : ''}problemas: ${q.problemas.length ? q.problemas.join(' | ').slice(0, 300) : 'nenhum mostrado'}` });
     } catch (e) { await foto(page, 'J75-falha-3'); registrar({ jornada: id, caso: '3 registro que não confere', ok: false, ms: Date.now() - t1, detalhe: String(e).replace(/\s+/g, ' ').slice(0, 400) }); }

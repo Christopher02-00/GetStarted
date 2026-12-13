@@ -6,9 +6,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J67';
 export const nome = 'Ajuste interno feito sobre publicação anterior é trazido para a versão atual (mesmo texto), aprovado e liberado';
-const CLIENTE = 'hitech', MES = '2027-02', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'hitech', MES = mesEnsaio(2), CICLO = `${MES}__${CLIENTE}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const NOVA_DESC = 'Roteiro corrigido conforme o pedido do cliente (J67).';
 const PECA = { day: 8, fmt: 'Carrossel', stage: 'Topo', name: 'Ensaio J67 — O calor chegou: ventiladores', ref: '', referenciaDispensada: true,

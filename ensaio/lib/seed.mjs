@@ -55,10 +55,14 @@ export function criarSeed(portas) {
     return decod((await r.json()).fields || {});
   }
   async function listar(colecao) {
-    const r = await fetch(`${base}/${colecao}?pageSize=300`, { headers: H });
-    if (!r.ok) throw new Error(`list ${colecao}: ${r.status}`);
-    const j = await r.json();
-    return (j.documents || []).map(d => ({ id: d.name.split('/').pop(), ...decod(d.fields || {}) }));
+    // CP312: todas as páginas. Com mais de 300 documentos (log_automacoes no fim da bateria) o registro novo ficava fora e a jornada falhava à toa.
+    const docs = []; let pagina = '';
+    do {
+      const r = await fetch(`${base}/${colecao}?pageSize=300${pagina ? '&pageToken=' + encodeURIComponent(pagina) : ''}`, { headers: H });
+      if (!r.ok) throw new Error(`list ${colecao}: ${r.status}`);
+      const j = await r.json(); docs.push(...(j.documents || [])); pagina = j.nextPageToken || '';
+    } while (pagina);
+    return docs.map(d => ({ id: d.name.split('/').pop(), ...decod(d.fields || {}) }));
   }
   async function limparTudo() {
     const r = await fetch(`http://127.0.0.1:${portas.firestore}/emulator/v1/projects/${PROJETO}/databases/(default)/documents`, { method: 'DELETE' });

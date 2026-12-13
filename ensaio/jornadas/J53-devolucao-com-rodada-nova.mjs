@@ -6,10 +6,11 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { entrarComo, foto, abrirMenuSeMovel, escolherMesCentral } from '../lib/navegador.mjs';
+import { mesEnsaio, mesEscrito } from '../lib/meses.mjs';
 export const id = 'J53';
 export const nome = 'Devolução da Amanda vale quando o Chris já começou a rodada com a base nova (caso Little Elephant)';
 
-const CLIENTE = 'zeiss', NOME = 'Zeiss', MES = '2026-12', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'zeiss', NOME = 'Zeiss', MES = mesEnsaio(), CICLO = `${MES}__${CLIENTE}`;
 const TITULO1 = 'Ensaio J52 — Lente nova na vitrine', TITULO2 = 'Ensaio J52 — Antes e depois do óculos';
 const DOC = path.join(process.cwd(), 'ensaio/.runtime/j53-zeiss-dez-v2.txt');
 const esperar = async (fn, ms = 15000) => { const fim = Date.now() + ms; while (Date.now() < fim) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
@@ -26,7 +27,7 @@ async function abrirCentral(page, viewId) {
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   fs.mkdirSync(path.dirname(DOC), { recursive: true });
-  fs.writeFileSync(DOC, `Referências ${NOME} — dezembro 2026 (versão 2)\n\nCampanha de Natal: vitrine com a lente nova e a armação do mês.\nReferência 1: antes e depois da troca de lente.\nOrientação: tom próximo e direto.\n`);
+  fs.writeFileSync(DOC, `Referências ${NOME} — ${mesEscrito(MES)} (versão 2)\n\nCampanha de Natal: vitrine com a lente nova e a armação do mês.\nReferência 1: antes e depois da troca de lente.\nOrientação: tom próximo e direto.\n`);
   const passo = async (caso, pessoa, acao, verificar) => {
     const { page, erros, fechar } = await nav.novaPagina(); const t0 = Date.now();
     try {

@@ -6,9 +6,10 @@
 //  B) "agendado" — a equipe corrige a legenda no calendário → a postagem NÃO muda (já está na rede) e a Cecília
 //     recebe a demanda "Legenda mudou depois de agendada" com o texto novo, e a vê em Minhas Demandas.
 import { entrarComo, foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J35';
 export const nome = 'Legenda corrigida no calendário chega à postagem (ou vira demanda)';
-const CLIENTE = 'bluefit', MES = '2026-12';
+const CLIENTE = 'bluefit', MES = mesEnsaio();
 const TITULO1 = 'Ensaio J06 — Reels de aquecimento', TITULO2 = 'Ensaio J06 — Depoimento de aluno';
 const VELHA_A = 'Legenda antiga J35 A — aquecimento em 3 passos', NOVA_A = 'Legenda nova J35 A — o cliente reescreveu o aquecimento';
 const VELHA_B = 'Legenda antiga J35 B — depoimento do aluno', NOVA_B = 'Legenda nova J35 B — corrigida pela equipe depois de agendar';

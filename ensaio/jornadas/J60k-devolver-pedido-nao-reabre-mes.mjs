@@ -11,9 +11,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { createRequire } from 'node:module';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J94';
 export const nome = 'Processo novo: devolver um pedido do cliente muda só o pedido — o mês não reabre, o Chris não recebe erro e o cliente não lê "em preparação"';
-const CLIENTE = 'bluefit', MES = '2026-12', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'bluefit', MES = mesEnsaio(), CICLO = `${MES}__${CLIENTE}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const esperar = async (fn, ms = 25000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 

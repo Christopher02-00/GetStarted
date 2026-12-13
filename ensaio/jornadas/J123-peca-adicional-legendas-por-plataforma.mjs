@@ -10,9 +10,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { entrarComo, foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J123';
 export const nome = 'Peça adicional da Stokki nasce com as legendas por plataforma (Mochi igual; Zeiss também, com empresa — CP289)';
-const MES = '2027-03', EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
+const MES = mesEnsaio(3), EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const PECA = { name: 'Stokki — Peça nova J123', desc: 'Roteiro da peça nova J123.', legenda: 'Legenda principal da peça J123.', obs: 'Cortes rápidos.',
   legendaInstagram: 'Instagram J123: o pedido certo na hora certa.', legendaTiktok: 'TikTok J123: viralizar é sorte, entregar é sistema.',
   legendaYoutube: 'YouTube J123: o caminho do pedido em 60 segundos.', legendaLinkedin: 'LinkedIn J123: como a operação escala sem erro.' };

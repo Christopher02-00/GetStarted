@@ -13,9 +13,10 @@ import { pathToFileURL } from 'node:url';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { createRequire } from 'node:module';
 import { entrarComo, entrarGerencia, foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J93';
 export const nome = 'Vigia diário da liberação: código do servidor como a Amanda, só leitura; vermelho quando tudo aprovado e sem botão';
-const CLIENTE = 'bluefit', MES = '2026-12', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'bluefit', MES = mesEnsaio(), CICLO = `${MES}__${CLIENTE}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const esperar = async (fn, ms = 25000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 
@@ -110,12 +111,12 @@ export async function executar({ amb, seed, nav, registrar }) {
       `${l ? l.nivel + ': ' + l.resumo : 'fora da lista'} · motivo: ${motivoServidor.slice(0, 160) || '-'} · tela: ${tela}`);
 
     // 3b) CP240b: o mesmo mês travado, visto depois que ele passou, fica amarelo "mês passado" (não derruba o vigia)
-    const lp = (await vigia.vigiarLiberacoesCp240(db, { agora: new Date('2027-01-15T12:00:00Z') })).find(x => x.ciclo === CICLO);
+    const lp = (await vigia.vigiarLiberacoesCp240(db, { agora: new Date(mesEnsaio(1) + '-15T12:00:00Z') })).find(x => x.ciclo === CICLO);
     fim('3b mês que já passou: a mesma pendência fica amarela "mês passado", sem derrubar o vigia', lp?.nivel === 'amarelo' && /^mês passado \(não bloqueia\)/.test(lp.resumo), lp ? `${lp.nivel}: ${lp.resumo}` : 'fora da lista');
 
     // 3c) CP306: o mesmo mês travado de um cliente que SAIU (saída em dezembro) fica amarelo "fora da carteira", sem derrubar o vigia
     const cfgRef = db.doc('clientes_config/' + CLIENTE), cfgAntes = await cfgRef.get();
-    await cfgRef.set({ dataSaida: '2026-12-01' }, { merge: true });
+    await cfgRef.set({ dataSaida: MES + '-01' }, { merge: true });
     const ls = await linha();
     if (cfgAntes.exists) await cfgRef.set(cfgAntes.data()); else await cfgRef.delete();
     fim('3c cliente que saiu: a pendência antiga fica amarela "fora da carteira", sem derrubar o vigia', ls?.nivel === 'amarelo' && /fora da carteira/.test(ls.resumo), ls ? `${ls.nivel}: ${ls.resumo}` : 'fora da lista');

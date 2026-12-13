@@ -11,9 +11,10 @@ import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { RAIZ, PROJETO } from '../lib/emulador.mjs';
 import { foto, entrarComo } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J85';
 export const nome = 'Aba Calendários de Aprovações: pedidos do cliente e ajustes internos numa fila só, com o que trava a liberação';
-const CLIENTE = 'hitech', MES = '2027-07', CICLO = `${MES}__${CLIENTE}`;
+const CLIENTE = 'hitech', MES = mesEnsaio(7), CICLO = `${MES}__${CLIENTE}`;
 const EMAILS = { Chris: 'christopherveloso0@gmail.com', Amanda: 'amandachamorrosm@gmail.com' };
 const NOVA_DESC = 'Roteiro da vitrine corrigido conforme o pedido do cliente (J85).';
 const PECA = { day: 28, fmt: 'Carrossel', stage: 'Topo', name: 'Ensaio J71 — Black Friday na loja', ref: '', referenciaDispensada: true,

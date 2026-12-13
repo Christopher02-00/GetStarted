@@ -5,6 +5,7 @@ import net from 'node:net';
 import http from 'node:http';
 import { spawn, execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import relogio from './relogio.cjs';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const PROJETO = 'get-started-4956d';
@@ -65,6 +66,7 @@ export async function subir({ log = console.log } = {}) {
   // CP311 (12/12/2026): na primeira carga do dia no Windows (disco frio + antivírus) o firebase-tools desistia de ler as Functions em 10 s
   // ("Cannot determine backend specification. Timeout after 10000") e o ensaio nem começava. Valor em segundos; quem já define o seu continua valendo.
   const env2 = { FUNCTIONS_DISCOVERY_TIMEOUT: '90', ...env, JAVA_TOOL_OPTIONS: ((env.JAVA_TOOL_OPTIONS || '') + ' -Xmx9g').trim(), GET_I166_MIDIA_ENABLED: 'false', GET_I165_DEPLOY_EMAIL_ENABLED: 'false', NO_PROXY: '127.0.0.1,localhost,' + (env.NO_PROXY || ''), no_proxy: '127.0.0.1,localhost,' + (env.no_proxy || '') };
+  if (relogio.opcaoNode) env2.NODE_OPTIONS = ((env2.NODE_OPTIONS || '') + ' ' + relogio.opcaoNode).trim();
   const proc = spawn('firebase', ['emulators:start', '--only', 'firestore,auth,functions', '--project', PROJETO, '--config', cfgPath], { env: env2, stdio: ['ignore', logFile, logFile], cwd: RUNTIME });
   const matar = () => { try { proc.kill('SIGKILL'); } catch {} };
   process.on('exit', matar); process.on('SIGINT', () => { matar(); process.exit(130); }); process.on('uncaughtException', e => { console.error(e); matar(); process.exit(1); });

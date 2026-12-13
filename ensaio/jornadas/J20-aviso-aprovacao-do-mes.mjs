@@ -3,9 +3,10 @@
 // novembro já aprovado. O cliente aprova um conteúdo de dezembro: o aviso para Chris/Amanda deve dizer "1 de 2"
 // (o mês), não "2 de 3" (todos os meses).
 import { foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J20';
 export const nome = 'Aviso de aprovação do cliente conta só o mês do conteúdo';
-const CLIENTE = 'bluefit', MES = '2026-12', TITULO1 = 'Ensaio J06 — Reels de aquecimento';
+const CLIENTE = 'bluefit', MES = mesEnsaio(), TITULO1 = 'Ensaio J06 — Reels de aquecimento';
 const esperar = async (fn, ms = 20000) => { const f = Date.now() + ms; while (Date.now() < f) { const r = await fn(); if (r) return r; await new Promise(r => setTimeout(r, 1000)); } return null; };
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
@@ -15,7 +16,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
     const cal = await seed.get('calendarios', CLIENTE);
     const dez = (cal?.items || []).filter(i => i && !i.excluido && (i.mes === MES));
     if (dez.length !== 2) throw new Error(`depende da J06: esperava 2 conteúdos de ${MES}, achei ${dez.length}`);
-    cal.items.push({ itemId: 'j20-novembro', name: 'Ensaio J20 — conteúdo de novembro', mes: '2026-11', day: 3, apr: true, excluido: false });
+    cal.items.push({ itemId: 'j20-novembro', name: 'Ensaio J20 — conteúdo de novembro', mes: mesEnsaio(-1), day: 3, apr: true, excluido: false });
     const { id: _ignora, ...semId } = cal;
     await seed.set('calendarios', CLIENTE, semId);
     const avisosAntes = (await seed.listar('avisos_do_cliente')).filter(a => /aprovou/.test(String(a.titulo || ''))).length; // compara o mesmo tipo de aviso (J129 cria avisos de pedido)

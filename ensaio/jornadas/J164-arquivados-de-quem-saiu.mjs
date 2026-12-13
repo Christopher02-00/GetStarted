@@ -6,9 +6,10 @@
 //  3. Cliente da carteira continua com "Reabrir por 30 dias".
 //  4. Mês não arquivado de quem saiu continua fora de tudo, e cliente excluído não aparece.
 import { entrarComo, foto } from '../lib/navegador.mjs';
+import { mesEnsaio, mesEscrito } from '../lib/meses.mjs';
 export const id = 'J164';
 export const nome = 'Calendários arquivados mostra também os meses de clientes que saíram (consulta, sem reabrir)';
-const DEZ = '2026-12', JAN = '2027-01', EM = '2026-12-01T12:00:00.000Z';
+const DEZ = mesEnsaio(), JAN = mesEnsaio(1), EM = DEZ + '-01T12:00:00.000Z';
 const SAIU = 'j164-saiu', FICA = 'j164-fica', LIVRE = 'j164-livre', EXCL = 'j164-excluido';
 const NOMES = { [SAIU]: 'J164 Saiu', [FICA]: 'J164 Fica', [LIVRE]: 'J164 Livre', [EXCL]: 'J164 Excluído' };
 const TITULO = 'Conteúdo de janeiro J164';
@@ -16,7 +17,7 @@ const TITULO = 'Conteúdo de janeiro J164';
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
   const cal = (slug, status) => ({ client: NOMES[slug], updatedAt: EM, items: [{ itemId: 'calitem_' + slug.replace('-', '_'), name: TITULO, desc: 'Roteiro J164 preservado', mes: JAN, day: 8, fmt: 'Reels' }],
     aprovacaoMeses: { [JAN]: { status, mes: JAN, por: 'Amanda', em: EM, ...(status === 'arquivado' ? { arquivadoPor: 'Sistema · saída do cliente', arquivadoEm: EM, arquivamentoManual: true } : {}) } } });
-  const saida = { tipoCliente: 'mensalista', dataSaida: DEZ + '-31' };
+  const saida = { tipoCliente: 'mensalista', dataSaida: DEZ + '-28' };
   const config = { [SAIU]: saida, [FICA]: { tipoCliente: 'mensalista' }, [LIVRE]: saida, [EXCL]: { ...saida, excluido: true } };
   for (const s of Object.keys(NOMES)) {
     await seed.set('clientes_config', s, { nome: NOMES[s], modoAprovacaoCliente: 'manual', excluido: false, ...config[s] });
@@ -40,7 +41,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
 
       const saiu = await texto(SAIU), fica = await texto(FICA);
       fim('1 mês arquivado de quem saiu aparece, com consulta e orientação, sem reabrir',
-        /janeiro 2027/i.test(saiu) && /Abrir para conferência/.test(saiu) && /fora da carteira/i.test(saiu) && !/Reabrir por 30 dias/.test(saiu), saiu || 'não aparece na lista');
+        saiu.toLowerCase().includes(mesEscrito(JAN)) && /Abrir para conferência/.test(saiu) && /fora da carteira/i.test(saiu) && !/Reabrir por 30 dias/.test(saiu), saiu || 'não aparece na lista');
       fim('3 cliente da carteira continua com "Reabrir por 30 dias"', /Reabrir por 30 dias/.test(fica) && !/fora da carteira/i.test(fica), fica || 'não aparece na lista');
       const tudo = await page.locator('#filaEnvioCalendarios').innerText();
       fim('4 mês não arquivado de quem saiu e cliente excluído continuam fora', !tudo.includes(NOMES[LIVRE]) && !tudo.includes(NOMES[EXCL]), `contador: ${(await arquivo.locator('summary').innerText()).trim()}`);

@@ -2,9 +2,10 @@
 //  B) o mês está em ajuste e o cliente pediu ajuste NESTE conteúdo → antes: a postagem herdava a legenda da versão
 //     publicada (a que o cliente recusou) e ia direto para "aguardando agendamento"; agora: nasce sem legenda.
 import { entrarComo, entrarGerencia, foto } from '../lib/navegador.mjs';
+import { mesEnsaio } from '../lib/meses.mjs';
 export const id = 'J40';
 export const nome = 'Aprovação do cliente: legenda com ajuste pedido pelo cliente não é herdada pela postagem';
-const CLIENTE = 'hitech', MES = '2027-01', T0 = '2026-11-01T12:00:00.000Z', T1 = '2026-11-05T12:00:00.000Z';
+const CLIENTE = 'hitech', MES = mesEnsaio(1), T0 = '2026-11-01T12:00:00.000Z', T1 = '2026-11-05T12:00:00.000Z';
 const RECUSADA = 'Legenda que o cliente recusou J40';
 const OP = 'cal_ajuste_v113_' + 'ab'.repeat(24);
 const VA = 'j40-video-item-sumiu', VB = 'j40-video-ajuste-pedido';

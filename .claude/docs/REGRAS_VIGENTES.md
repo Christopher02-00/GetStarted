@@ -1,6 +1,9 @@
 # Site Get — Leia primeiro: regras vigentes e índice
 ### Projeto Design Get · a partir de 08/11/2026 o Site Get é mantido exclusivamente aqui (Claude), não mais no ChatGPT/Codex.
 
+## Regra nº 1 (Chris, 12/12/2026) — acima de todas
+De ponta a ponta, para todos os clientes, para não voltar, com o catálogo lido antes e atualizado depois. Texto completo no topo do `CLAUDE.md`; catálogo em `CATALOGO_DE_ERROS.md`.
+
 ## Como funciona daqui pra frente (resumo de 1 minuto)
 1. Chris pede. Claude aplica **`get-arvore-do-pedido`**: separa em unidades, monta a árvore de impacto, escreve 1 ficha por unidade, avisa qualquer conflito com regra vigente.
 2. Para cada ficha, **`get-mudanca-segura`**: branch própria, menor diff na raiz, portão (sintaxe + caminhos + duplicatas + jornadas + diff) verde — e `--movel` quando toca interface —, PR com 5 blocos.

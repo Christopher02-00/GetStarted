@@ -1,0 +1,51 @@
+# Catálogo de erros — lido antes, durante e depois de todo pedido (CP313, 12/12/2026)
+
+Carrega sozinho em toda conversa (importado pelo `CLAUDE.md`). **Antes** de mexer: ache aqui as famílias do pedido. **Durante**: volte a cada passo novo. **Depois**: registre o que apareceu, inclusive erro visto e não corrigido.
+Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, telefone ou dado de cliente (repositório público). Botão entre «aspas angulares» existe no site: o CI confere. "Lacuna" = ainda depende de código; é o próximo alvo.
+
+## 1. Famílias de erro do site
+| # | O que acontece | Causa | Onde mais olhar | O que impede a volta | Saída pelo site |
+|---|---|---|---|---|---|
+| E01 | Item parado, ninguém consegue tirar dali | estado de espera sem dono ou sem botão | quem mais grava aquele estado; cada papel | Raio-X A5, A6, B3, D1, D6; faxina do servidor (CP244, CP245, CP248, CP263, CP272) | fecha sozinho no servidor; postagem fora da fila: «Encerrar sem publicação» |
+| E02 | Corrigido numa tela, continua na outra | caminho novo sem fechar o antigo; duas contas do mesmo número | badge, contador, filtro, Portal, vigia, celular | uma regra, um lugar (LZ5c, CP237); jornada em todas as telas que leem | — |
+| E03 | Mensagem manda usar botão que não aparece | texto escrito sem ver a condição do botão | a mesma mensagem nos outros papéis e estados | jornada clica o botão citado; CP224, CP239 | a própria mensagem leva ao botão |
+| E04 | Lista vazia ou zero, e os dados existem | falha, cota ou regra negada virou "vazio" | toda leitura com `catch` | falha vira "indisponível" (AGENTS, 06/08) | recarregar; nada se perde |
+| E05 | Corrigido para um cliente, outro quebra | condição pelo nome do cliente | `grep` do slug; clientes de grupo, avulsos e que saíram | decidir pelo dado, nunca pelo nome (CP267, CP289) | — |
+| E06 | Cliente que saiu some, trava ou volta a cobrar | a carteira não tem o cliente depois da saída e cada tela trata de um jeito | calendário, arquivados, pedidos, Financeiro, vigias, Portal | CP217, CP306, CP307, CP308, CP309; J163, J164, J165 | «Programar saída», «Revisar saída», «Adiar a saída», «Cancelar saída programada» |
+| E07 | O mesmo dinheiro contado duas vezes | saída de empresa de grupo criou mensalidade além da cobrança agrupada | previsto, quitado, caixa, Régua e Portal; todo grupo, todo mês | `separarMensalidadesRepetidasDoGrupo` vale para qualquer grupo (CP309); J29, J165 | o grupo se edita no Financeiro (cobrança agrupada) |
+| E08 | Financeiro acusa saída duplicada falsa e esconde a verdadeira | marca de unificação antiga, sem data nenhuma, lida como saída | todo leitor de `clientes_encerrados`; os outros já exigem data | qualquer cliente: registro sem data não disputa com saída datada (CP314, no núcleo do Financeiro); J166, J167 | automático: a tela ignora a marca |
+| E09 | Mesmo cliente em dois cadastros | identidade criada pelo nome, não pelo slug canônico | contrato, configuração, Portal, calendário, ficha, saída | `diagnosticarIdentidadeCliente`, `slugClienteCanonico` | a Central recusa o cadastro repetido; unir exige ok do Chris |
+| E10 | Conteúdo antigo trava o mês | item sem identidade ou com identidade repetida | todos os meses do mesmo calendário | Raio-X E1; J27 | «Corrigir identidades de calendários antigos» |
+| E11 | Mês liberado não avança | pedido do cliente, ajuste interno e edição direta no mesmo mês | `MATRIZ_MES_LIBERADO.md` inteira | vigia da liberação; CP224, CP237, CP238; J60 a J60k | o painel diz com quem está; «Trazer para a versão atual» |
+| E12 | Ficha mudou e o editor não abre | a base confirmada é de outra versão da ficha | todo mês em preparação do cliente | CP198, CP222; J49, J49b | «Conferir e readotar a base com a ficha atual» |
+| E13 | Pedido do cliente preso a conteúdo retirado | a retirada não fechou o dependente | vídeo, postagem, demanda e aviso ligados | CP143, CP212; J64 | «Encerrar pedido — conteúdo retirado» |
+| E14 | Documento no mês errado | mês deduzido do campo ou do ano do navegador | toda tela que escolhe mês | o servidor só aceita do mês passado em diante (CP249); J105 | a tela pede a troca do mês |
+| E15 | Mês arquivado não aparece | a lista só via quem está na carteira | toda lista que parte da carteira ativa | CP308; J164 | «Abrir para conferência»; cliente ativo: «Reabrir por 30 dias» |
+| E16 | Gravação recusada sem motivo | documento grande passa de 1000 expressões nas rules | calendário, vídeo com histórico | gravar pela callable (CP193, CP200) | — |
+| E17 | "Mudou em outra aba" sem ninguém mudar | comparação pela ordem dos campos | toda conferência antes de gravar | assinatura de chaves ordenadas (LZ6b); J135 | — |
+| E18 | Clique duplo cria dois | `addDoc` por clique; trava depois do `await` | todo botão que grava | id determinístico, trava antes do primeiro `await`, releitura | — |
+| E19 | Texto colado chega cortado | limite silencioso no campo | toda caixa onde se cola texto | contador e aviso, nunca corte (CP213); J65 | o botão fica desligado e mostra o limite |
+| E20 | Site parado por cota ou custo | leitura inteira repetida por relógio, foco ou rodada | toda rotina e tela automática | medir leituras × rodadas por dia antes do merge (G1, G2, C1 a C4) | — |
+| E21 | Pessoa desligada ou papel errado recebe trabalho | lista de pessoas escrita em vários lugares | filas, avisos, rules, Functions | `papeis-funcoes.json`, `editoresAtuaisI53`; Raio-X A1, A2, B2, C2, F2, G1 | — |
+| E22 | Cliente vê o que não devia | original lido no lugar da cópia filtrada | Portal, link do calendário, avisos | `calendarios_cliente` (CP200); J05, J34, J55 | — |
+| E23 | Item de um papel aparece para outro | escondido por CSS em vez de ausente do DOM | troca de papel, celular | J01, J09, J10, J19, J26 | — |
+
+## 2. Erros de teste e publicação
+| # | O que acontece | Causa | O que impede a volta |
+|---|---|---|---|
+| T01 | Jornada falha só na bateria inteira | outra deixou dado aberto no emulador | quem semeia, fecha ao terminar (J16, CP310); cliente+mês próprio |
+| T02 | Bateria quebra quando o mês vira | mês fixo na jornada | meses relativos e relógio adiantado no ensaio (CP312) |
+| T03 | Registro novo "não existe" no fim da bateria | leitura do emulador parava em 300 documentos | `listar` lê todas as páginas (CP312) |
+| T04 | Clique que não pega | clique forçado antes de o botão estar pronto | clique normal e espera do estado (J146) |
+| T05 | Ensaio não começa no Windows | 10 s para carregar as Functions | espera de 90 s (CP311) |
+| T06 | Tela antiga depois de publicar | cache do navegador | conferir o hash no ar; abrir com Ctrl+F5 |
+| T07 | Conflito de documentos entre PRs | PRs empilhados e squash | trazer o `main` por merge, manter todas as linhas |
+| T08 | Arquivo alheio no commit | `git add -A` | `git add` com os nomes dos arquivos |
+| T09 | Nome de modelo em commit | texto padrão da ferramenta | conferir a mensagem antes do push |
+
+## 3. Aberto (visto, ainda sem correção definitiva)
+- E08: fechado na CP314, para qualquer cliente.
+- As 1ª e 2ª tabelas reúnem o que está no `AGENTS.md`, no Raio-X e nas fichas até 12/12/2026. Erro antigo que não estiver aqui entra na primeira vez que aparecer.
+
+## 4. Como registrar
+Família conhecida: acrescente o caso (CP e jornada) na linha dela. Família nova: próximo número, com as seis colunas. Nunca apague linha; corrigida de vez, diga qual CP e qual vigia seguram.

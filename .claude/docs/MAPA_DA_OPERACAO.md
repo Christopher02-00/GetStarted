@@ -4,6 +4,8 @@ Cada linha é um caminho real da operação. Cada caminho tem:
 - **prova**: a jornada, com clique real no emulador;
 - **vigia**: a regra do Raio-X diário (`.github/scripts/raio-x-operacao.mjs`) que acusa quando o caminho trava em produção.
 
+O erro que cada caminho já teve, e a saída pelo site, estão em `CATALOGO_DE_ERROS.md` (regra nº 1 do `CLAUDE.md`).
+
 Caminho sem prova ou sem vigia é um ponto cego: criar os dois antes de mexer nele (skill `get-guardiao-operacao`).
 
 ## 1. O que vem do cliente

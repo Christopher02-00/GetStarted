@@ -5,6 +5,8 @@ description: Usar ao implementar qualquer alteração de código no Site Get dep
 
 # Mudança segura — uma ficha, uma branch, um PR, um portão
 
+> **REGRA Nº 1 (Chris, 12/12/2026), acima de tudo nesta skill:** de ponta a ponta, para todos os clientes, para não voltar. Texto completo no topo do `CLAUDE.md`; catálogo em `.claude/docs/CATALOGO_DE_ERROS.md`. Aqui: a mudança é pequena, a cobertura é total. Corrija a classe do erro, nunca pelo nome do cliente; o que não couber neste PR vira outra unidade, registrada no catálogo.
+
 ## Antes de editar
 1. `git fetch origin main && git switch -c <tipo>/<slug>` a partir do `main` atual. Nunca trabalhar em cópia solta de arquivo; nunca editar duas unidades na mesma branch.
 2. Registrar o hash de cada arquivo que será tocado (`git hash-object`) na ficha — é o "antes".

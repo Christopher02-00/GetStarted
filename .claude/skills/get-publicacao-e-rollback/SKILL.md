@@ -5,6 +5,8 @@ description: Usar ao levar uma mudança aprovada do Site Get para produção (Gi
 
 # Publicação e rollback — publicar é um evento, não um upload
 
+> **REGRA Nº 1 (Chris, 12/12/2026), acima de tudo nesta skill:** de ponta a ponta, para todos os clientes, para não voltar. Texto completo no topo do `CLAUDE.md`; catálogo em `.claude/docs/CATALOGO_DE_ERROS.md`. Aqui: só publique com o catálogo atualizado no mesmo PR; depois de publicar, confira o caso do pedido, os outros clientes do mesmo estado e os vigias.
+
 ## Pré-condições (todas)
 - PR aberto pela skill `get-mudanca-segura`, portão verde, CI verde, ficha anexada.
 - Chris autorizou **esta** publicação (uma frase: "pode publicar o PR #N"). Autorização genérica anterior não vale para rules/functions/dados.

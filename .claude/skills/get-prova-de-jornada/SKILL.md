@@ -5,6 +5,8 @@ description: Usar para provar que uma mudança no Site Get funciona de verdade �
 
 # Prova de jornada — o site é caminhos; a prova é percorrer o caminho
 
+> **REGRA Nº 1 (Chris, 12/12/2026), acima de tudo nesta skill:** de ponta a ponta, para todos os clientes, para não voltar. Texto completo no topo do `CLAUDE.md`; catálogo em `.claude/docs/CATALOGO_DE_ERROS.md`. Aqui: prove o caso real e pelo menos um cliente diferente dele, todas as telas que leem o dado e os dados antigos. Erro novo de teste entra na tabela T do catálogo.
+
 Regra de Chris: *"o site se baseia por caminhos: cliques que levam a tais coisas, que levam a tais pessoas"*. Então a única prova aceita é **o caminho percorrido de ponta a ponta**, pelo papel certo, com o dado chegando em quem deve receber. Texto no HTML, `node --check` e "a função existe" **não são prova** — são pré-requisito.
 
 ## Ambiente de ensaio (uma vez por sessão)

@@ -34,7 +34,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
     caso('editor do grupo em Mensalidades', temEditor === 1, `#cagPagador: ${temEditor}`);
     if (!temEditor) { await foto(page, 'J29-sem-editor'); return; }
     await page.evaluate(() => document.querySelector('[data-cobranca-agrupada] details')?.setAttribute('open', ''));
-    await page.fill('#cagPagador', 'zeiss'); await page.fill('#cagDesde', MES);
+    await page.fill('#cagPagador', 'zeiss'); await page.fill('#cagDesde', MES); await page.fill('#cagNome', 'Empresas do Otávio'); // CP318: o nome não vem mais preenchido pelo código
     await page.fill('#cagMembros', 'j29-otica = 800\nj29-clinica = 700');
     await page.evaluate(() => window.salvarCobrancaAgrupadaV104());
     await page.waitForSelector('[data-grupo-cobranca][data-grupo-fecha="true"]', { timeout: 30000 });

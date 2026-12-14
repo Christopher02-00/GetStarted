@@ -1,25 +1,23 @@
 # CP324 — O mês da saída continua sendo do cliente
 
-Pedido (Chris, 14/12): "Divina 2026-12 'não pertence à carteira' · 2 ajustes internos presos". Ok do Chris em 14/12: "Sim, e publique tudo" (regra no site e no servidor, com publicação das Functions). Os 2 ajustes vão por outro PR (botão «Descartar ajuste interno», CP325).
-Unidade: 1 de 2 · Tipo: erro de regra (site + servidor)
+Pedido (Chris, 14/12): "Divina 2026-12 'não pertence à carteira' · 2 ajustes internos presos". Ok do Chris em 14/12: "Sim, e publique tudo" (regra no site e no servidor, com publicação das Functions). Os 2 ajustes saem pelo «Descartar este ajuste · manter a versão liberada», que já existe (decisão do Chris, 14/12): sem código novo.
+Unidade: 1 de 1 · Tipo: erro de regra (site + servidor)
 
 ## Regra nº 1
-- **Catálogo antes:**
-  - E06: cliente que saiu some ou trava;
-  - E02: a mesma conta em várias cópias;
-  - E01: estado sem saída (o ajuste ficou preso);
-  - E11: mês liberado que não avança.
-- **De ponta a ponta:** a mesma conta (`clienteAtivoNaCompetenciaCalendarioV127`) mora em 4 lugares:
-  - `escritorio.html`, usada por toda tela que pergunta "pertence à carteira": editor, seletor, quadro da Amanda, links, reabrir;
-  - `functions-get/central/lib/gs-carteira-calendarios-i164.mjs`: editor do servidor (I172), avisos, agenda, vigias;
-  - `gs-processo-calendarios-i164.mjs` e a cópia dele em `functions-get/central/lib/`.
+- Catálogo: E06 (cliente que saiu some ou trava), E02 (a mesma conta em várias cópias), E01 (estado sem saída), E11 (mês liberado não avança).
+- Ponta a ponta: a conta `clienteAtivoNaCompetenciaCalendarioV127` mora em 4 cópias, que mudam juntas:
+  - `escritorio.html`: editor, seletor, quadro da Amanda, links, reabrir;
+  - `functions-get/central/lib/gs-carteira-calendarios-i164.mjs`: editor do servidor I172, avisos, agenda, vigias;
+  - `gs-processo-calendarios-i164.mjs` (raiz e `functions-get`).
 
-  Além disso, a rotina de saída `functions-get/saida-cliente-cp307.mjs` tinha um corte próprio. Ela arquivava os meses depois do mês da saída, mas encerrava os pedidos já a partir do mês da saída.
-- **Para todos os clientes:** a regra decide pela data, nunca pelo nome. Ficam em dezembro todos os clientes com saída depois de 01/12 (no vigia de 14/12: Divina 30/12, Fedalto 31/12, Juliane 30/12). Quem tem saída em 01/12 ou antes não muda.
-- **Para não voltar:**
-  - J171 nova: a mesma tabela de datas no site e no servidor, o envio do ajuste pelo servidor e o clique da Amanda;
-  - J163 ajustada: o pedido aberto do mês da saída não é mais encerrado;
-  - o vigia da liberação passa a avaliar o mês da saída como um mês normal.
+  A rotina de saída `functions-get/saida-cliente-cp307.mjs` tinha corte próprio, e agora usa o mesmo.
+- Todos os clientes: decide pela data, nunca pelo nome. Fica no mês todo cliente cuja saída é depois do dia 1º. No vigia de 14/12: Divina 30/12, Fedalto 31/12, Juliane 30/12. Saída no dia 1º ou antes não muda.
+- Não volta: jornada nova, jornada ajustada, regra escrita e vigia:
+  - J171 nova: site e servidor com a mesma tabela de datas, envio do ajuste e clique da Amanda;
+  - J163 ajustada;
+  - regra registrada no `AGENTS.md` e no `CLAUDE.md`;
+  - o vigia da liberação passa a avaliar o mês da saída como mês normal.
+- Saída pelo site: o ajuste preso sai pelo «Descartar este ajuste · manter a versão liberada», que já existe (Amanda devolve e o Chris descarta). Antes não aparecia porque o mês não abria.
 
 ## Caso real (vigia da liberação, só leitura, 14/12 15:37)
 - `divina-cantina · 2026-12`: "cliente fora da carteira deste mês (saiu)", com um ajuste interno enviado.
@@ -47,4 +45,4 @@ A regra V127 fazia `mes < mesSaida`, então o mês da saída já saía. Mas a da
 
 ## Riscos e pendências
 - As Functions precisam ser publicadas, com o ok do Chris de 14/12. Até lá, o servidor continua recusando o mês da saída.
-- Os 2 ajustes internos da Divina (dias 17 e 19) são descartados pelo botão da CP325.
+- Os 2 ajustes internos da Divina (dias 17 e 19): a Amanda devolve e o Chris descarta pelo botão que já existe, depois da publicação.

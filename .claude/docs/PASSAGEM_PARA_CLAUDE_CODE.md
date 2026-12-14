@@ -165,6 +165,7 @@ Portão atual: **47/47 casos** (J01–J06, J09–J14 + 2 sentinelas), desktop e 
 | DQ CP317 (13/12, Chris: "Sim, corrija") — «Editar grupo» em Mensalidades fechava e perdia o que foi digitado quando a tela se redesenhava | ✅ no ar 14/12 (#316, merge 012aa5b; hashes iguais; vigias 0 vermelhos, 0 travados). Só tela: guarda a lista aberta e os campos mudados. Nada grava. J169. |
 | DR CP318 (14/12, Chris: "Sim, troque") — «Editar grupo» trazia nomes de cliente escritos no código (exemplos e nome do grupo preenchido) | ✅ no ar 14/12 (#318, merge 002cb23; hashes iguais). Só tela: exemplos neutros, nome só do servidor. J170. |
 | DS CP319 (14/12, Chris: padrão 2.0, etapa 1 de 6) — regras de commit conferidas pela máquina, não pela leitura | ✅ vale com o merge (só repositório: `.githooks` + passo no qa-get). 18 controles no autoteste. |
+| DW CP323 (14/12, Chris: padrão 2.0, etapa 5 de 6) — PASSAGEM 101 → 34 KB e AGENTS.md 119 → 40 KB; histórico byte a byte em `.claude/docs/historico/` | ✅ vale com o merge (só documento). |
 
 ## 5. Pendências
 

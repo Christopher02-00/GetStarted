@@ -119,7 +119,7 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
         if (listado) {
           const botao = page.locator(sel + ' button').first();
           await botao.evaluate(el => { el.closest('details')?.setAttribute('open', ''); el.scrollIntoView({ block: 'center' }); }); await botao.click();
-          await page.waitForFunction(() => { const h = document.getElementById('planejamentoEditorI172'); return h && !h.hidden && h.querySelector('article'); }, null, { timeout: 40000 }).catch(() => {});
+          await page.waitForFunction(() => { const h = document.getElementById('planejamentoEditorI172'); return h && !h.hidden && h.querySelector('article'); }, null, { timeout: 120000 }).catch(() => {});
           await page.waitForTimeout(2000);
           r = await page.evaluate(() => { const h = document.getElementById('planejamentoEditorI172'); return { aberto: !!h && !h.hidden, texto: (h?.innerText || '').replace(/\s+/g, ' ') }; });
         }

@@ -77,9 +77,11 @@ export async function executar({ amb, registrar }) {
 
     // 3) idempotente; 4b) quem não saiu não muda
     const r2 = await cp307.executarSaidasCp307(db, {}), d2 = await ler();
-    const linhas = (await vigia.vigiarLiberacoesCp240(db, { agora: new Date() })).filter(l => l.ciclo.endsWith('__' + SAIU));
-    fim('3 repetir não muda nada; o vigia não acusa o cliente que saiu', !r2.clientes.some(c => c.slug === SAIU) && isDeepStrictEqual(d1.saiu, d2.saiu) && !linhas.some(l => l.nivel === 'vermelho'),
-      `2ª volta: ${JSON.stringify(r2.clientes.filter(c => c.slug.startsWith('j163')))} · vigia ${linhas.map(l => l.nivel).join(',') || 'nada'}`);
+    // CP324: o mês da saída (dezembro) ainda é do cliente e o vigia o avalia como mês normal (aqui sem preparação semeada);
+    // o que este caso protege é o mês DEPOIS da saída, que não pode acusar nada.
+    const linhas = (await vigia.vigiarLiberacoesCp240(db, { agora: new Date() })).filter(l => l.ciclo === JAN + '__' + SAIU);
+    fim('3 repetir não muda nada; o vigia não acusa o mês depois da saída', !r2.clientes.some(c => c.slug === SAIU) && isDeepStrictEqual(d1.saiu, d2.saiu) && !linhas.some(l => l.nivel === 'vermelho'),
+      `2ª volta: ${JSON.stringify(r2.clientes.filter(c => c.slug.startsWith('j163')))} · vigia ${linhas.map(l => l.nivel + ' ' + l.ciclo + ' ' + JSON.stringify(l).slice(0, 300)).join(' | ') || 'nada'}`);
     fim('4b cliente sem saída não muda', isDeepStrictEqual(antes.fica, d2.fica) && !r1.clientes.some(c => c.slug === FICA), `fica jan ${d2.fica.aprovacaoMeses[JAN].status}`);
 
     // 5) reativação: saída cancelada → o mês arquivado continua reabrível (tem conteúdo); nenhuma volta nova mexe; vigia sem vermelho

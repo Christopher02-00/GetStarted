@@ -219,6 +219,19 @@ function competenciaDeDataCaixa(valor){
     return (fontes.config_financeiro||[]).find(v=>v.id==='cobranca_agrupada')||null;
   }
 
+  // CP317: dado novo redesenha Mensalidades; «Editar grupo» continua aberto e com o que o Chris digitou.
+  // Guarda só o campo mudado (value ≠ defaultValue); o resto continua vindo do servidor. Sobrevive a redesenhos em sequência.
+  const CAMPOS_GRUPO_CP317=['cagPagador','cagDesde','cagNome','cagMembros'];
+  let rascunhoGrupoCp317=null;
+  function guardarRascunhoGrupoCp317(){
+    const d=document.querySelector('#mensalidadesBox [data-cobranca-agrupada] details'); if(!d) return;
+    const campos={}; for(const id of CAMPOS_GRUPO_CP317){ const el=document.getElementById(id); if(el&&el.value!==el.defaultValue) campos[id]=el.value; }
+    rascunhoGrupoCp317={aberto:d.open,campos};
+  }
+  function devolverRascunhoGrupoCp317(){
+    const r=rascunhoGrupoCp317, d=document.querySelector('#mensalidadesBox [data-cobranca-agrupada] details'); if(!r||!d) return;
+    d.open=r.aberto; for(const [id,v] of Object.entries(r.campos)){ const el=document.getElementById(id); if(el) el.value=v; }
+  }
   // Cobrança agrupada: 1 cobrança no pagador; as empresas cobertas mostram a parte.
   function htmlCobrancaAgrupada(p,fontes,nomes){
     const grupos=p.gruposCobranca?.grupos||[];
@@ -265,6 +278,7 @@ function competenciaDeDataCaixa(valor){
         tx.set(ref,{grupos:[grupo],versaoAnterior:atual.grupos||[],revisao:numero(atual.revisao)+1,atualizadoPor:pessoa(),atualizadoEm:serverTimestamp()});
       });
       invalidar();
+      for(const id of CAMPOS_GRUPO_CP317){ const el=document.getElementById(id); if(el) el.defaultValue=el.value; } // CP317: salvo deixa de ser rascunho
       mostrarToast('Cobrança agrupada salva.');
       await w.renderMensalidades();
       return true;
@@ -349,6 +363,7 @@ function competenciaDeDataCaixa(valor){
     const box=document.getElementById('mensalidadesBox'); if(!box) return false;
     const competencia=campoCompetencia('mensMes');
     ['finMes','cobMes','ctMes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=competencia;});
+    guardarRascunhoGrupoCp317();
     box.innerHTML='<div class="card"><div class="desc">Projetando obrigações sem gravar nada…</div></div>';
     try{
       const fontes=await carregarSnapshot();
@@ -375,13 +390,13 @@ function competenciaDeDataCaixa(valor){
         <div class="resumoCard"><div class="num">${t.virtuais||0}</div><div class="lbl">Obrigações derivadas · 0 writes</div></div>
       </div>
       <div class="card"><div class="desc"><b>Fórmula única:</b> previsto = quitado + em aberto. Cortesias e cancelamentos ficam fora. Linhas “derivadas” só viram documento quando você executa uma ação.</div></div>${htmlConflitos(p,nomes,fontes)}${htmlCobrancaAgrupada(p,fontes,nomes)}`;
-      if(!linhas.length){ box.innerHTML=html+'<div class="empty">Nenhuma obrigação corresponde ao filtro.</div>'; return true; }
+      if(!linhas.length){ box.innerHTML=html+'<div class="empty">Nenhuma obrigação corresponde ao filtro.</div>'; devolverRascunhoGrupoCp317(); return true; }
       const porDia={}; linhas.forEach(v=>{const d=numero(v.diaVencimento)||10;(porDia[d]??=[]).push(v);});
       for(const dia of Object.keys(porDia).map(Number).sort((a,b)=>a-b)){
         const grupo=porDia[dia];
         html+=`<div class="faixaDem aberta"><div class="faixaHead" onclick="toggleFaixaDemandas(this)">Dia ${dia} <span class="qtd">(${grupo.length})</span><span class="seta">▾</span></div><div class="faixaItens">${grupo.map(v=>`<div class="item" style="border-left:3px solid ${v.sit.cor};"><div class="top"><div class="nome">${esc(nomeComGrupo(v))}</div><span class="selo ${v.sit.selo}">${esc(v.cobertoPor?'Coberta pelo grupo':v.sit.rotulo)}</span></div><div class="meta">${v.cobertoPor?`Parte: ${brl(v.parteGrupo)} · coberta pela cobrança de ${esc(nomes.get(v.cobertoPor)||v.cobertoPor)}`:`${brl(v.valorDevido)} · ${v.materializada?'documento confirmado':'obrigação derivada, ainda sem documento'}`}</div><div class="btnrow" style="margin-top:8px;">${!['pago','isento','cancelado'].includes(v.sit.k)?`${v.pagamentoEntradaPendente?'':campoDataRecebimento(v)}<button class="btn green" style="width:auto;" onclick="marcarMensalidadeV103('${escJs(v.id)}','pago',this)">✔ Recebi</button>${v.pagamentoEntradaPendente?'':`<button class="btn secondary" style="width:auto;" onclick="marcarMensalidadeV103('${escJs(v.id)}','isento')">🎁 Cortesia</button>`}`:''}</div>${['pago','isento'].includes(v.sit.k)&&!v.cobertoPor?'<div class="meta" style="margin-top:8px;">Estado encerrado. Uma correção exige lançamento auditado; esta tela não reabre cobranças silenciosamente.</div>':''}</div>`).join('')}</div></div>`;
       }
-      box.innerHTML=html;
+      box.innerHTML=html; devolverRascunhoGrupoCp317();
       return true;
     }catch(e){
       console.error('V103 mensalidades indisponíveis:',e);

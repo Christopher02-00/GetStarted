@@ -52,6 +52,7 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 | T15 | Jornada "vermelha" sem nada errado no código | a máquina do GitHub falhou no preparo (14/12: repositório da Microsoft respondeu 403 ao baixar o navegador) | o `publicar-pr.mjs` vê em qual passo falhou: preparo repete sozinho uma vez; falha nas jornadas para na hora (CP321) |
 | T16 | Regra lida pela metade | PASSAGEM (101 KB) e AGENTS.md (119 KB) misturavam regra viva e história e pediam leitura inteira | índice de uma linha por regra; texto completo byte a byte em `.claude/docs/historico/` (CP323) |
 | T17 | Regra seguida numa conversa e esquecida na outra | duas raízes quase iguais (`CLAUDE.md` local fora do git e `CLAUDE.local.md`), ~32 KB por mensagem, e "leia inteiro" de três documentos longos | uma raiz só, commitada, com o que a máquina confere; a parte local só guarda o privado (CP322) |
+| T18 | Publicação para no meio (merge feito, Pages e vigias não conferidos) | o `publicar-pr.mjs` procura o Pages pelo nome "pages build and deployment", mas o workflow se chama `pages-build-deployment`; e, rodado logo depois do push, acha "no checks reported" | visto na CP324, conferido à mão (hash no ar e os dois vigias). Lacuna: corrigir o nome no script e esperar as verificações aparecerem antes de desistir |
 
 ## 3. Aberto (visto, ainda sem correção definitiva)
 - E08: fechado na CP314, para qualquer cliente.

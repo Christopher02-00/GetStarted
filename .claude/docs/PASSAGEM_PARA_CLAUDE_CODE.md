@@ -384,7 +384,7 @@ Portão em 12/11 com CP206 + CP207: 149/149 computador e celular; CI do GitHub v
 | DO CP315 (12/12, Chris: "Pode criar") — botão "Escolher a saída correta" no aviso do Financeiro, para qualquer cliente | ✅ no ar (#313, `1786931`, 13/12), hashes conferidos no ar. Grava só `saidaAtivaId` na ficha e soft-delete das outras saídas, pelo clique do Chris. Contrato e mensalidades não mudam. J168. |
 | DP CP316 (13/12) — a lista «Escolher a saída correta» fechava sozinha quando o Financeiro se redesenhava (achado pela J168, que falhou no CI do PR 314) | ✅ no ar (#315, `4bd5ed2`, 13/12), hashes conferidos no ar. Só tela: guarda a lista aberta. Nada grava, nenhum dado muda. J168 caso 1b. |
 | DQ CP317 (13/12, Chris: "Sim, corrija") — «Editar grupo» em Mensalidades fechava e perdia o que foi digitado quando a tela se redesenhava | ✅ no ar 14/12 (#316, merge 012aa5b; hashes iguais; vigias 0 vermelhos, 0 travados). Só tela: guarda a lista aberta e os campos mudados. Nada grava. J169. |
-| DR CP318 (14/12, Chris: "Sim, troque") — «Editar grupo» trazia nomes de cliente escritos no código (exemplos e nome do grupo preenchido) | 🔄 em andamento. Só tela: exemplos neutros, nome só do servidor. J170. |
+| DR CP318 (14/12, Chris: "Sim, troque") — «Editar grupo» trazia nomes de cliente escritos no código (exemplos e nome do grupo preenchido) | ✅ no ar 14/12 (#318, merge 002cb23; hashes iguais). Só tela: exemplos neutros, nome só do servidor. J170. |
 
 Autorizações nominais do Chris (16/11): publicar Functions; Fior adiar para 30/11; Cookiery Recebi 10/04; Place e Mochi (lado do Chris). Aprovações e liberações continuam sendo da Amanda.
 

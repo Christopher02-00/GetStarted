@@ -387,6 +387,7 @@ Portão em 12/11 com CP206 + CP207: 149/149 computador e celular; CI do GitHub v
 | DR CP318 (14/12, Chris: "Sim, troque") — «Editar grupo» trazia nomes de cliente escritos no código (exemplos e nome do grupo preenchido) | ✅ no ar 14/12 (#318, merge 002cb23; hashes iguais). Só tela: exemplos neutros, nome só do servidor. J170. |
 | DS CP319 (14/12, Chris: padrão 2.0, etapa 1 de 6) — regras de commit conferidas pela máquina, não pela leitura | ✅ vale com o merge (só repositório: `.githooks` + passo no qa-get). 18 controles no autoteste. |
 | DT CP320 (14/12, Chris: padrão 2.0, etapa 2 de 6) — um PR por correção: PR só de documento não roda a bateria; a linha da PASSAGEM entra no próprio PR | ✅ vale com o merge (só rotina do GitHub). |
+| DV CP322 (14/12, Chris: padrão 2.0, etapa 4 de 6) — raiz única e curta no `CLAUDE.md` (com "terminou, para"); o `CLAUDE.local.md` só guarda o privado | ✅ vale com o merge (só documento). |
 
 Autorizações nominais do Chris (16/11): publicar Functions; Fior adiar para 30/11; Cookiery Recebi 10/04; Place e Mochi (lado do Chris). Aprovações e liberações continuam sendo da Amanda.
 

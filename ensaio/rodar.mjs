@@ -8,6 +8,9 @@ import { pathToFileURL } from 'node:url';
 import { subir, RAIZ } from './lib/emulador.mjs';
 import { criarSeed, seedPadrao, seedReal } from './lib/seed.mjs';
 import { abrirNavegador, SAIDA, coberturaFuncoes } from './lib/navegador.mjs';
+import { execFileSync } from 'node:child_process';
+// Padrão 2.0 (14/12/2026): quem roda o ensaio fica com o portão do commit ligado (.githooks), sem precisar lembrar.
+if (!process.env.CI) try { execFileSync('git', ['config', 'core.hooksPath', '.githooks'], { cwd: RAIZ }); } catch (e) { console.warn('[ensaio] portão do commit não ligado:', e.message); }
 
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };

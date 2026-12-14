@@ -35,6 +35,8 @@ O portão barrou? Corrija a causa. Nunca pule o portão e nunca afrouxe um teste
 ## 4. Proibido sempre
 - Gravar direto no banco por script, ou pedir que o Chris rode script ou comando. A mudança vai pelo código: caminho do servidor, idempotente (marca CpNNN + estado anterior guardado), com prévia no vigia, jornada e deploy com ok. Modelo: CP307.
 - Digitar senha: o Chris faz os logins.
+- Commitar dado de cliente, telefone, exportação do banco ou credencial (o repositório é público).
+- Nome de modelo de IA em commit ou PR.
 - Exclusão física: usar soft-delete.
 - `catch → []` ou zero: falha vira "indisponível".
 - Global genérico novo, helper duplicado, `addDoc` por clique.
@@ -83,7 +85,9 @@ Se o pedido contraria uma regra: "Regra vigente: X. Você pede Y. Sigo com Y?" e
 
    A linha da PASSAGEM entra **no próprio PR**: um PR por correção.
 5. **Publicar** com `node .github/scripts/publicar-pr.mjs <PR>`.
-   - Functions: workflow `publicar-functions` com `modo=publicar`, só com ok. A falha de limpeza em us-central1 é normal; confira "Successful update".
+   - Mexeu em tela: confira a tela no ar, no Chrome do Chris, no papel da pessoa.
+   - Functions: workflow `publicar-functions` com `modo=publicar`, só com ok. A falha de limpeza em us-central1 é normal; confira "Successful update". Função NOVA não publica pela conta do workflow: reaproveite `rodarTickI165` ou a faxina da CP248.
+   - Nasceu regra nova: ela entra no `AGENTS.md` no mesmo PR.
    - Rollback = `git revert`.
 6. **Guardião.** Vermelho é estado sem saída.
    - Corrija o CAMINHO, nunca só o dado.
@@ -141,5 +145,6 @@ Se o pedido contraria uma regra: "Regra vigente: X. Você pede Y. Sigo com Y?" e
 | Jornadas e regras do ensaio | `ensaio/README.md` |
 | Caminhos da operação, mês liberado, estado do mês | `.claude/docs/MAPA_DA_OPERACAO.md`, `MATRIZ_MES_LIBERADO.md`, `F5_ESTADO_DO_MES.md` |
 | Cada unidade | `fichas/` |
+| Passo a passo de cada fase (árvore, mudança, prova, publicação, guardião) | `.claude/skills/get-*` |
 
 @.claude/docs/CATALOGO_DE_ERROS.md

@@ -47,6 +47,7 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 | T10 | Simulação de outra data acusa erro que não existe | o banco do emulador continua na hora real | com `ENSAIO_ADIANTAR_DIAS`, J16, J114, J133, J146 e J153 falham por isso; conferir essas na data de hoje |
 | T11 | Documento esvaziado no commit | o shell do Windows (Git Bash) troca `origin/main:caminho` por um caminho local e o `git show` falha em silêncio | ler versão de outro ramo pelo Python (`subprocess`) e conferir o `--stat` antes de commitar; nunca redirecionar `git show` direto para o arquivo |
 | T12 | Regra de commit esquecida (`?v=` velho, conflito, nome de modelo, calendários diferentes, `window.*` novo, arquivo proibido) | a regra só existia no texto e dependia de leitura | `.github/scripts/portao-commit.mjs` em todo commit (`.githooks`, ligado pelo ensaio) e em todo PR (qa-get), com 18 controles (CP319) |
+| T13 | Correção pronta espera 1 h a mais | PR só de documento (marcar "no ar") rodava a bateria inteira de jornadas | job "o que mudou" no `ensaio-jornadas.yml`: só documento passa na hora; a linha da PASSAGEM vai no próprio PR (CP320). Nenhum código pode ler `.md` sem tirar o `.md` dessa lista |
 | T17 | Regra seguida numa conversa e esquecida na outra | duas raízes quase iguais (`CLAUDE.md` local fora do git e `CLAUDE.local.md`), ~32 KB por mensagem, e "leia inteiro" de três documentos longos | uma raiz só, commitada, com o que a máquina confere; a parte local só guarda o privado (CP322) |
 
 ## 3. Aberto (visto, ainda sem correção definitiva)

@@ -243,9 +243,9 @@ function competenciaDeDataCaixa(valor){
     const linhas=bruto?(bruto.membros||[]).map(m=>`${texto(m.slug||m.canonicalId)} = ${numero(m.parte)}`).join('\n'):'';
     return `<div class="card" data-cobranca-agrupada><b>Cobrança agrupada</b><div class="desc">Uma cobrança só no pagador; cada empresa coberta mostra a sua parte e fica fora da Régua. A parte do pagador é o que sobra.</div>${cards||'<div class="desc">Nenhum grupo vale para este mês.</div>'}
       <details style="margin-top:10px;"><summary style="cursor:pointer;font-weight:700;">Editar grupo</summary>
-        <div class="row2" style="margin-top:10px;"><div class="field"><label for="cagPagador">Pagador (slug do cliente)</label><input type="text" id="cagPagador" value="${escAttr(texto(bruto?.pagador))}" placeholder="zeiss"></div><div class="field"><label for="cagDesde">Vale a partir de</label><input type="month" id="cagDesde" value="${escAttr(texto(bruto?.desde))}"></div></div>
-        <div class="field"><label for="cagNome">Nome do grupo</label><input type="text" id="cagNome" value="${escAttr(texto(bruto?.nome)||'Empresas do Otávio')}"></div>
-        <div class="field"><label for="cagMembros">Empresas cobertas — uma por linha: slug = parte</label><textarea id="cagMembros" style="min-height:110px;" placeholder="otica-hauer = 750">${esc(linhas)}</textarea></div>
+        <div class="row2" style="margin-top:10px;"><div class="field"><label for="cagPagador">Pagador (slug do cliente)</label><input type="text" id="cagPagador" value="${escAttr(texto(bruto?.pagador))}" placeholder="slug-do-pagador"></div><div class="field"><label for="cagDesde">Vale a partir de</label><input type="month" id="cagDesde" value="${escAttr(texto(bruto?.desde))}"></div></div>
+        <div class="field"><label for="cagNome">Nome do grupo</label><input type="text" id="cagNome" value="${escAttr(texto(bruto?.nome))}" placeholder="Cobrança agrupada"></div>
+        <div class="field"><label for="cagMembros">Empresas cobertas — uma por linha: slug = parte</label><textarea id="cagMembros" style="min-height:110px;" placeholder="slug-da-empresa = 750">${esc(linhas)}</textarea></div>
         <div class="btnrow"><button class="btn" style="width:auto;" onclick="salvarCobrancaAgrupadaV104()">Salvar grupo</button></div>
       </details></div>`;
   }

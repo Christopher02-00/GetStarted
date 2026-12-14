@@ -41,11 +41,12 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 | T04 | Clique que não pega | clique forçado antes de o botão estar pronto | clique normal e espera do estado (J146); J168 (CP316): falhava 1 vez em 4 porque a tela redesenhou e fechou a lista, era defeito do site (E25) |
 | T05 | Ensaio não começa no Windows | 10 s para carregar as Functions | espera de 90 s (CP311) |
 | T06 | Tela antiga depois de publicar | cache do navegador | conferir o hash no ar; abrir com Ctrl+F5 |
-| T07 | Conflito de documentos entre PRs | PRs empilhados e squash | trazer o `main` por merge, manter todas as linhas; antes do commit, `git grep` das marcas de conflito e `node --check` nos módulos (12/12: um conflito quase passou) |
-| T08 | Arquivo alheio no commit | `git add -A` | `git add` com os nomes dos arquivos |
-| T09 | Nome de modelo em commit | texto padrão da ferramenta | conferir a mensagem antes do push |
+| T07 | Conflito de documentos entre PRs | PRs empilhados e squash | trazer o `main` por merge, manter todas as linhas; antes do commit, `git grep` das marcas de conflito e `node --check` nos módulos (12/12: um conflito quase passou); portão do commit barra (CP319) |
+| T08 | Arquivo alheio no commit | `git add -A` | `git add` com os nomes dos arquivos; portão do commit barra (CP319) |
+| T09 | Nome de modelo em commit | texto padrão da ferramenta | conferir a mensagem antes do push; portão do commit barra (CP319) |
 | T10 | Simulação de outra data acusa erro que não existe | o banco do emulador continua na hora real | com `ENSAIO_ADIANTAR_DIAS`, J16, J114, J133, J146 e J153 falham por isso; conferir essas na data de hoje |
 | T11 | Documento esvaziado no commit | o shell do Windows (Git Bash) troca `origin/main:caminho` por um caminho local e o `git show` falha em silêncio | ler versão de outro ramo pelo Python (`subprocess`) e conferir o `--stat` antes de commitar; nunca redirecionar `git show` direto para o arquivo |
+| T12 | Regra de commit esquecida (`?v=` velho, conflito, nome de modelo, calendários diferentes, `window.*` novo, arquivo proibido) | a regra só existia no texto e dependia de leitura | `.github/scripts/portao-commit.mjs` em todo commit (`.githooks`, ligado pelo ensaio) e em todo PR (qa-get), com 18 controles (CP319) |
 | T13 | Correção pronta espera 1 h a mais | PR só de documento (marcar "no ar") rodava a bateria inteira de jornadas | job "o que mudou" no `ensaio-jornadas.yml`: só documento passa na hora; a linha da PASSAGEM vai no próprio PR (CP320). Nenhum código pode ler `.md` sem tirar o `.md` dessa lista |
 
 ## 3. Aberto (visto, ainda sem correção definitiva)

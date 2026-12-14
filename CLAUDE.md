@@ -118,7 +118,7 @@ Se o pedido contraria uma regra: "Regra vigente: X. Você pede Y. Sigo com Y?" e
   - até 256 KB compilado;
   - até 1000 expressões (documento grande é gravado pela callable);
   - manter `cond?(A):false`.
-- Carteira (V127): o cliente está ativo só se `mes < mesSaida`. O mês da saída já sai.
+- Carteira (V127, CP324): a data de saída é o 1º dia fora da operação. O mês continua se começa antes dela (`mes+'-01' < data`): saída 30/12 → dezembro fica; 01/01 → dezembro é o último. Mesma conta nas 4 cópias e na CP307.
 - Ensaio:
   - "hoje" no fuso de São Paulo;
   - não ler pelo REST com transação em voo;

@@ -75,6 +75,7 @@ Cada linha é uma regra viva; o porquê e o caso estão no texto completo.
 - Grade editorial: `day` não é compromisso de publicação.
 - Campanhas: uma aba mensal e uma fonte.
 - Saída efetivada por engano: reativação explícita (soft-delete do registro de saída e reabertura pelo slug canônico), nunca "cancelar saída futura" nem cadastro novo; nunca apagar `clientes_encerrados`.
+- Calendário e saída (CP324): a data de saída é o 1º dia fora da operação; o mês que começa antes dela continua do cliente (editor, quadro da Amanda, pedidos, CP307). A conta vive em 4 cópias iguais (`escritorio.html`, `gs-carteira-calendarios-i164`, `gs-processo-calendarios-i164` na raiz e em `functions-get`): mudar uma é mudar as 4. J171.
 - O controle de conclusão (V101) é projeção, não segunda fonte do fluxo.
 - Calendário enviado ou `liberado`: o estado gravado é o que vale; o acompanhamento editorial usa um recorte só; calendário aprovado continua consultável por quem revisa e executa.
 - Stories: a identidade semanal é o slug, não o nome; o link diário gravado é o mesmo que o Portal lê; semana do formulário e datas do roteiro têm de bater.

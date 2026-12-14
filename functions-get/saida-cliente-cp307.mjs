@@ -3,10 +3,12 @@
 // V127 da carteira canônica) não tem editor nos meses a partir do mês da saída: o servidor recusa por regra, e os pedidos do cliente
 // abertos nesses meses ficavam sem saída (o próprio cancelamento CP143 passa pelo editor e também recusa).
 // Na volta operacional (tick), para cada cliente com saída datada:
-//   1) meses DEPOIS do mês da saída com marca pública (liberado, ajuste…) → `arquivado`, com arquivadoPor/arquivadoEm/arquivamentoManual,
+// CP324 (14/12/2026, Chris): a data é o 1º dia fora da operação; o mês que começa antes dela é o último do cliente e fica intacto
+// (saída 30/12 → dezembro fica, pedidos de dezembro seguem; saída 01/01 → dezembro é o último). Antes, o mês da saída já saía.
+//   1) meses que começam na data da saída ou depois, com marca pública (liberado, ajuste…) → `arquivado`, com arquivadoPor/arquivadoEm/arquivamentoManual,
 //      motivo "Saída do cliente em DD/MM/AAAA" e a marca anterior em `saidaCp307.anterior`. Itens e histórico ficam intactos;
 //      "Reabrir por 30 dias" (reabrirCalendarioArquivado) continua desfazendo depois de registrada a reativação.
-//   2) pedidos do cliente abertos a partir do mês da saída → encerrados no formato do CP143 (mesma `cancelamentoCp143` na demanda, na
+//   2) pedidos do cliente abertos nesses mesmos meses → encerrados no formato do CP143 (mesma `cancelamentoCp143` na demanda, na
 //      revisão privada, no pedido do calendário e no aviso do cliente), com `saidaCp307: true`. O calendário do mês da saída não muda.
 // Idempotente: a segunda volta não encontra nada. Saída com datas em conflito, ilegível ou cancelada não move nada.
 import {idDemandaAjusteCp112} from './ajustes-calendarios-cp112.mjs';
@@ -32,10 +34,10 @@ const dataBr = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
 /** O que a saída pede para um calendário (puro). */
 export function planejarSaidaCp307(slug, dataSaida, cal) {
   const mesSaida = dataSaida.slice(0, 7), meses = [], pedidos = [];
-  for (const [m, marca] of Object.entries(cal?.aprovacaoMeses || {})) if (MES.test(m) && m > mesSaida && marca && marca.status && marca.status !== 'arquivado') meses.push(m);
+  for (const [m, marca] of Object.entries(cal?.aprovacaoMeses || {})) if (MES.test(m) && m + '-01' >= dataSaida && marca && marca.status && marca.status !== 'arquivado') meses.push(m);
   const mapa = {...(cal?.pedidosAjusteClienteI71 || {})};
   if (cal?.pedidoAjusteCliente?.operationId) mapa[cal.pedidoAjusteCliente.operationId] ??= cal.pedidoAjusteCliente;
-  for (const [k, p] of Object.entries(mapa)) if (p && MES.test(p.competencia || '') && p.competencia >= mesSaida && !p.cancelamentoCp143) pedidos.push({chave: k, operationId: p.operationId || k, competencia: p.competencia, itemId: p.itemId || ''});
+  for (const [k, p] of Object.entries(mapa)) if (p && MES.test(p.competencia || '') && p.competencia + '-01' >= dataSaida && !p.cancelamentoCp143) pedidos.push({chave: k, operationId: p.operationId || k, competencia: p.competencia, itemId: p.itemId || ''});
   return {slug, dataSaida, mesSaida, meses: meses.sort(), pedidos};
 }
 

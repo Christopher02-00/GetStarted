@@ -40,13 +40,14 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 | T03 | Registro novo "não existe" no fim da bateria | leitura do emulador parava em 300 documentos | `listar` lê todas as páginas (CP312; J17 e J22) |
 | T04 | Clique que não pega | clique forçado antes de o botão estar pronto | clique normal e espera do estado (J146); J168 (CP316): falhava 1 vez em 4 porque a tela redesenhou e fechou a lista, era defeito do site (E25) |
 | T05 | Ensaio não começa no Windows | 10 s para carregar as Functions | espera de 90 s (CP311) |
-| T06 | Tela antiga depois de publicar | cache do navegador | conferir o hash no ar; abrir com Ctrl+F5 |
+| T06 | Tela antiga depois de publicar | cache do navegador | conferir o hash no ar (o `publicar-pr.mjs` confere sozinho, CP321); abrir com Ctrl+F5 |
 | T07 | Conflito de documentos entre PRs | PRs empilhados e squash | trazer o `main` por merge, manter todas as linhas; antes do commit, `git grep` das marcas de conflito e `node --check` nos módulos (12/12: um conflito quase passou); portão do commit barra (CP319) |
 | T08 | Arquivo alheio no commit | `git add -A` | `git add` com os nomes dos arquivos; portão do commit barra (CP319) |
 | T09 | Nome de modelo em commit | texto padrão da ferramenta | conferir a mensagem antes do push; portão do commit barra (CP319) |
 | T10 | Simulação de outra data acusa erro que não existe | o banco do emulador continua na hora real | com `ENSAIO_ADIANTAR_DIAS`, J16, J114, J133, J146 e J153 falham por isso; conferir essas na data de hoje |
 | T11 | Documento esvaziado no commit | o shell do Windows (Git Bash) troca `origin/main:caminho` por um caminho local e o `git show` falha em silêncio | ler versão de outro ramo pelo Python (`subprocess`) e conferir o `--stat` antes de commitar; nunca redirecionar `git show` direto para o arquivo |
 | T12 | Regra de commit esquecida (`?v=` velho, conflito, nome de modelo, calendários diferentes, `window.*` novo, arquivo proibido) | a regra só existia no texto e dependia de leitura | `.github/scripts/portao-commit.mjs` em todo commit (`.githooks`, ligado pelo ensaio) e em todo PR (qa-get), com 18 controles (CP319) |
+| T14 | Passo da publicação esquecido (CI pendente, hash no ar não conferido, vigia não rodado) | publicação feita à mão, de memória | `node .github/scripts/publicar-pr.mjs <PR>` faz tudo e para com o motivo; rules só com `--ok-rules` (CP321) |
 
 ## 3. Aberto (visto, ainda sem correção definitiva)
 - E08: fechado na CP314, para qualquer cliente.

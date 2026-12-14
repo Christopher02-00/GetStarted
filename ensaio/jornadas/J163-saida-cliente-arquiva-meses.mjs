@@ -4,8 +4,8 @@
 // Esperado (volta `executarSaidasCp307`, a mesma do tick):
 //  1. O mês DEPOIS da saída fica `arquivado` (arquivadoPor, arquivadoEm, arquivamentoManual, motivo "Saída do cliente em 30/12/2026",
 //     marca anterior guardada); o mês da saída fica intacto; os itens não mudam.
-//  2. Pedido aberto a partir do mês da saída é encerrado no formato do CP143 nos 4 lugares (demanda, revisão, calendário, aviso);
-//     pedido já publicado ao cliente (histórico) não muda.
+//  2. Pedido aberto nos meses depois da saída é encerrado no formato do CP143 nos 4 lugares (demanda, revisão, calendário, aviso);
+//     o pedido aberto do mês da saída continua aberto (CP324: saída 28/12 → dezembro ainda é do cliente); o já publicado não muda.
 //  3. Repetir não muda nada; o vigia não acusa o cliente que saiu.
 //  4. Cliente sem saída não muda; simulação (somenteLer) não grava.
 //  5. Com a saída cancelada (reativação), nada muda sozinho e "Reabrir por 30 dias" encontra o mês arquivado com conteúdo.
@@ -59,7 +59,7 @@ export async function executar({ amb, registrar }) {
     // 4a) simulação não grava
     const antes = await ler(), sim = await cp307.executarSaidasCp307(vigia.somenteLeitura(db), { somenteLer: true }), depoisSim = await ler();
     const simSaiu = sim.clientes.find(c => c.slug === SAIU);
-    fim('4a simulação: mostra o plano e não grava', simSaiu?.meses.join() === JAN && simSaiu.pedidos.length === 2 && isDeepStrictEqual(antes, depoisSim) && !sim.clientes.some(c => c.slug === FICA),
+    fim('4a simulação: mostra o plano e não grava', simSaiu?.meses.join() === JAN && simSaiu.pedidos.length === 1 && simSaiu.pedidos[0].competencia === JAN && isDeepStrictEqual(antes, depoisSim) && !sim.clientes.some(c => c.slug === FICA),
       `plano ${JSON.stringify(simSaiu ? { meses: simSaiu.meses, pedidos: simSaiu.pedidos.length } : null)}`);
 
     // 1) janeiro arquivado, dezembro intacto, itens intactos
@@ -72,7 +72,7 @@ export async function executar({ amb, registrar }) {
     // 2) pedidos abertos encerrados nos 4 lugares; publicado intacto
     const [a, j, p] = await Promise.all([doc3(ABERTO), doc3(JANP), doc3(PUBLICADO)]);
     const ok4 = (x, o) => { const m = d1.saiu.pedidosAjusteClienteI71[o].cancelamentoCp143; return m?.saidaCp307 === true && x.d.status === 'cancelada' && x.s.estado === 'cancelado' && x.a.cancelado === true && isDeepStrictEqual(m, x.d.cancelamentoCp143) && isDeepStrictEqual(m, x.s.cancelamentoCp143) && isDeepStrictEqual(m, x.a.cancelamentoCp143); };
-    fim('2 pedidos abertos (dez e jan) encerrados nos 4 lugares; o já publicado não muda', ok4(a, ABERTO) && ok4(j, JANP) && p.d.status === 'aprovada' && p.s.estado === 'aprovado' && !p.a.cancelado && !d1.saiu.pedidosAjusteClienteI71[PUBLICADO].cancelamentoCp143,
+    fim('2 pedido aberto de janeiro encerrado nos 4 lugares; o aberto de dezembro (mês da saída, CP324) e o já publicado não mudam', !d1.saiu.pedidosAjusteClienteI71[ABERTO].cancelamentoCp143 && a.d.status === 'pendente' && a.s.estado === 'pendente' && !a.a.cancelado && ok4(j, JANP) && p.d.status === 'aprovada' && p.s.estado === 'aprovado' && !p.a.cancelado && !d1.saiu.pedidosAjusteClienteI71[PUBLICADO].cancelamentoCp143,
       `aberto ${a.d.status}/${a.s.estado} · jan ${j.d.status}/${j.s.estado} · publicado ${p.d.status}/${p.s.estado}`);
 
     // 3) idempotente; 4b) quem não saiu não muda

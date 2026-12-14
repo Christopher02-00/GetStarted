@@ -169,6 +169,7 @@ Portão atual: **47/47 casos** (J01–J06, J09–J14 + 2 sentinelas), desktop e 
 | DU CP321 (14/12, Chris: padrão 2.0, etapa 3 de 6) — publicação em um comando: `node .github/scripts/publicar-pr.mjs <PR>` espera o CI, faz o merge, confere o hash no ar e roda os vigias | ✅ vale com o merge (só repositório). |
 | DV CP322 (14/12, Chris: padrão 2.0, etapa 4 de 6) — raiz única e curta no `CLAUDE.md` (com "terminou, para"); o `CLAUDE.local.md` só guarda o privado | ✅ vale com o merge (só documento). |
 | DW CP323 (14/12, Chris: padrão 2.0, etapa 5 de 6) — PASSAGEM 101 → 34 KB e AGENTS.md 119 → 40 KB; histórico byte a byte em `.claude/docs/historico/` | ✅ vale com o merge (só documento). |
+| DX CP324 (14/12, Chris: "Sim, e publique tudo") — o mês da saída continua sendo do cliente (Divina 2026-12 "não pertence à carteira") | 🔄 em andamento. Site + Functions (com ok). J171, J163. |
 
 ## 5. Pendências
 

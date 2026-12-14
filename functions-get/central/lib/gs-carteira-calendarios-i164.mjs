@@ -207,7 +207,8 @@ function clienteAtivoNaCompetenciaCalendarioV127(config,competencia){
     const data=dataCalendarioV127(valorSaida);
     const mesSaida=/^\d{4}-(0[1-9]|1[0-2])(?:-\d{2})?$/.test(data)?data.slice(0,7):'';
     if(/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)&&mesSaida){
-      return mes<mesSaida;
+      /* CP324: a data é o 1º dia fora da operação. O mês continua se começou antes dela (saída 30/12 → dezembro fica; 01/01 → dezembro é o último). */
+      return mes+'-01'<(data.length===10?data:mesSaida+'-01');
     }
     /* Data informada mas ilegível não autoriza gerar uma obrigação.
        A Central mostra o registro no histórico; a operação volta somente

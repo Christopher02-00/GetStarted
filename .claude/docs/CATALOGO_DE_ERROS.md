@@ -48,6 +48,7 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 | T11 | Documento esvaziado no commit | o shell do Windows (Git Bash) troca `origin/main:caminho` por um caminho local e o `git show` falha em silêncio | ler versão de outro ramo pelo Python (`subprocess`) e conferir o `--stat` antes de commitar; nunca redirecionar `git show` direto para o arquivo |
 | T12 | Regra de commit esquecida (`?v=` velho, conflito, nome de modelo, calendários diferentes, `window.*` novo, arquivo proibido) | a regra só existia no texto e dependia de leitura | `.github/scripts/portao-commit.mjs` em todo commit (`.githooks`, ligado pelo ensaio) e em todo PR (qa-get), com 18 controles (CP319) |
 | T14 | Passo da publicação esquecido (CI pendente, hash no ar não conferido, vigia não rodado) | publicação feita à mão, de memória | `node .github/scripts/publicar-pr.mjs <PR>` faz tudo e para com o motivo; rules só com `--ok-rules` (CP321) |
+| T15 | Jornada "vermelha" sem nada errado no código | a máquina do GitHub falhou no preparo (14/12: repositório da Microsoft respondeu 403 ao baixar o navegador) | o `publicar-pr.mjs` vê em qual passo falhou: preparo repete sozinho uma vez; falha nas jornadas para na hora (CP321) |
 
 ## 3. Aberto (visto, ainda sem correção definitiva)
 - E08: fechado na CP314, para qualquer cliente.

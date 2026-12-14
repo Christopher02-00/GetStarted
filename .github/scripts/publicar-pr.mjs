@@ -16,13 +16,31 @@ const parar = m => { console.error(`❌ ${m}`); process.exit(1); };
 // arquivo servido pelo Pages: tudo que não é ferramenta, teste, documento ou servidor
 export const servidoNoSite = a => !/^(\.github|\.githooks|\.claude|\.qa-get|ensaio|fichas|functions-get|ferramentas|scripts|TRANSFERENCIA)\//.test(a) && !/\.md$/.test(a) && !/^(firestore\.rules|firebase\.json|\.firebaserc|\.gitignore|package(-lock)?\.json)$/.test(a);
 
+// falha no preparo da máquina do GitHub (baixar navegador, Java, dependências) não é do código: repete uma vez, sozinho (14/12: repositório da Microsoft respondeu 403)
+const PREPARO = /^(Set up job|Run actions\/|Cache |Firebase CLI|Dependências)/;
+export function falhaDePreparo(link) {
+  const m = String(link || '').match(/runs\/(\d+)\/job\/(\d+)/); if (!m) return null;
+  const passo = gh('api', `repos/{owner}/{repo}/actions/jobs/${m[2]}`, '-q', '[.steps[]|select(.conclusion=="failure")][0].name // ""');
+  return passo && PREPARO.test(passo) ? { run: m[1], passo } : null;
+}
+
 async function esperarVerificacoes(n) {
+  const repetidos = new Set();
   // as exigidas pelo main vêm do próprio GitHub; a cobertura (P10) só aparece depois da bateria: exige duas leituras seguidas sem nada pendente
   let exigidas = []; try { exigidas = gh('api', 'repos/{owner}/{repo}/branches/main/protection/required_status_checks', '-q', '.contexts[]').split('\n').filter(Boolean); } catch { log('não li as verificações exigidas; sigo pelas que aparecem'); }
   for (let i = 0, quietas = 0; ; i++) {
-    const v = JSON.parse(gh('pr', 'checks', n, '--json', 'name,bucket'));
+    const v = JSON.parse(gh('pr', 'checks', n, '--json', 'name,bucket,link'));
     const pendentes = v.filter(c => c.bucket === 'pending'), falhas = v.filter(c => c.bucket === 'fail' || c.bucket === 'cancel');
-    if (falhas.length) parar(`verificação vermelha: ${falhas.map(c => c.name).join(', ')}. Nada foi publicado.`);
+    if (falhas.length) {
+      const preparo = falhas.map(c => falhaDePreparo(c.link));
+      if (preparo.some(f => !f || repetidos.has(f.run))) parar(`verificação vermelha: ${falhas.map(c => c.name).join(', ')}. Nada foi publicado.`);
+      const runs = [...new Set(preparo.map(f => f.run))];
+      if (runs.every(r => gh('run', 'view', r, '--json', 'status', '-q', '.status') === 'completed')) {
+        for (const r of runs) { gh('run', 'rerun', r, '--failed'); repetidos.add(r); }
+        log(`falha no preparo da máquina do GitHub (${preparo[0].passo}), não no código: repetindo uma vez`);
+      } else if (i % 5 === 0) log(`falha no preparo da máquina do GitHub (${preparo[0].passo}); repito quando o resto terminar`);
+      await esperar(60_000); continue;
+    }
     const faltam = exigidas.filter(e => !v.some(c => c.name === e && c.bucket === 'pass'));
     quietas = v.length && !pendentes.length && !faltam.length ? quietas + 1 : 0;
     if (quietas >= 2) return v;

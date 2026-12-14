@@ -30,7 +30,7 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 | E22 | Cliente vê o que não devia | original lido no lugar da cópia filtrada | Portal, link do calendário, avisos | `calendarios_cliente` (CP200); J05, J34, J55 | — |
 | E23 | Item de um papel aparece para outro | escondido por CSS em vez de ausente do DOM | troca de papel, celular | J01, J09, J10, J19, J26 | — |
 | E24 | Aviso vermelho do Financeiro sem botão para resolver | o aviso só explicava; a conciliação existia para um cliente (V106) | Financeiro, Mensalidades, Régua e Contratos mostram o mesmo aviso | botão no próprio aviso, para qualquer cliente (CP315); J168 | duas saídas: «Escolher a saída correta»; ficha diferente: «Revisar saída». Lacuna: mensalidade ou contrato em dobro e pagamento sem contrato |
-| E25 | Lista ou formulário aberto fecha sozinho no meio do uso | dado novo redesenha a tela inteira e o HTML novo não guarda o que estava aberto | toda lista `<details>` e todo formulário dentro de tela que se redesenha (Financeiro, Mensalidades, Régua, Contratos) | a lista guarda o que está aberto e redesenha aberta (CP316, «Escolher a saída correta»); J168 caso 1b força o redesenho | — · Lacuna: «Editar grupo» (pode perder o que foi digitado), comprovantes, cobrados hoje, próxima competência e recebidos do mês ainda fecham |
+| E25 | Lista ou formulário aberto fecha sozinho no meio do uso | dado novo redesenha a tela inteira e o HTML novo não guarda o que estava aberto | toda lista `<details>` e todo formulário dentro de tela que se redesenha (Financeiro, Mensalidades, Régua, Contratos) | a lista guarda o que está aberto e redesenha aberta (CP316, «Escolher a saída correta»; J168 caso 1b); o formulário guarda só o campo mudado e devolve depois do redesenho (CP317, «Editar grupo»; J169) | — · Lacuna: comprovantes, cobrados hoje, próxima competência e recebidos do mês ainda fecham (só leitura, nada se perde) |
 
 ## 2. Erros de teste e publicação
 | # | O que acontece | Causa | O que impede a volta |
@@ -49,7 +49,8 @@ Uma linha por família; o detalhe fica na ficha e no `AGENTS.md`. Sem valor, tel
 
 ## 3. Aberto (visto, ainda sem correção definitiva)
 - E08: fechado na CP314, para qualquer cliente.
-- E25: a lista da saída foi corrigida na CP316. Próximo passo: «Editar grupo» no Financeiro, que pode perder o que foi digitado; depois as outras quatro listas do Financeiro.
+- E25: a lista da saída foi corrigida na CP316 e o «Editar grupo» na CP317. Faltam quatro listas só de leitura (comprovantes, cobrados hoje, próxima competência e recebidos do mês): fecham, mas nada se perde.
+- E05 visto de passagem (CP317): o «Editar grupo» sugere o nome "Empresas do Otávio" e o exemplo "zeiss" quando não há grupo. Não decide nada, mas é nome de cliente no código. Próximo passo: texto neutro.
 - E24: falta botão para mensalidade em dobro, contrato em dobro e pagamento sem contrato do mês. Em 12/12, dezembro e janeiro não tinham nenhum desses avisos.
 - As 1ª e 2ª tabelas reúnem o que está no `AGENTS.md`, no Raio-X e nas fichas até 12/12/2026. Erro antigo que não estiver aqui entra na primeira vez que aparecer.
 

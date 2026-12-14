@@ -166,6 +166,7 @@ Portão atual: **47/47 casos** (J01–J06, J09–J14 + 2 sentinelas), desktop e 
 | DR CP318 (14/12, Chris: "Sim, troque") — «Editar grupo» trazia nomes de cliente escritos no código (exemplos e nome do grupo preenchido) | ✅ no ar 14/12 (#318, merge 002cb23; hashes iguais). Só tela: exemplos neutros, nome só do servidor. J170. |
 | DS CP319 (14/12, Chris: padrão 2.0, etapa 1 de 6) — regras de commit conferidas pela máquina, não pela leitura | ✅ vale com o merge (só repositório: `.githooks` + passo no qa-get). 18 controles no autoteste. |
 | DT CP320 (14/12, Chris: padrão 2.0, etapa 2 de 6) — um PR por correção: PR só de documento não roda a bateria; a linha da PASSAGEM entra no próprio PR | ✅ vale com o merge (só rotina do GitHub). |
+| DU CP321 (14/12, Chris: padrão 2.0, etapa 3 de 6) — publicação em um comando: `node .github/scripts/publicar-pr.mjs <PR>` espera o CI, faz o merge, confere o hash no ar e roda os vigias | ✅ vale com o merge (só repositório). |
 | DV CP322 (14/12, Chris: padrão 2.0, etapa 4 de 6) — raiz única e curta no `CLAUDE.md` (com "terminou, para"); o `CLAUDE.local.md` só guarda o privado | ✅ vale com o merge (só documento). |
 | DW CP323 (14/12, Chris: padrão 2.0, etapa 5 de 6) — PASSAGEM 101 → 34 KB e AGENTS.md 119 → 40 KB; histórico byte a byte em `.claude/docs/historico/` | ✅ vale com o merge (só documento). |
 

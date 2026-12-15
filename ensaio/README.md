@@ -85,6 +85,7 @@ Nunca aponta para `get-started-4956d`; o gancho no `escritorio.html`/`portal-cli
 | J169 | «Editar grupo» em Mensalidades (CP317): a tela se redesenha e a lista continua aberta com o que o Chris digitou; campo não mexido segue o servidor; nada grava | Chris |
 | J170 | «Editar grupo» em Mensalidades (CP318): nenhum exemplo usa slug de cliente cadastrado; o nome do grupo vem só do servidor; nada grava | Chris |
 | J171 | Mês da saída continua do cliente (CP324): saída no dia 28 → o mês fica, no site e no servidor; o Chris envia ajuste interno nesse mês e a Amanda abre pelo Início sem "não pertence à carteira" | Chris, Amanda |
+| J172 | Post avulso pelo servidor (CP325): Amanda cria uma Arte pelo «✔ Criar post» → aguardando legenda, com linha do tempo, na fila do Chris; Chris com legenda → aguardando agendamento; clique duplo cria um só |
 | RULES | Sentinela: nenhuma **escrita** negada pelas rules durante as jornadas (leituras negadas por papel são só informativas). As frases "maximum of 1000 expressions"/"evaluation error" no log são diagnóstico verboso do emulador para pedidos **já negados** — não acontecem em produção | — |
 
 **Cobertura de cliques (P10):** `ENSAIO_COBERTURA=1 node ensaio/rodar.mjs` grava `ensaio/saida/cobertura.json` (funções do site que rodaram, pela cobertura do Chromium) e `python3 ferramentas/cobertura_handlers.py escritorio.html` cruza com todos os `onclick`. Linha de base de 09/11: 80/593 handlers do escritório com jornada, 2/25 do portal, 5/42 do calendário. O CI (desktop) falha quando entra um handler novo sem jornada.

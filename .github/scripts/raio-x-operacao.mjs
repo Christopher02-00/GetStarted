@@ -14,7 +14,7 @@ import { postagemDecidivelCp272, situacaoPostagemCp272 } from '../../functions-g
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const COLECOES_RAIO_X = ['usuarios_equipe', 'demandas', 'videos_producao', 'postagens', 'calendarios', 'calendarios_cliente', 'revisoes_ajustes_cp112',
   'calendarios_ajustes_internos_cp123', 'avisos_do_cliente', 'notificacoes_operacionais_i165', 'notificacoes_dispositivos_i165', 'planejamento_social_i155', 'programacao_solicitacoes_i165', 'bases_edicao_cp287'];
-export const EDITORES_RAIO_X = ['Helo', 'João Victor'];
+export const EDITORES_RAIO_X = ['Helo', 'João Victor', 'Chris']; // CP327: o Chris também recebe edição
 const GESTAO = ['Chris', 'Amanda'];
 const POST_FINAL = ['cancelada_manual', 'cancelada_video_trafego', 'arquivada_sem_postagem', 'postado', 'finalizado'];
 const ABERTA = s => ['pendente', 'concluida_aguardando_aprovacao', 'em_andamento', undefined, null, ''].includes(s);

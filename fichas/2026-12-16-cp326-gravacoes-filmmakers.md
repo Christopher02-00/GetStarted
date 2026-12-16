@@ -13,7 +13,7 @@ Unidade 1 de 1.
   precisam dizer a mesma coisa: uma regra só, `estadoGravacaoCp326`), E18 (clique duplo no registro), E20 (leituras da volta e da tela),
   E21 (a demanda vai para quem está na sessão, nunca por nome fixo), E23 (a aba não existe no DOM do filmmaker), E25 (as linhas digitadas
   sobrevivem ao redesenho).
-- Ponta a ponta:
+- Ponta a ponta: da sessão (agenda, registro rápido, envio) até a demanda do filmmaker e o acompanhamento da Amanda:
   - quem grava a sessão: a agenda completa (`agendarGravacao`, sem mudança), o filmmaker no envio (CP273, sem mudança de comportamento) e,
     agora, o registro rápido da gestão; os dois últimos usam a MESMA função (`dadosSessaoMensalistaCp273`) e o mesmo id;
   - quem lê: «Minha Agenda» e o envio do filmmaker (a sessão registrada aparece pronta), «Ver Calendário», controle da Cecília, resumo do Chris

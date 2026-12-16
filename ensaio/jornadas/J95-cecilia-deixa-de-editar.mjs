@@ -15,7 +15,7 @@ export const id = 'J95';
 export const nome = 'Cecília e Nathan deixam de editar: só Helo e João Victor recebem edição; o histórico fica, a Cecília mantém a secretaria e o Nathan a filmagem';
 const A = 'j95-sem-editor', B = 'j95-da-cecilia', C = 'j95-somente-edicao';
 const TA = 'Mochi — Vídeo J95 sem editor', TB = 'Mochi — Vídeo J95 ainda com a Cecília', TC = 'Mochi — Vídeo J95 somente edição';
-const ESPERADOS = ['Helo', 'João Victor'];
+const ESPERADOS = ['Helo', 'João Victor', 'Chris']; // CP327: o Chris também recebe edição (J174)
 const iguais = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 export async function executar({ amb, seed, nav, erroGrave, registrar }) {
@@ -42,14 +42,14 @@ export async function executar({ amb, seed, nav, erroGrave, registrar }) {
         const resumo = [...document.querySelectorAll('#gerenciaVideos .resumoCard')].map(x => x.innerText.replace(/\s+/g, ' ')).find(t => /Cecília/.test(t)) || '';
         return { semEditor: opcoes(cartao(ta)), daCecilia: opcoes(cartao(tb)), achouB: !!cartao(tb), resumo };
       }, [TA, TB]);
-      fim('1 distribuir: só Helo e João Victor', iguais(tela.semEditor, ESPERADOS), 'opções: ' + (tela.semEditor.join(', ') || 'nenhuma'));
-      fim('2 vídeo antigo com a Cecília: "revisar responsável" e troca só para Helo/João Victor', tela.achouB && iguais(tela.daCecilia, ESPERADOS) && /revisar responsável/.test(tela.resumo),
+      fim('1 distribuir: só Helo, João Victor e Chris', iguais(tela.semEditor, ESPERADOS), 'opções: ' + (tela.semEditor.join(', ') || 'nenhuma'));
+      fim('2 vídeo antigo com a Cecília: "revisar responsável" e troca só para Helo/João Victor/Chris', tela.achouB && iguais(tela.daCecilia, ESPERADOS) && /revisar responsável/.test(tela.resumo),
         `mudar para: ${tela.daCecilia.join(', ') || 'nenhuma'} · resumo: ${tela.resumo.slice(0, 90) || '-'}`);
       await entrarGerencia(page); await page.evaluate(() => navegarGerenciaSub('videos'));
       const card = page.locator(`[data-edicao-video="${C}"]`); await card.waitFor({ timeout: 20000 });
       const opcoesC = (await card.locator('[data-edicao-editor] option').evaluateAll(os => os.map(o => o.value))).filter(Boolean);
       const { EDITORES_SOMENTE_EDICAO_CP194 } = await import(pathToFileURL(path.join(RAIZ, 'functions-get/encaminhamento-somente-edicao-cp194.mjs')).href);
-      fim('3 somente edição: a tela oferece só Helo e João Victor e o servidor não aceita a Cecília', iguais(opcoesC, ESPERADOS) && !EDITORES_SOMENTE_EDICAO_CP194.includes('Cecília'),
+      fim('3 somente edição: a tela oferece só Helo, João Victor e Chris e o servidor não aceita a Cecília', iguais(opcoesC, ESPERADOS) && !EDITORES_SOMENTE_EDICAO_CP194.includes('Cecília'),
         `tela: ${opcoesC.join(', ')} · servidor aceita: ${EDITORES_SOMENTE_EDICAO_CP194.join(', ')}`);
       const graves = erros.filter(erroGrave); if (graves.length) fim('1–3 console da Amanda sem erro grave', false, graves[0]);
       await foto(page, 'J95-amanda');

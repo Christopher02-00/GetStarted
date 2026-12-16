@@ -13,7 +13,8 @@ export const ACOES_SOMENTE_EDICAO_CP194 = Object.freeze(['somente_edicao_tratar_
 // CP242 (20/11/2026): a Cecília não edita mais (secretaria/produção). As rules ainda a listam no caminho antigo do navegador,
 // que a tela não usa desde a CP194 (o encaminhamento passa por aqui).
 // CP243 (20/11/2026): o Nathan também não edita mais (só filmmaker).
-export const EDITORES_SOMENTE_EDICAO_CP194 = Object.freeze(['Helo', 'João Victor']);
+// CP327 (16/12/2026): o Chris também recebe edição (mesma lista de EDITORES_GERAL na tela).
+export const EDITORES_SOMENTE_EDICAO_CP194 = Object.freeze(['Helo', 'João Victor', 'Chris']);
 
 export function materialUrlCp194(valor) {
   const texto = String(valor || '').trim();

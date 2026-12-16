@@ -1876,6 +1876,7 @@ import {statusDemandaI93,gruposDemandasI93,assinaturaDemandaI93,camposEdicaoI93,
   import { criarRepasseDemandaCp148 } from "./gs-repasse-demanda-cp148.mjs?v=ef96a2c6dd5e64db58fca7bcca5e1566f19ac70c4057f379f9c25074938e4720";
   import {criarEdicaoDescricaoDemandaCp181,podeEditarDescricaoDemandaCp181} from "./gs-edicao-descricao-demanda-cp181.mjs?v=06711be4d246d7d967e05a8208de56f5eaff46ceb4a870c2a4f6cadcfceb12e8";
   import {legendaUtilizavelI79,legendaExternaAprovadaI79,camposPendentesI79,pendenciaLegendaI79,pendenciaAgendadaI90,exigirLegendaI79,exigirPostagemI79,prepararReparoI79} from "./gs-legenda-qualidade-i79.mjs?v=3894f00ee572c762d75e28e54163c8fbf97128ee4465634f03070d28251a11cd";
+  import {estadoGravacaoCp326,responsavelGravacaoCp326} from "./gs-gravacoes-subir-cp326.mjs?v=2c44a2b346d165aa37b53f6224647a8fbdf2f70c45d00ede8635fa6bd9cab438";
   import {COLECAO_ENVIOS_I92,chaveEnvioI92,referenciaPublicacaoI92,situacaoEnvioI92,exigirRevisaoEnvioI92,validarRegistroEnvioI92} from "./gs-envio-calendarios-i92.mjs?v=8d4a6f999380940cdab7582646c4195361336d5652b762037aa7e5d332cbdfc2";
   import * as FinanceiroCore from "./financeiro-core.mjs?v=a1ee012e7fe998dff7e1c81f831007a3ae64d43838dc42929bed4e19d9ff0bf8";
   import { criarCofre } from "./gs-cofre.mjs?v=e5edc471dc58c7f3d415297e6442a0889d8d18c6300ff8702b4a7d8f1b902da9";
@@ -6148,6 +6149,23 @@ import {statusDemandaI93,gruposDemandasI93,assinaturaDemandaI93,camposEdicaoI93,
     const lista=CLIENTES_LISTA.filter(c=>c&&ehMensalistaCp273(c.slug));
     return `<div data-abrir-sessao-cp273 style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);"><p><b>Gravou um cliente mensalista e a sessão não está na lista?</b></p><p class="meta">Abra a sessão agora: ela fica no seu nome, com o checklist do calendário do mês, e a Cecília e a Amanda veem na agenda.</p><label for="clienteSessaoCp273">Cliente</label><select id="clienteSessaoCp273" onchange="window.__clienteSessaoCp273=this.value"><option value="">Escolha o cliente</option>${lista.map(c=>`<option value="${escAttr(c.slug)}" ${c.slug===escolhido?'selected':''}>${esc(c.nome)}</option>`).join('')}</select><label for="dataSessaoCp273" style="margin-top:8px;display:block;">Data da gravação</label><input type="date" id="dataSessaoCp273" value="${escAttr(dataEscolhida)}" max="${escAttr(hoje)}" onchange="window.__dataSessaoCp273=this.value"><button type="button" class="btn" id="btnAbrirSessaoCp273" style="margin-top:10px;" onclick="abrirSessaoFilmmakerCp273()">Abrir sessão e enviar</button></div>`;
   }
+  /* CP326: a sessão do mensalista nasce do MESMO planejamento, aberta pelo filmmaker no envio (CP273) ou registrada pela gestão no
+     registro rápido. `snapAgendamentos` deixa o registro de várias linhas ler a agenda uma vez só. Devolve null se o perfil mudou. */
+  async function dadosSessaoMensalistaCp273({slug,cli,data,pessoa,autor,local,vigente=()=>true,snapAgendamentos=null}){
+      const calSnap=await _getDocFromServerFB(doc(db,'calendarios',slug));if(!vigente())return null;
+      const cal=calSnap.exists()?(calSnap.data()||{}):{},mesData=data.slice(0,7),diag=diagnosticarCompetenciaPendenteV115(cal,mesData,mesData),mes=diag.divergente&&diag.sugerida?diag.sugerida:mesData;
+      const snap=snapAgendamentos||await _getDocsFromServerFB(collection(db,'agendamentos'));if(!vigente())return null;
+      let bloco=1;snap.forEach(d=>{const a=d.data()||{};if(a.excluido||a.status==='cancelado')return;if((a.clienteSlug||a.cliente)===slug&&(a.mesCalendario||a.competenciaCalendario||String(a.data||'').slice(0,7))===mes)bloco=Math.max(bloco,(Number(a.sessaoOrdem||a.bloco)||1)+1);});
+      const sessaoChave=slug+'|'+mes+'|S'+String(bloco).padStart(2,'0');
+      const plano=planejarSessaoGravacao(cal,{cliente:slug,data,mesCalendario:mes,bloco,sessaoOrdem:bloco,sessaoChave},{ignorarSnapshot:true});
+      const aval=avaliarPlanejamentoSessaoParaPersistir(plano,{calendarioDisponivel:calSnap.exists(),calendarioFalhou:false,permitirExtras:false,quantidadeEsperada:(plano.permitidos||[]).length||1});
+      const itens=aval.usarChecklist?snapshotItensPlanejadosSessao(plano):[],em=new Date().toISOString();
+      return {cliente:slug,clienteNome:cli.nome||slug,data,hora:'',local,tipo:'fixo',filmmaker:pessoa,equipe:[{nome:pessoa,papel:'Filmmaker'}],
+        estilo:'',referencias:[],obsFilmmaker:'',ehClienteNovo:false,qtdVideosPlanejados:Math.max(1,itens.length),qtdVideosRealizados:0,bloco,sessaoOrdem:bloco,mesCalendario:mes,sessaoChave,
+        sessaoPlanejamentoVersao:aval.usarChecklist?1:2,sessaoItensPlanejados:itens,sessaoPlanejamento:aval.codigo,sessaoRegistroModo:'calendario_opcional',calendarioObrigatorioParaRegistro:false,
+        calendarioIndisponivelAoAgendar:!calSnap.exists(),sessaoPlanejadoPor:autor,sessaoPlanejadoEm:em,calendarioUpdatedAtPlanejado:String(cal.updatedAt||''),permitirCaptacoesExtras:false,
+        status:'agendado',precisaAprovacao:false,motivoAprovacao:'',aprovado:true,criadoPor:autor,criadoEm:serverTimestamp()};
+  }
   window.abrirSessaoFilmmakerCp273=async function(slugArg,dataArg){
     const pessoa=usuarioAtual,identidade=__geracaoIdentidade;
     if(!PESSOAS_DE_CAMPO.includes(pessoa)||!PESSOA_ID_CP273[pessoa]){mostrarToast('Aqui só o filmmaker abre a própria sessão. A gestão marca pela agenda.','erro');return false;}
@@ -6168,20 +6186,8 @@ import {statusDemandaI93,gruposDemandasI93,assinaturaDemandaI93,camposEdicaoI93,
         mostrarToast('Esta sessão já estava aberta: siga no envio abaixo.');return true;
       }
       if(atual.exists())throw new Error('a sessão deste cliente nesta data foi excluída pela gestão. Fale com a Cecília');
-      const calSnap=await _getDocFromServerFB(doc(db,'calendarios',slug));if(!vigente())return false;
-      const cal=calSnap.exists()?(calSnap.data()||{}):{},mesData=data.slice(0,7),diag=diagnosticarCompetenciaPendenteV115(cal,mesData,mesData),mes=diag.divergente&&diag.sugerida?diag.sugerida:mesData;
-      const snap=await _getDocsFromServerFB(collection(db,'agendamentos'));if(!vigente())return false;
-      let bloco=1;snap.forEach(d=>{const a=d.data()||{};if(a.excluido||a.status==='cancelado')return;if((a.clienteSlug||a.cliente)===slug&&(a.mesCalendario||a.competenciaCalendario||String(a.data||'').slice(0,7))===mes)bloco=Math.max(bloco,(Number(a.sessaoOrdem||a.bloco)||1)+1);});
-      const sessaoChave=slug+'|'+mes+'|S'+String(bloco).padStart(2,'0');
-      const plano=planejarSessaoGravacao(cal,{cliente:slug,data,mesCalendario:mes,bloco,sessaoOrdem:bloco,sessaoChave},{ignorarSnapshot:true});
-      const aval=avaliarPlanejamentoSessaoParaPersistir(plano,{calendarioDisponivel:calSnap.exists(),calendarioFalhou:false,permitirExtras:false,quantidadeEsperada:(plano.permitidos||[]).length||1});
-      const itens=aval.usarChecklist?snapshotItensPlanejadosSessao(plano):[],em=new Date().toISOString();
-      await setDoc(ref,{cliente:slug,clienteNome:cli.nome||slug,data,hora:'',local:'Aberta pelo filmmaker no envio',tipo:'fixo',filmmaker:pessoa,equipe:[{nome:pessoa,papel:'Filmmaker'}],
-        estilo:'',referencias:[],obsFilmmaker:'',ehClienteNovo:false,qtdVideosPlanejados:Math.max(1,itens.length),qtdVideosRealizados:0,bloco,sessaoOrdem:bloco,mesCalendario:mes,sessaoChave,
-        sessaoPlanejamentoVersao:aval.usarChecklist?1:2,sessaoItensPlanejados:itens,sessaoPlanejamento:aval.codigo,sessaoRegistroModo:'calendario_opcional',calendarioObrigatorioParaRegistro:false,
-        calendarioIndisponivelAoAgendar:!calSnap.exists(),sessaoPlanejadoPor:pessoa,sessaoPlanejadoEm:em,calendarioUpdatedAtPlanejado:String(cal.updatedAt||''),permitirCaptacoesExtras:false,
-        status:'agendado',precisaAprovacao:false,motivoAprovacao:'',aprovado:true,criadoPor:pessoa,criadoEm:serverTimestamp(),
-        aberturaFilmmakerCp273:{schema:1,por:pessoa,em,motivo:'gravação sem sessão na agenda'}});
+      const dadosCp273=await dadosSessaoMensalistaCp273({slug,cli,data,pessoa,autor:pessoa,local:'Aberta pelo filmmaker no envio',vigente});if(!dadosCp273)return false;
+      await setDoc(ref,{...dadosCp273,aberturaFilmmakerCp273:{schema:1,por:pessoa,em:dadosCp273.sessaoPlanejadoEm,motivo:'gravação sem sessão na agenda'}});
       if(!vigente())return false;
       estadoEnvioMateriaisI52().agId=id;window.__clienteSessaoCp273='';window.__dataSessaoCp273='';
       await renderMinhaAgendaFilmmaker({envioI52:true});
@@ -6190,6 +6196,128 @@ import {statusDemandaI93,gruposDemandasI93,assinaturaDemandaI93,camposEdicaoI93,
     }catch(e){if(vigente())mostrarToast('Não consegui abrir a sessão: '+String(e?.message||e)+'. Nenhum vídeo foi enviado.','erro');return false;}
     finally{__abrindoSessaoCp273=false;const b=document.getElementById('btnAbrirSessaoCp273');if(b){b.disabled=false;b.textContent='Abrir sessão e enviar';}}
   };
+
+  /* CP326 (16/12/2026, Amanda: "não consigo saber o que os filmmakers já subiram, de qual empresa e se estão no prazo"; decisão do Chris:
+     "Registro rápido da Cecília"). Aba da gestão (Chris, Amanda, Cecília; não existe no DOM dos outros papéis):
+     1. Registro rápido: cliente + dia + filmmaker, várias linhas. Cada linha vira a MESMA sessão do mensalista da CP273 (mesmo id
+        cp273_<cliente>_<data>_<pessoa>, mesmo checklist do calendário): o filmmaker acha a sessão pronta na hora de enviar.
+     2. Acompanhamento por gravação do mês: quem, cliente, se subiu, se está atrasada. O estado vem de estadoGravacaoCp326, a mesma conta
+        do servidor que cria e fecha a demanda "Subir as gravações no Drive" (functions-get/gravacoes-subir-drive-cp326.mjs).
+     Sem global novo: os botões funcionam por delegação no próprio painel. As linhas digitadas ficam em memória (E25). */
+  const PODE_REGISTRAR_CP326=['Chris','Amanda','Cecília'];
+  let mesCp326='',linhasCp326=null,registrandoCp326=false,avisoCp326='';
+  const ROTULO_CP326={subiu:'✅ Subiu',sem_gravacao:'➖ Registrada sem gravação',combinada:'🗓 Combinada',hoje:'⏳ Hoje: subir até 23:59',atrasada:'🔴 Atrasada',aguardando_aprovacao:'⏸ Esperando aprovação'};
+  function linhaVaziaCp326(){return {cliente:'',data:hojeLocal(),filmmaker:''};}
+  function montarAcompanhamentoGravacoesCp326(){
+    const permitido=PODE_REGISTRAR_CP326.includes(usuarioAtual);
+    let aba=document.getElementById('subtabGravacoesCp326'),painel=document.getElementById('agendamentoGravacoesCp326');
+    if(!permitido){if(aba)aba.remove();if(painel)painel.remove();linhasCp326=null;return;}
+    const view=document.getElementById('view-agendamento'),subtabs=view?.querySelector('.subtabs');
+    if(!view||!subtabs)return;
+    if(!aba){aba=document.createElement('div');aba.className='subtab';aba.id='subtabGravacoesCp326';aba.textContent='📋 Gravações dos filmmakers';aba.onclick=()=>setAgendamentoSub('gravacoesCp326',aba);subtabs.appendChild(aba);}
+    if(!painel){
+      painel=document.createElement('div');painel.id='agendamentoGravacoesCp326';painel.style.display='none';view.appendChild(painel);
+      painel.addEventListener('change',e=>{const el=e.target.closest('[data-campo-cp326]');if(el&&linhasCp326){const i=Number(el.dataset.linhaCp326);if(linhasCp326[i])linhasCp326[i][el.dataset.campoCp326]=el.value;}
+        if(e.target.id==='mesGravacoesCp326'&&/^\d{4}-\d{2}$/.test(e.target.value)){mesCp326=e.target.value;void listarGravacoesCp326();}});
+      painel.addEventListener('click',e=>{const b=e.target.closest('[data-acao-cp326]');if(!b)return;const acao=b.dataset.acaoCp326;
+        if(acao==='mais'){linhasCp326.push(linhaVaziaCp326());desenharRegistroCp326();}
+        else if(acao==='tirar'){linhasCp326.splice(Number(b.dataset.linhaCp326),1);if(!linhasCp326.length)linhasCp326.push(linhaVaziaCp326());desenharRegistroCp326();}
+        else if(acao==='registrar')void registrarGravacoesCp326();
+        else if(acao==='recarregar')void listarGravacoesCp326();
+        else if(acao==='agenda')setAgendamentoSub('calendarioMes',document.getElementById('subtabCalendarioMesGravacao'));});
+    }
+  }
+  function desenharRegistroCp326(){
+    const box=document.getElementById('registroGravacoesCp326');if(!box)return;
+    if(!linhasCp326)linhasCp326=[linhaVaziaCp326()];
+    const clientes=CLIENTES_LISTA.filter(c=>c&&ehMensalistaCp273(c.slug));
+    box.innerHTML=`<h2>Registrar gravações</h2><p class="meta">Cliente, dia e filmmaker. No dia da gravação o filmmaker recebe a demanda "Subir as gravações no Drive"; ela fecha sozinha quando ele envia pelo site e fica atrasada se não subir no mesmo dia.</p>`+
+      linhasCp326.map((l,i)=>`<div class="linhaGravacaoCp326" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px;">
+        <div class="field" style="flex:2;min-width:160px;"><label>Cliente</label><select data-campo-cp326="cliente" data-linha-cp326="${i}"><option value="">Escolha o cliente</option>${clientes.map(c=>`<option value="${escAttr(c.slug)}" ${c.slug===l.cliente?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></div>
+        <div class="field" style="flex:1;min-width:130px;"><label>Dia</label><input type="date" data-campo-cp326="data" data-linha-cp326="${i}" value="${escAttr(l.data)}"></div>
+        <div class="field" style="flex:1;min-width:120px;"><label>Filmmaker</label><select data-campo-cp326="filmmaker" data-linha-cp326="${i}"><option value="">Quem grava</option>${PESSOAS_DE_CAMPO.map(p=>`<option value="${escAttr(p)}" ${p===l.filmmaker?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
+        <button type="button" class="btn secondary" style="width:auto;" data-acao-cp326="tirar" data-linha-cp326="${i}" aria-label="Tirar esta linha">✕</button></div>`).join('')+
+      `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"><button type="button" class="btn secondary" style="width:auto;" data-acao-cp326="mais">+ Outra gravação</button>
+       <button type="button" class="btn" style="width:auto;" id="btnRegistrarGravacoesCp326" data-acao-cp326="registrar" ${registrandoCp326?'disabled':''}>${registrandoCp326?'Registrando…':'Registrar gravações'}</button></div>
+       ${avisoCp326?`<div class="meta" id="avisoRegistroCp326" style="margin-top:8px;white-space:pre-line;">${esc(avisoCp326)}</div>`:''}`;
+  }
+  async function renderGravacoesCp326(){
+    const painel=document.getElementById('agendamentoGravacoesCp326');if(!painel)return;
+    const mes=/^\d{4}-\d{2}$/.test(mesCp326)?mesCp326:hojeLocal().slice(0,7);mesCp326=mes;
+    painel.innerHTML=`<div class="card" id="registroGravacoesCp326"></div><div class="card"><h2>Acompanhamento das gravações</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;"><div class="field" style="min-width:160px;"><label>Mês</label><input type="month" id="mesGravacoesCp326" value="${escAttr(mes)}"></div>
+      <button type="button" class="btn secondary" style="width:auto;" data-acao-cp326="recarregar">Recarregar</button><button type="button" class="btn secondary" style="width:auto;" data-acao-cp326="agenda">Ver na agenda (alterar ou retirar)</button></div>
+      <div id="listaGravacoesCp326" style="margin-top:10px;">Carregando…</div></div>`;
+    try{await carregarClientesExtras();await entregaDiretaCp273();}catch(e){}
+    desenharRegistroCp326();
+    await listarGravacoesCp326();
+  }
+  async function listarGravacoesCp326(){
+    const box=document.getElementById('listaGravacoesCp326');if(!box)return;
+    const pessoa=usuarioAtual,mes=mesCp326,hoje=hojeLocal();
+    box.innerHTML='Carregando…';
+    let docs;
+    try{
+      const snap=await comTimeoutCalendarioOperacional(_getDocsFromServerFB(query(collection(db,'agendamentos'),where('data','>=',mes+'-01'),where('data','<=',mes+'-31'))),'Ler as gravações do mês',12000);
+      docs=snap.docs.map(d=>({id:d.id,...(d.data()||{})}));
+    }catch(e){
+      if(pessoa===usuarioAtual&&mes===mesCp326)box.innerHTML=`<p><b>Indisponível agora:</b> não consegui ler as gravações (${esc(String(e?.message||e))}). Nada se perdeu. <button type="button" class="btn secondary" style="width:auto;" data-acao-cp326="recarregar">Tentar de novo</button></p>`;
+      return;
+    }
+    if(pessoa!==usuarioAtual||mes!==mesCp326||!box.isConnected)return;
+    const linhas=docs.map(a=>({a,e:estadoGravacaoCp326(a,hoje)})).filter(x=>x.e.estado!=='retirada').sort((x,y)=>String(y.a.data).localeCompare(String(x.a.data))||String(x.a.clienteNome||'').localeCompare(String(y.a.clienteNome||'')));
+    const conta=k=>linhas.filter(x=>x.e.estado===k).length;
+    if(!linhas.length){box.innerHTML='<p class="meta">Nenhuma gravação neste mês.</p>';return;}
+    const quando=iso=>{const d=new Date(iso);return isNaN(d)?'':' em '+d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});};
+    const origem=a=>a.registroRapidoCp326?'registrada por '+(a.registroRapidoCp326.por||'?'):a.aberturaFilmmakerCp273?'aberta pelo filmmaker no envio':'marcada na agenda';
+    box.innerHTML=`<p><b>${conta('atrasada')}</b> atrasada(s) · <b>${conta('hoje')}</b> para subir hoje · <b>${conta('subiu')}</b> subiram · <b>${conta('combinada')}</b> combinada(s)</p>
+      <div style="overflow-x:auto;"><table class="tabelaGravacoesCp326" style="width:100%;border-collapse:collapse;"><thead><tr><th style="text-align:left;">Dia</th><th style="text-align:left;">Cliente</th><th style="text-align:left;">Quem gravou</th><th style="text-align:left;">Subiu no Drive?</th></tr></thead><tbody>`+
+      linhas.map(({a,e})=>{const equipe=[responsavelGravacaoCp326(a),...(Array.isArray(a.equipe)?a.equipe.map(p=>p?.nome):[])].filter((n,i,l)=>n&&l.indexOf(n)===i);
+        const situacao=e.estado==='atrasada'?ROTULO_CP326.atrasada+' há '+e.dias+' dia'+(e.dias>1?'s':''):e.estado==='subiu'?ROTULO_CP326.subiu+quando(e.em):(ROTULO_CP326[e.estado]||e.estado);
+        return `<tr data-gravacao-cp326="${escAttr(a.id)}" data-estado-cp326="${escAttr(e.estado)}" style="border-top:1px solid var(--line);"><td>${esc(formatarDataBR(a.data))}</td><td>${esc(a.clienteNome||a.cliente||'')}</td><td>${esc(equipe.join(', ')||'sem filmmaker')}<div class="meta">${esc(origem(a))}</div></td><td>${esc(situacao)}</td></tr>`;}).join('')+
+      `</tbody></table></div>`;
+  }
+  async function registrarGravacoesCp326(){
+    if(!PODE_REGISTRAR_CP326.includes(usuarioAtual)){mostrarToast('O registro de gravações é da gestão.','erro');return;}
+    if(registrandoCp326)return;
+    registrandoCp326=true;avisoCp326='';
+    const autor=usuarioAtual,identidade=__geracaoIdentidade,vigente=()=>identidade===__geracaoIdentidade&&autor===usuarioAtual;
+    const linhas=(linhasCp326||[]).map(l=>({...l}));desenharRegistroCp326();
+    const resultado=[],ficam=[];
+    try{
+      const diretos=await entregaDiretaCp273();await carregarClientesExtras();
+      const erroLinha=l=>!l.cliente?'escolha o cliente':!ehMensalistaCp273(l.cliente,diretos)?'não é mensalista da carteira':!/^\d{4}-\d{2}-\d{2}$/.test(l.data||'')?'escolha o dia':!PESSOAS_DE_CAMPO.includes(l.filmmaker)||!PESSOA_ID_CP273[l.filmmaker]?'escolha o filmmaker':'';
+      const validas=linhas.filter(l=>!erroLinha(l));
+      linhas.filter(l=>erroLinha(l)&&(l.cliente||l.filmmaker)).forEach(l=>{ficam.push(l);resultado.push('Linha não registrada: '+erroLinha(l)+'.');});
+      if(!validas.length){if(!resultado.length)resultado.push('Preencha cliente, dia e filmmaker.');return;}
+      const snapAg=await _getDocsFromServerFB(collection(db,'agendamentos'));if(!vigente())return;
+      const novas=[],snapAgendamentos={forEach:fn=>{snapAg.forEach(fn);novas.forEach(fn);}};
+      for(const l of validas){
+        const cli=CLIENTES_LISTA.find(c=>c&&c.slug===l.cliente),nome=cli?.nome||l.cliente,rotulo=nome+' · '+formatarDataBR(l.data)+' · '+l.filmmaker;
+        const id='cp273_'+l.cliente+'_'+l.data+'_'+PESSOA_ID_CP273[l.filmmaker],ref=doc(db,'agendamentos',id);
+        try{
+          const atual=await _getDocFromServerFB(ref);if(!vigente())return;
+          if(atual.exists()&&!atual.data().excluido){resultado.push('Já estava registrada: '+rotulo+'.');continue;}
+          if(atual.exists()){ficam.push(l);resultado.push('Não registrei '+rotulo+': esta gravação foi excluída da agenda. Recupere pela agenda.');continue;}
+          const dados=await dadosSessaoMensalistaCp273({slug:l.cliente,cli,data:l.data,pessoa:l.filmmaker,autor,local:'Registrada por '+autor+' (registro rápido)',vigente,snapAgendamentos});if(!dados)return;
+          await setDoc(ref,{...dados,registroRapidoCp326:{schema:1,por:autor,em:dados.sessaoPlanejadoEm}});
+          novas.push({data:()=>dados});
+          let demanda='';
+          if(l.data<=hojeLocal()){try{const r=await chamarServicoI165('gravacoes_subir_sincronizar_cp326',{agendamentoId:id});demanda=r?.acao==='criada'||r?.acao==='nada'?' Demanda de subir no Drive com '+l.filmmaker+'.':'';}catch(e){demanda=' A demanda de subir chega ao '+l.filmmaker+' na próxima volta do servidor (até 30 min).';}}
+          else demanda=' A demanda de subir chega ao '+l.filmmaker+' no dia da gravação.';
+          resultado.push('Registrada: '+rotulo+'.'+demanda);
+        }catch(e){ficam.push(l);resultado.push('Não registrei '+rotulo+': '+String(e?.message||e)+'. Tente de novo.');}
+      }
+    }catch(e){resultado.push('Não consegui registrar agora: '+String(e?.message||e)+'. Nada foi perdido; tente de novo.');ficam.push(...linhas.filter(l=>!ficam.includes(l)));}
+    finally{
+      registrandoCp326=false;
+      if(vigente()){
+        avisoCp326=resultado.join('\n');linhasCp326=ficam.length?ficam:[linhaVaziaCp326()];
+        desenharRegistroCp326();void listarGravacoesCp326();
+        mostrarToast(resultado.some(r=>r.startsWith('Não'))?'Algumas gravações não foram registradas: confira abaixo.':'Gravações registradas.',resultado.some(r=>r.startsWith('Não'))?'erro':undefined);
+      }
+    }
+  }
 
   window.checarDataAtrasadaVideo = function(){
     const data = document.getElementById('videoData').value;
@@ -10375,13 +10503,17 @@ window.marcarClienteAprovouVideo = async function(id){
   window.setAgendamentoSub = function(qual, el, opcoes){
     if(qual==='controleGravacoes'&&usuarioAtual==='Cecília')return abrirGravacoesI61();
     const permitidas = ['agendar','minhaAgenda','calendarioMes'];
-    if(!permitidas.includes(qual) && qual !== 'controleGravacoes') return;
+    if(!permitidas.includes(qual) && qual !== 'controleGravacoes' && qual !== 'gravacoesCp326') return;
     if(qual === 'minhaAgenda' && !['Chris','Amanda','Cecília', ...PESSOAS_DE_CAMPO].includes(usuarioAtual)){
       mostrarToast('Você não tem acesso às sessões de gravação.', 'erro');
       return;
     }
     if(qual === 'agendar' && !['Chris','Amanda','Cecília'].includes(usuarioAtual)){
       mostrarToast('Você não tem permissão para agendar gravações.', 'erro');
+      return;
+    }
+    if(qual === 'gravacoesCp326' && !PODE_REGISTRAR_CP326.includes(usuarioAtual)){
+      mostrarToast('O acompanhamento das gravações é da gestão.', 'erro');
       return;
     }
     if(qual === 'controleGravacoes' && !['Cecília', ...PESSOAS_DE_CAMPO].includes(usuarioAtual)){
@@ -10395,6 +10527,9 @@ window.marcarClienteAprovouVideo = async function(id){
     document.getElementById('agendamentoCalendarioMes').style.display = qual==='calendarioMes' ? 'block' : 'none';
     const controle = document.getElementById('agendamentoControleGravacoes');
     if(controle) controle.style.display = qual==='controleGravacoes' ? 'block' : 'none';
+    const gravacoesCp326 = document.getElementById('agendamentoGravacoesCp326');
+    if(gravacoesCp326) gravacoesCp326.style.display = qual==='gravacoesCp326' ? 'block' : 'none';
+    if(qual==='gravacoesCp326') return renderGravacoesCp326();
     if(qual==='agendar'){
       popularClientesAgendamento();
       prepararEquipeAgendamentoPorPapel();
@@ -10419,6 +10554,7 @@ window.marcarClienteAprovouVideo = async function(id){
   /* A aba nasce e morre com o papel. Em Amanda, Chris, Gabi e editores
      ela não fica escondida por CSS: não existe no DOM. */
   function montarControleGravacoesPorPapel(){
+    montarAcompanhamentoGravacoesCp326();
     const permitido = ['Cecília', ...PESSOAS_DE_CAMPO].includes(usuarioAtual);
     let aba = document.getElementById('subtabControleGravacoes');
     let painel = document.getElementById('agendamentoControleGravacoes');
@@ -19573,6 +19709,8 @@ async function registrarGravacaoRealizadaNucleo(agId){
     let avisoPosCommitI28='';
     try{await limparRastrosDoAgendamento(agId,qtdRealizada?'registro factual confirmado':'checklist encaminhado somente para edição',qtdRealizada?'realizada':'concluida_sem_gravacao',baixaGravacao.cicloAnterior);}
     catch(e){avisoPosCommitI28=' A gravação está salva; a limpeza dos avisos anteriores ficou pendente.';}
+    /* CP326: a demanda "Subir as gravações no Drive" desta sessão fecha na hora; se o servidor não responder, a volta de 30 min fecha. */
+    try{await chamarServicoI165('gravacoes_subir_sincronizar_cp326',{agendamentoId:agId});}catch(e){console.warn('CP326: a demanda de subir fecha na próxima volta do servidor.',String(e?.message||e));}
     if(!perfilPosCommitI28())return false;
 
     /* A baixa factual já foi confirmada atomicamente acima. Esta limpeza
@@ -28510,6 +28648,7 @@ window.setGerenciaSub = function(qual, el){
     if(ehAvisoDistribuicaoI105(d)) return abrirAvisoDistribuicaoI105(id);
     if(ehDemandaConfirmacaoPostagemV135(d)) return abrirConfirmacaoPublicacaoR5(id);
     if(d.tipoEspecial==='legenda_sem_vinculo_cp214'&&d.postagemId)return abrirLegendaSemVinculoCp214(d);
+    if(d.gravacaoCp326?.agendamentoId)return abrirSubirGravacaoCp326(d);
     if(d.postagemId&&ehTituloDemandaLegenda(d.titulo))return abrirLegendaDemandaI84(d);
     const modal = document.getElementById('modalConteudo');
     const filaI83B=tipoAvisoFilaI83B(d);
@@ -29207,6 +29346,20 @@ window.setGerenciaSub = function(qual, el){
 
   /* CP214 (13/11/2026, proposta da Amanda aprovada pelo Chris): demanda de legenda de vídeo sem conteúdo no calendário.
      As três saídas usam as telas que já existem; a demanda fecha sozinha no servidor quando a postagem anda. */
+  /* CP326: "Subir as gravações no Drive" não se conclui à mão — fecha sozinha no servidor quando a sessão é enviada (ou retirada da
+     agenda). O filmmaker vai direto ao envio com a sessão escolhida; a gestão vai ao acompanhamento. */
+  function abrirSubirGravacaoCp326(d){
+    const modal=document.getElementById('modalConteudo'),agId=String(d.gravacaoCp326.agendamentoId||''),aberta=d.gravacaoCp326Aberta===true;
+    const ehDono=PESSOAS_DE_CAMPO.includes(usuarioAtual)&&usuarioAtual===d.destinatario,gestao=PODE_REGISTRAR_CP326.includes(usuarioAtual);
+    modal.innerHTML=`<h2>${esc(d.titulo||'Subir as gravações no Drive')}</h2><div class="linha" style="white-space:pre-wrap;">${esc(d.descricao||'')}</div>`+
+      (aberta?`<div class="btnrow" style="margin-top:16px;flex-wrap:wrap;gap:8px;">${ehDono?'<button class="btn green" data-cp326-enviar>📤 Enviar os materiais desta gravação</button>':''}${gestao?'<button class="btn secondary" data-cp326-acompanhar>📋 Ver gravações dos filmmakers</button>':''}</div>
+        <p class="meta">Esta demanda fecha sozinha quando a sessão for enviada pelo site. Se a gravação não aconteceu, a Cecília retira da agenda e ela fecha também.</p>`:`<p class="meta">${esc(d.notaConclusao||'Demanda encerrada.')}</p>`);
+    const enviar=modal.querySelector('[data-cp326-enviar]');
+    if(enviar)enviar.onclick=async()=>{fecharModal();if(irPara('videos',document.getElementById('navVideos'))===false)return;await escolherOrigemMaterial('gravado');estadoEnvioMateriaisI52().agId=agId;await renderMinhaAgendaFilmmaker({envioI52:true});};
+    const acompanhar=modal.querySelector('[data-cp326-acompanhar]');
+    if(acompanhar)acompanhar.onclick=()=>{fecharModal();if(irPara('agendamento',document.getElementById('navAgendamento'))===false)return;montarAcompanhamentoGravacoesCp326();setAgendamentoSub('gravacoesCp326',document.getElementById('subtabGravacoesCp326'));};
+    document.getElementById('overlayView').classList.add('show');
+  }
   function abrirLegendaSemVinculoCp214(d){
     const modal=document.getElementById('modalConteudo'),pid=escJs(d.postagemId),idd=escJs(d.id);
     modal.innerHTML=`<h2>${esc(d.titulo||'Legenda')}</h2><div class="linha" style="white-space:pre-wrap;">${linkifyDescricao(d.descricao||'')}</div>`+

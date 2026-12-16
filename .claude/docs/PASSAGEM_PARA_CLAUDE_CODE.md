@@ -171,6 +171,7 @@ Portão atual: **47/47 casos** (J01–J06, J09–J14 + 2 sentinelas), desktop e 
 | DW CP323 (14/12, Chris: padrão 2.0, etapa 5 de 6) — PASSAGEM 101 → 34 KB e AGENTS.md 119 → 40 KB; histórico byte a byte em `.claude/docs/historico/` | ✅ vale com o merge (só documento). |
 | DX CP324 (14/12, Chris: "Sim, e publique tudo") — o mês da saída continua sendo do cliente (Divina 2026-12 "não pertence à carteira") | ✅ no ar 14/12 (#325, merge 4cacdb6; Functions 14/14 "Successful update"). Vigia da liberação: Divina e Fedalto 2026-12 voltaram a ser avaliadas; Divina 2026-12 abre para a Amanda sem o aviso. Pendente: descartar os 2 ajustes internos (Amanda devolve, Chris descarta). J171, J163. |
 | DY CP325 (14/12, Amanda: "não consigo subir arte para a Cecília") — post avulso grava pelo servidor (ficou de fora da CP294–CP303) | ✅ no ar 15/12 (#327, merge b9c54c9; Functions 14/14 "Successful update"; vigias verdes). Prova na operação: a próxima arte real da Amanda (Chris escolheu: sem post de teste). J172, J154. |
+| DZ CP326 (16/12, Amanda: "não sei o que os filmmakers já subiram"; Chris: "Registro rápido da Cecília") — registro rápido de gravações, demanda "Subir as gravações no Drive" pelo servidor e acompanhamento da Amanda | 🔄 no PR |
 
 ## 5. Pendências
 

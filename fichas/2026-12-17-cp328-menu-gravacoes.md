@@ -10,7 +10,7 @@ Unidade: única · Tipo: correção de caminho (a tela da CP326 existia e funcio
 - Ponta a ponta: quem esconde e quem abre:
   - quem esconde: a Central R87 (`gs-central-unificada-r87.mjs`, `NAVS` menos `MANTIDOS_NA_BARRA`) tira `navAgendamento` da barra de Chris, Amanda e Cecília quando o processo exclusivo está ativo (estado real); a matriz `VISIBILIDADE_POR_FUNCAO` já permitia o item;
   - o caminho que existia: Calendários e conteúdos › 3 · Publicar › Captação → a agenda (Amanda cai em «Minha agenda»); a aba da CP326 ficava como subaba ali, sem ninguém saber;
-  - correção: `MANTIDOS_NA_BARRA` mantém `navAgendamento` para Chris e Amanda; o clique no item da barra (`origemMenuCp328`) abre direto «📋 Gravações dos filmmakers». Os outros caminhos (Captação, «Agendar gravação», atalhos) caem onde caíam;
+  - correção: `GRAVACOES_NA_BARRA_CP328` mantém `navAgendamento` para Chris e Amanda (constante à parte: a linha `MANTIDOS_NA_BARRA` é âncora do mutante `nav` do `.qa-get` e não muda); o clique no item da barra (`origemMenuCp328`) abre direto «📋 Gravações dos filmmakers». Os outros caminhos (Captação, «Agendar gravação», atalhos) caem onde caíam;
   - Cecília: a barra dela não muda (atalhos amarelos «Nova gravação» / «Controle de gravações» seguem, J01); filmmakers e editores não têm a aba (DOM);
   - nada novo grava: só porta e aterrissagem. Sem leitura nova (a lista é a mesma da CP326, lida ao abrir).
 - Todos os clientes: a lista mostra todas as gravações do mês, de todo cliente; nada decide por cliente.

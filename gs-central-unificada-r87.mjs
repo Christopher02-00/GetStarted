@@ -26,7 +26,8 @@ const GRUPOS=[['preparar','1 · Preparar','Cliente, materiais e datas'],['conteu
 /* Entradas que continuam na barra lateral com a Central ativa. 16/11/2026: a Amanda tinha perdido "Postagem Até Quando" (§52.1). */
 /* CP328 (17/12/2026, Amanda: "não está aparecendo aqui essa aba de gravações"): "Gravações" fica na barra da gestão; o clique pelo menu
    abre direto em «📋 Gravações dos filmmakers» (CP326). Sem o item, a aba só se abria por Central › Publicar › Captação. */
-const MANTIDOS_NA_BARRA={Chris:['navAgendamento'],Amanda:['navPostagens','navControlePostagem','navAgendamento'],'Cecília':['navPostagens','navCalendarios','navControlePostagem']};
+const GRAVACOES_NA_BARRA_CP328=['navAgendamento'];
+const MANTIDOS_NA_BARRA={Amanda:['navPostagens','navControlePostagem'],'Cecília':['navPostagens','navCalendarios','navControlePostagem']};
 const NAVS=['navPostagens','navCalendarios','navAcompCampanhas','navControlePostagem','navAgendamento'];
 const chave=c=>JSON.stringify(['uid','nome','atorReal','sessao','geracao'].map(k=>c?.[k]??''));
 export function criarCentralUnificadaR87({documento=document,contexto,abrir,conferir,aoErro=()=>{}}){
@@ -48,7 +49,7 @@ export function criarCentralUnificadaR87({documento=document,contexto,abrir,conf
   const areas=areasCentralR87(c.nome),ativo=estado?.ativo===true&&!!c.uid&&areas.length>0;
   documento.body?.classList?.toggle('central-unica-cp110',ativo&&c.nome==='Cecília');
   restaurar();if(!ativo){if(box)box.hidden=true;documento.getElementById('navCentralCeciliaR87')?.remove();return;}
-  for(const id of [...NAVS.filter(id=>!(MANTIDOS_NA_BARRA[c.nome]||[]).includes(id)),...(c.nome==='Cecília'?['navitemProducao']:[])]){const n=documento.getElementById(id);if(!n)continue;escondidos.set(n,{hidden:n.hidden,display:n.style.display});n.hidden=true;n.style.display='none';n.dataset.centralR87Oculto='1';}
+  for(const id of [...NAVS.filter(id=>!(MANTIDOS_NA_BARRA[c.nome]||[]).includes(id)&&!(GESTAO.includes(c.nome)&&GRAVACOES_NA_BARRA_CP328.includes(id))),...(c.nome==='Cecília'?['navitemProducao']:[])]){const n=documento.getElementById(id);if(!n)continue;escondidos.set(n,{hidden:n.hidden,display:n.style.display});n.hidden=true;n.style.display='none';n.dataset.centralR87Oculto='1';}
   documento.getElementById('navCentralCeciliaR87')?.remove();
   const area=areaDaRotaR87(estado.view,{calSub:estado.calSub,postSub:estado.postSub,ultima}),permitida=areas.find(a=>a.id===area);
   if(!montar())return;const familiar=c.nome==='Cecília'&&(estado.view==='postagens'||estado.view==='videos'&&documento.getElementById('subtabMeusVideos')?.classList.contains('active'));box.hidden=!permitida||familiar;if(!permitida){ultima='';return;}ultima=area;if(familiar)return;
